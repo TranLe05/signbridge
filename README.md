@@ -79,8 +79,8 @@ pip install -r requirements.txt
 | Name | Role | Responsibilities |
 | --- | --- | --- |
 | Trịnh Thị Anh Thư| Frontend Dev/Lead Team | Android app, UI/UX |
-| Nguyễn Triệu Duy| AI Dev | AI Pipeline, project coordination |
-| Lê Hoàng Bảo Trân| Backend Dev | FastAPI, database, Gemini integration |
+| Lê Hoàng Bảo Trân| AI Dev | AI Pipeline, project coordination |
+| Nguyễn Triệu Duy| Backend Dev | FastAPI, database, Gemini integration |
 | Hà Kim Yến | Management | User research, business plan |
 | Nguyễn Huỳnh Thụy Vy | Marketing | Market analysis, communications |
 
