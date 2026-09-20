@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
+import { DictionaryPage } from './features/dictionary/pages/DictionaryPage'
 import { HomePage } from './features/home/pages/HomePage'
 import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
@@ -33,6 +34,11 @@ export default function App() {
       <Route
         path="/avatar-player"
         element={<AvatarPlayerPage />}
+      />
+
+      <Route
+        path="/dictionary"
+        element={<DictionaryPage />}
       />
 
       <Route
