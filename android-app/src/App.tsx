@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
 import { DictionaryPage } from './features/dictionary/pages/DictionaryPage'
+import { SignDetailPage } from './features/dictionary/pages/SignDetailPage'
 import { HomePage } from './features/home/pages/HomePage'
 import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
@@ -39,6 +40,11 @@ export default function App() {
       <Route
         path="/dictionary"
         element={<DictionaryPage />}
+      />
+
+      <Route
+        path="/sign-detail/:slug"
+        element={<SignDetailPage />}
       />
 
       <Route
