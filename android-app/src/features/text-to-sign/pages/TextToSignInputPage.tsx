@@ -1,30 +1,65 @@
 import { useState, type FormEvent } from 'react'
 import { AlertTriangle, ChevronLeft } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import {
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
 
 import '../text-to-sign.css'
 
-const suggestions = ['Xin chào', 'Cảm ơn', 'Tôi cần giúp đỡ']
+const suggestions = [
+  'Xin chào',
+  'Cảm ơn',
+  'Tôi cần giúp đỡ',
+]
+
+interface TextToSignLocationState {
+  text?: string
+}
 
 export function TextToSignInputPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+
+  const locationState =
+    location.state as TextToSignLocationState | null
+
   const [text, setText] = useState(
-    'Xin chào, rất vui được gặp bạn.',
+    locationState?.text ??
+      'Xin chào, rất vui được gặp bạn.',
   )
+
   const [showPreview, setShowPreview] = useState(true)
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
 
-    if (text.trim()) {
-      setShowPreview(true)
+    const normalizedText = text.trim()
+
+    if (!normalizedText) {
+      return
     }
+
+    navigate('/avatar-player', {
+      state: {
+        text: normalizedText,
+      },
+    })
   }
 
   function handleSuggestion(suggestion: string) {
     setText(suggestion)
+    setShowPreview(false)
+  }
+
+  function handleTextChange(
+    event: React.ChangeEvent<HTMLTextAreaElement>,
+  ) {
+    setText(event.target.value)
     setShowPreview(false)
   }
 
@@ -38,7 +73,10 @@ export function TextToSignInputPage() {
             aria-label="Quay lại trang chủ"
             onClick={() => navigate('/home')}
           >
-            <ChevronLeft size={22} strokeWidth={2.4} />
+            <ChevronLeft
+              size={22}
+              strokeWidth={2.4}
+            />
           </button>
 
           <h1>Văn bản → Ký hiệu</h1>
@@ -58,10 +96,7 @@ export function TextToSignInputPage() {
               value={text}
               maxLength={200}
               placeholder="Nhập câu tiếng Việt"
-              onChange={(event) => {
-                setText(event.target.value)
-                setShowPreview(false)
-              }}
+              onChange={handleTextChange}
             />
 
             <span className="character-count">
@@ -73,7 +108,9 @@ export function TextToSignInputPage() {
             className="quick-suggestions"
             aria-labelledby="suggestion-title"
           >
-            <h2 id="suggestion-title">Gợi ý nhanh</h2>
+            <h2 id="suggestion-title">
+              Gợi ý nhanh
+            </h2>
 
             <div className="suggestion-list">
               {suggestions.map((suggestion) => (
