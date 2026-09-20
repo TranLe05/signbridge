@@ -1,34 +1,31 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import signBridgeLogo from '../../../assets/signbridge-logo.png'
+import {
+  Link,
+  useNavigate,
+} from 'react-router-dom'
+
+import signBridgeLogo from '../../../assets/branding/signbridge-logo.png'
 import { AuthLayout } from '../components/AuthLayout'
 import { GoogleButton } from '../components/GoogleButton'
 import { PasswordField } from '../components/PasswordField'
 
-interface LoginErrors {
-  email?: string
-  password?: string
-}
-
 export function LoginPage() {
+  const navigate = useNavigate()
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<LoginErrors>({})
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function navigateToHome() {
+    navigate('/home', {
+      replace: true,
+    })
+  }
+
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
-
-    const nextErrors: LoginErrors = {}
-
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      nextErrors.email = 'Vui lòng nhập email hợp lệ.'
-    }
-
-    if (!password) {
-      nextErrors.password = 'Vui lòng nhập mật khẩu.'
-    }
-
-    setErrors(nextErrors)
+    navigateToHome()
   }
 
   return (
@@ -43,7 +40,8 @@ export function LoginPage() {
         <h1>Chào mừng trở lại</h1>
 
         <p>
-          Đăng nhập để tiếp tục kết nối và học ngôn ngữ ký hiệu.
+          Đăng nhập để tiếp tục kết nối và học
+          ngôn ngữ ký hiệu.
         </p>
       </header>
 
@@ -53,35 +51,22 @@ export function LoginPage() {
         noValidate
       >
         <div className="form-field">
-          <label htmlFor="login-email">Email</label>
+          <label htmlFor="login-email">
+            Email
+          </label>
 
-          <div
-            className={`input-shell ${
-              errors.email ? 'has-error' : ''
-            }`}
-          >
+          <div className="input-shell">
             <input
               id="login-email"
               type="email"
               value={email}
               autoComplete="email"
-              placeholder="name@example.com"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={
-                errors.email ? 'login-email-error' : undefined
+              placeholder="ten@email.com"
+              onChange={(event) =>
+                setEmail(event.target.value)
               }
-              onChange={(event) => setEmail(event.target.value)}
             />
           </div>
-
-          {errors.email && (
-            <small
-              className="field-error"
-              id="login-email-error"
-            >
-              {errors.email}
-            </small>
-          )}
         </div>
 
         <PasswordField
@@ -89,11 +74,13 @@ export function LoginPage() {
           label="Mật khẩu"
           value={password}
           autoComplete="current-password"
-          error={errors.password}
           onChange={setPassword}
         />
 
-        <button className="primary-button" type="submit">
+        <button
+          className="primary-button"
+          type="submit"
+        >
           Đăng nhập
         </button>
 
@@ -101,7 +88,9 @@ export function LoginPage() {
           <span>Hoặc</span>
         </div>
 
-        <GoogleButton />
+        <GoogleButton
+          onClick={navigateToHome}
+        />
       </form>
 
       <button
@@ -113,7 +102,9 @@ export function LoginPage() {
 
       <p className="auth-switch">
         Chưa có tài khoản?{' '}
-        <Link to="/register">Đăng ký</Link>
+        <Link to="/register">
+          Đăng ký
+        </Link>
       </p>
     </AuthLayout>
   )
