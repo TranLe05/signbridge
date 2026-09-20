@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
 import { HomePage } from './features/home/pages/HomePage'
+import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
 
 export default function App() {
@@ -11,10 +12,11 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/home" element={<HomePage />} />
+      <Route path="/camera" element={<SignToTextCameraPage />} />
 
       <Route
-        path="/camera"
-        element={<SignToTextCameraPage />}
+        path="/recognition-result"
+        element={<RecognitionResultPage />}
       />
 
       <Route
