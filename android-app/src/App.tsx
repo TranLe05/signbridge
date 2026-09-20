@@ -1,28 +1,20 @@
-import {
-  Navigate,
-  Route,
-  Routes,
-} from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
+
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
 import { HomePage } from './features/home/pages/HomePage'
+import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={<LoginPage />}
-      />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/home" element={<HomePage />} />
 
       <Route
-        path="/register"
-        element={<RegisterPage />}
-      />
-
-      <Route
-        path="/home"
-        element={<HomePage />}
+        path="/camera"
+        element={<SignToTextCameraPage />}
       />
 
       <Route
