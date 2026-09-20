@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
@@ -8,7 +7,6 @@ import '../recognition.css'
 
 export function SignToTextCameraPage() {
   const navigate = useNavigate()
-  const [isRecognizing, setIsRecognizing] = useState(false)
 
   return (
     <AppScreen activeNavigation="camera">
@@ -26,16 +24,9 @@ export function SignToTextCameraPage() {
           <h1>Nhận diện ký hiệu</h1>
         </header>
 
-        <div
-          className={`recognition-status ${
-            isRecognizing ? 'is-active' : ''
-          }`}
-        >
+        <div className="recognition-status">
           <span className="recognition-status__dot" />
-
-          <span>
-            {isRecognizing ? 'Đang nhận diện' : 'Sẵn sàng nhận diện'}
-          </span>
+          <span>Sẵn sàng nhận diện</span>
         </div>
 
         <section
@@ -63,11 +54,9 @@ export function SignToTextCameraPage() {
         <button
           className="camera-action-button"
           type="button"
-          onClick={() =>
-            setIsRecognizing((currentValue) => !currentValue)
-          }
+          onClick={() => navigate('/recognition-result')}
         >
-          {isRecognizing ? 'Dừng nhận diện' : 'Bắt đầu nhận diện'}
+          Bắt đầu nhận diện
         </button>
 
         <p className="camera-privacy-note">
