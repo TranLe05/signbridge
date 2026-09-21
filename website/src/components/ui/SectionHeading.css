@@ -1,0 +1,41 @@
+.section-heading {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.section-heading--center {
+  justify-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.section-heading--left {
+  justify-items: start;
+  text-align: left;
+}
+
+.section-heading__eyebrow {
+  width: fit-content;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section-heading h2 {
+  color: var(--color-dark);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.section-heading__description {
+  color: var(--color-text-secondary);
+  font-size: 1.04rem;
+  line-height: 1.75;
+}

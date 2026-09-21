@@ -1,0 +1,113 @@
+.contact-section {
+  padding: 104px 0;
+  background: var(--color-surface);
+}
+
+.contact-section__container {
+  display: grid;
+  gap: 52px;
+}
+
+.contact-section__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.contact-card {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: #fbfefd;
+  transition:
+    transform var(--transition-normal),
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.contact-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(15, 118, 110, 0.36);
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-card__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.contact-card > div {
+  display: grid;
+  gap: 10px;
+}
+
+.contact-card h3 {
+  color: var(--color-dark);
+  font-size: 1.1rem;
+}
+
+.contact-card p {
+  color: var(--color-text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.contact-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.contact-card a svg {
+  transition: transform var(--transition-fast);
+}
+
+.contact-card a:hover svg {
+  transform: translateX(4px);
+}
+
+.contact-card__pending {
+  margin-top: auto;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .contact-section__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-section {
+    padding: 76px 0;
+  }
+
+  .contact-section__container {
+    gap: 38px;
+  }
+
+  .contact-card {
+    min-height: 0;
+    padding: 22px;
+  }
+}
