@@ -2,9 +2,12 @@ import { useState } from 'react'
 import {
   Camera,
   Captions,
+  ChevronRight,
   Cpu,
   Gauge,
+  HandHeart,
   LogOut,
+  Star,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
@@ -103,6 +106,7 @@ export function SettingsPage() {
 
               <span className="setting-item__content">
                 <strong>Quyền Camera</strong>
+
                 <small>
                   Cần cho nhận diện ký hiệu
                 </small>
@@ -198,6 +202,51 @@ export function SettingsPage() {
               </span>
             </button>
           </div>
+        </section>
+
+        <section
+          className="settings-section"
+          aria-labelledby="contribution-title"
+        >
+          <h2 id="contribution-title">
+            Đóng góp cộng đồng
+          </h2>
+
+          <button
+            className="contribution-entry"
+            type="button"
+            onClick={() => navigate('/contribute')}
+          >
+            <span
+              className="contribution-entry__icon"
+              aria-hidden="true"
+            >
+              <HandHeart size={21} />
+            </span>
+
+            <span className="contribution-entry__content">
+              <strong>Đóng góp dữ liệu</strong>
+
+              <small>
+                Giúp SignBridge cải thiện dữ liệu
+                Ngôn ngữ ký hiệu Việt Nam
+              </small>
+
+              <span className="contribution-entry__points">
+                <Star
+                  size={13}
+                  fill="currentColor"
+                />
+                32 điểm đóng góp
+              </span>
+            </span>
+
+            <ChevronRight
+              className="contribution-entry__arrow"
+              size={19}
+              aria-hidden="true"
+            />
+          </button>
         </section>
 
         <button

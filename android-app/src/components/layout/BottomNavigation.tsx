@@ -1,4 +1,5 @@
 import {
+  BookOpenCheck,
   BookOpenText,
   Camera,
   Home,
@@ -10,6 +11,7 @@ export type NavigationItem =
   | 'home'
   | 'camera'
   | 'dictionary'
+  | 'flashcards'
   | 'profile'
 
 interface BottomNavigationProps {
@@ -34,6 +36,12 @@ const navigationItems = [
     label: 'Từ điển',
     to: '/dictionary',
     icon: BookOpenText,
+  },
+  {
+    id: 'flashcards' as const,
+    label: 'Flashcard',
+    to: '/flashcards',
+    icon: BookOpenCheck,
   },
   {
     id: 'profile' as const,

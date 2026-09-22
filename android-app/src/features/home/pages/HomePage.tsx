@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
+
 import { AppScreen } from '../../../components/layout/AppScreen'
+
 import '../home.css'
 
 export function HomePage() {
@@ -15,7 +17,7 @@ export function HomePage() {
 
       <section
         className="home-actions"
-        aria-label="Các chức năng chính"
+        aria-label="Các chức năng giao tiếp"
       >
         <article className="home-card home-card--primary">
           <div>
@@ -55,6 +57,30 @@ export function HomePage() {
           <p>
             Tra cứu theo từ, chủ đề và xem chuyển động.
           </p>
+        </Link>
+      </section>
+
+      <section
+        className="home-learning"
+        aria-labelledby="learning-title"
+      >
+        <h2 id="learning-title">
+          Học &amp; luyện tập
+        </h2>
+
+        <Link
+          className="home-learning-card"
+          to="/flashcards"
+        >
+          <div>
+            <strong>Ôn tập Flashcard</strong>
+
+            <p>
+              12 thẻ đang chờ bạn ôn tập hôm nay.
+            </p>
+          </div>
+
+          <span aria-hidden="true">›</span>
         </Link>
       </section>
     </AppScreen>
