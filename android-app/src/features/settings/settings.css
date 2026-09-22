@@ -151,6 +151,68 @@
   color: #12805f;
 }
 
+.contribution-entry {
+  width: 100%;
+  min-height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  border: 1px solid #b7dcd5;
+  border-radius: 14px;
+  color: #102321;
+  background: #e8f7f3;
+  font-family: inherit;
+  text-align: left;
+}
+
+.contribution-entry__icon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  color: #ffffff;
+  background: #0c756b;
+}
+
+.contribution-entry__content {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.contribution-entry__content strong {
+  color: #0a4a44;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.contribution-entry__content small {
+  margin-top: 4px;
+  color: #657a77;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.contribution-entry__points {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  color: #0c756b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.contribution-entry__arrow {
+  flex: 0 0 auto;
+  color: #0c756b;
+}
+
 .logout-button {
   width: 100%;
   min-height: 46px;
@@ -158,7 +220,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  margin-top: 16px;
+  margin-top: 20px;
   padding: 0 16px;
   border: 1px solid #0c756b;
   border-radius: 12px;
@@ -171,6 +233,7 @@
 }
 
 .setting-item--button:focus-visible,
+.contribution-entry:focus-visible,
 .logout-button:focus-visible {
   outline: 3px solid rgba(12, 107, 97, 0.25);
   outline-offset: 2px;
@@ -183,5 +246,9 @@
 
   .settings-list {
     gap: 8px;
+  }
+
+  .contribution-entry {
+    min-height: 96px;
   }
 }
