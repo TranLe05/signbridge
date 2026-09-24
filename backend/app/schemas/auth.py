@@ -1,0 +1,71 @@
+from datetime import datetime
+from typing import Optional
+
+from pydantic import EmailStr, Field, field_validator
+
+from app.schemas.common import CamelModel
+
+
+class RegisterRequest(CamelModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    display_name: Optional[str] = Field(default=None, max_length=120)
+
+    @field_validator("password")
+    @classmethod
+    def _strength(cls, v: str) -> str:
+        if v.isdigit() or v.isalpha():
+            raise ValueError("Password must contain both letters and numbers")
+        return v
+
+
+class LoginRequest(CamelModel):
+    email: EmailStr
+    password: str
+
+
+class GoogleLoginRequest(CamelModel):
+    id_token: str
+
+
+class RefreshRequest(CamelModel):
+    refresh_token: str
+
+
+class LogoutRequest(CamelModel):
+    refresh_token: Optional[str] = None
+    all_devices: bool = False
+
+
+class EmailRequest(CamelModel):
+    email: EmailStr
+
+
+class VerifyEmailRequest(CamelModel):
+    token: str
+
+
+class ResetPasswordRequest(CamelModel):
+    token: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class UserSummary(CamelModel):
+    id: str
+    email: EmailStr
+    display_name: Optional[str] = None
+    auth_provider: str
+    email_verified: bool
+    created_at: datetime
+
+
+class TokenPair(CamelModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "Bearer"
+    expires_in: int
+    user: UserSummary
+
+
+class MessageResponse(CamelModel):
+    message: str
