@@ -18,7 +18,10 @@ class User(Base):
     google_sub = Column(String(255), unique=True, index=True, nullable=True)
 
     is_active = Column(Boolean, default=True, nullable=False)
-    email_verified_at = Column(DateTime(timezone=True), nullable=True)
+    
+    # Đã sửa: Tự động đánh dấu xác thực ngay khi tạo
+    email_verified_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now(), nullable=True)
+    
     last_login_at = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

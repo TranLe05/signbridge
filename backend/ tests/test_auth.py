@@ -6,6 +6,7 @@ from app.models.user import User
 from app.services import auth_service
 from app.services.google_auth import GoogleIdentity
 
+# Chỉ dùng cho luồng Quên mật khẩu
 def token_from_email(body: str) -> str:
     return body.split("token=")[1].split()[0].strip()
 
@@ -13,91 +14,51 @@ REGISTER = "/api/v1/auth/register"
 LOGIN = "/api/v1/auth/login"
 
 
-def _register(client, sent_emails, email="duy@example.com", password="Signbridge123"):
+def _register(client, email="duy@example.com", password="Signbridge123"):
     r = client.post(REGISTER, json={"email": email, "password": password, "displayName": "Duy"})
     assert r.status_code == 201, r.text
     return r
 
-
-def _verify(client, sent_emails):
-    token = token_from_email(sent_emails[-1][2])
-    r = client.post("/api/v1/auth/verify-email", json={"token": token})
-    assert r.status_code == 200, r.text
-    return r
-
-
-def _registered_and_verified(client, sent_emails, email="duy@example.com", password="Signbridge123"):
-    _register(client, sent_emails, email, password)
-    _verify(client, sent_emails)
+def _registered_and_verified(client, email="duy@example.com", password="Signbridge123"):
+    _register(client, email, password)
+    # Không gọi hàm verify nữa, có thể login trực tiếp
     r = client.post(LOGIN, json={"email": email, "password": password})
     assert r.status_code == 200, r.text
     return r.json()["data"]
 
 
 # register
-def test_register_returns_camel_case_envelope_and_sends_email(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    r = _register(client, sent_emails)
+def test_register_returns_camel_case_envelope(client: TestClient):
+    r = _register(client)
     body = r.json()
-    assert body["data"]["user"]["emailVerified"] is False
+    assert body["data"]["user"]["emailVerified"] is True
     assert body["data"]["user"]["authProvider"] == "password"
     assert "passwordHash" not in body["data"]["user"]
     assert body["meta"]["requestId"]
-    assert len(sent_emails) == 1
 
 
-def test_register_duplicate_email_returns_409(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    _register(client, sent_emails)
+def test_register_duplicate_email_returns_409(client: TestClient):
+    _register(client)
     r = client.post(REGISTER, json={"email": "duy@example.com", "password": "Signbridge123"})
     assert r.status_code == 409
     assert r.json()["error"]["code"] == "CONFLICT"
 
 
-def test_register_weak_password_returns_422(client: TestClient, sent_emails: list[tuple[str, str, str]]):
+def test_register_weak_password_returns_422(client: TestClient):
     r = client.post(REGISTER, json={"email": "a@example.com", "password": "12345678"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
-# verify
-def test_verify_email_then_login(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
-    assert data["tokenType"] == "Bearer"
-    assert data["user"]["emailVerified"] is True
-    assert data["expiresIn"] > 0
-
-
-def test_verify_token_cannot_be_reused(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    _register(client, sent_emails)
-    token = token_from_email(sent_emails[-1][2])
-    assert client.post("/api/v1/auth/verify-email", json={"token": token}).status_code == 200
-    second = client.post("/api/v1/auth/verify-email", json={"token": token})
-    assert second.status_code == 400
-    assert second.json()["error"]["code"] == "INVALID_TOKEN"
-
-
-def test_login_blocked_until_email_verified(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    _register(client, sent_emails)
-    r = client.post(LOGIN, json={"email": "duy@example.com", "password": "Signbridge123"})
-    assert r.status_code == 403
-    assert r.json()["error"]["code"] == "EMAIL_NOT_VERIFIED"
-
-
-def test_resend_verification_is_silent_for_unknown_email(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    r = client.post("/api/v1/auth/resend-verification", json={"email": "nobody@example.com"})
-    assert r.status_code == 200
-    assert sent_emails == []
-
-
 # login
-def test_login_wrong_password_returns_401(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    _register(client, sent_emails)
-    _verify(client, sent_emails)
+def test_login_wrong_password_returns_401(client: TestClient):
+    _register(client)
     r = client.post(LOGIN, json={"email": "duy@example.com", "password": "WrongPass123"})
     assert r.status_code == 401
     assert r.json()["error"]["code"] == "INVALID_CREDENTIALS"
 
 
-def test_login_unknown_email_gives_same_error_as_wrong_password(client: TestClient, sent_emails: list[tuple[str, str, str]]):
+def test_login_unknown_email_gives_same_error_as_wrong_password(client: TestClient):
     r = client.post(LOGIN, json={"email": "ghost@example.com", "password": "Signbridge123"})
     assert r.status_code == 401
     assert r.json()["error"]["code"] == "INVALID_CREDENTIALS"
@@ -113,24 +74,24 @@ def test_me_rejects_garbage_token(client: TestClient):
     assert r.status_code == 401
 
 
-def test_me_returns_current_user(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
+def test_me_returns_current_user(client: TestClient):
+    data = _registered_and_verified(client)
     r = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {data['accessToken']}"})
     assert r.status_code == 200
     assert r.json()["data"]["user"]["email"] == "duy@example.com"
 
 
 # refresh
-def test_refresh_rotates_token(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
+def test_refresh_rotates_token(client: TestClient):
+    data = _registered_and_verified(client)
     r = client.post("/api/v1/auth/refresh", json={"refreshToken": data["refreshToken"]})
     assert r.status_code == 200
     new = r.json()["data"]
     assert new["refreshToken"] != data["refreshToken"]
 
 
-def test_reused_refresh_token_revokes_every_session(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
+def test_reused_refresh_token_revokes_every_session(client: TestClient):
+    data = _registered_and_verified(client)
     first = data["refreshToken"]
     second = client.post("/api/v1/auth/refresh", json={"refreshToken": first}).json()["data"]
 
@@ -138,7 +99,6 @@ def test_reused_refresh_token_revokes_every_session(client: TestClient, sent_ema
     assert replay.status_code == 401
     assert replay.json()["error"]["code"] == "TOKEN_REVOKED"
 
-    # Session hop le cung bi cat vi nghi token bi danh cap.
     after = client.post("/api/v1/auth/refresh", json={"refreshToken": second["refreshToken"]})
     assert after.status_code == 401
 
@@ -149,15 +109,15 @@ def test_refresh_with_unknown_token_returns_401(client: TestClient):
 
 
 # logout
-def test_logout_invalidates_access_token_immediately(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
+def test_logout_invalidates_access_token_immediately(client: TestClient):
+    data = _registered_and_verified(client)
     headers = {"Authorization": f"Bearer {data['accessToken']}"}
     assert client.post("/api/v1/auth/logout", json={"refreshToken": data["refreshToken"]}, headers=headers).status_code == 200
     assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
     assert client.post("/api/v1/auth/refresh", json={"refreshToken": data["refreshToken"]}).status_code == 401
 
 
-# forgot / reset password
+# forgot / reset password (Vẫn giữ sent_emails ở đây)
 def test_forgot_password_is_silent_for_unknown_email(client: TestClient, sent_emails: list[tuple[str, str, str]]):
     r = client.post("/api/v1/auth/forgot-password", json={"email": "ghost@example.com"})
     assert r.status_code == 200
@@ -165,7 +125,7 @@ def test_forgot_password_is_silent_for_unknown_email(client: TestClient, sent_em
 
 
 def test_reset_password_changes_credentials_and_kills_sessions(client: TestClient, sent_emails: list[tuple[str, str, str]]):
-    data = _registered_and_verified(client, sent_emails)
+    data = _registered_and_verified(client)
     client.post("/api/v1/auth/forgot-password", json={"email": "duy@example.com"})
     token = token_from_email(sent_emails[-1][2])
 
@@ -190,7 +150,6 @@ def test_google_login_creates_account_identified_by_sub(client: TestClient, db: 
     user = db.scalar(select(User).where(User.google_sub == "google-sub-1"))
     assert user is not None and user.password_hash is None
 
-    # Email doi ben Google nhung sub giu nguyen -> van la cung tai khoan, khong tao moi
     same = auth_service.login_with_google(
         db,
         GoogleIdentity(sub="google-sub-1", email="doi@example.com", email_verified=True, name=None, picture=None),
@@ -200,8 +159,8 @@ def test_google_login_creates_account_identified_by_sub(client: TestClient, db: 
     assert same.user.id == pair.user.id
 
 
-def test_google_does_not_silent_merge_existing_password_account(client: TestClient, db: auth_service.Session, sent_emails: list[tuple[str, str, str]]):
-    _registered_and_verified(client, sent_emails, email="duy@example.com")
+def test_google_does_not_silent_merge_existing_password_account(client: TestClient, db: auth_service.Session):
+    _registered_and_verified(client, email="duy@example.com")
     identity = GoogleIdentity(
         sub="google-sub-2", email="duy@example.com", email_verified=True, name=None, picture=None
     )

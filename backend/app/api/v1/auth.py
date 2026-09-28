@@ -31,20 +31,7 @@ limit_refresh = RateLimiter("auth:refresh", limit=30, window_seconds=60)
 @router.post("/register", dependencies=[Depends(limit_register)])
 def register(body: RegisterRequest, db: Session = Depends(get_db)):
     user = auth_service.register(db, body.email, body.password, body.display_name)
-    return success({"user": user, "verificationRequired": True}, status_code=201)
-
-
-@router.post("/verify-email")
-def verify_email(body: VerifyEmailRequest, db: Session = Depends(get_db)):
-    user = auth_service.verify_email(db, body.token)
-    return success({"user": user})
-
-
-@router.post("/resend-verification", dependencies=[Depends(limit_email)])
-def resend_verification(body: EmailRequest, db: Session = Depends(get_db)):
-    auth_service.resend_verification(db, body.email)
-    # Luon tra 200 voi cung message -> khong lo email nao ton tai.
-    return success({"message": "If the account exists and is unverified, an email has been sent"})
+    return success({"user": user, "verificationRequired": False}, status_code=201)
 
 
 @router.post("/login", dependencies=[Depends(limit_login)])

@@ -117,7 +117,6 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
     existing = _get_by_email(db, email)
     if existing is not None:
         if existing.auth_provider == "google":
-            # Khong tu dong gan password vao tai khoan Google
             raise ConflictError(
                 "This email is already registered with Google sign-in",
                 details={"code": ErrorCode.ACCOUNT_EXISTS_WITH_GOOGLE},
@@ -135,42 +134,15 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
     )
     db.add(user)
     db.commit()
-
-    raw = _create_one_time_token(
-        db, user, EMAIL_VERIFICATION, timedelta(hours=settings.EMAIL_VERIFICATION_EXPIRE_HOURS)
-    )
-    email_service.send_verification_email(user.email, raw)
     return to_summary(user)
-
-
-def verify_email(db: Session, token: str) -> UserSummary:
-    user = _consume_one_time_token(db, token, EMAIL_VERIFICATION)
-    if user.email_verified_at is None:
-        user.email_verified_at = now_utc()
-    db.commit()
-    return to_summary(user)
-
-
-def resend_verification(db: Session, email: str) -> None:
-    user = _get_by_email(db, email)
-    # Im lang neu email khong ton tai -> khong lo danh sach user.
-    if user is None or not user.is_active or user.is_email_verified:
-        return
-    raw = _create_one_time_token(
-        db, user, EMAIL_VERIFICATION, timedelta(hours=settings.EMAIL_VERIFICATION_EXPIRE_HOURS)
-    )
-    email_service.send_verification_email(user.email, raw)
 
 
 def login(db: Session, email: str, password: str, user_agent: str | None, ip: str | None) -> TokenPair:
     user = _get_by_email(db, email)
-    # Thong bao giong nhau cho sai email va sai password.
     if user is None or user.password_hash is None or not verify_password(password, user.password_hash):
         raise UnauthorizedError("Invalid email or password", code=ErrorCode.INVALID_CREDENTIALS)
     if not user.is_active:
-        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")
-    if settings.REQUIRE_EMAIL_VERIFIED_TO_LOGIN and not user.is_email_verified:
-        raise AppError(403, ErrorCode.EMAIL_NOT_VERIFIED, "Email address is not verified")
+        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")    
     return _issue_session(db, user, user_agent, ip)
 
 
@@ -182,7 +154,6 @@ def login_with_google(
     if user is None:
         by_email = _get_by_email(db, identity.email)
         if by_email is not None:
-            # KHONG silent merge. FE phai cho user dang nhap bang password roi link thu cong.
             raise ConflictError(
                 "An account with this email already exists. Sign in with your password to link Google.",
                 details={"code": ErrorCode.ACCOUNT_EXISTS_WITH_PASSWORD, "email": identity.email},
@@ -213,7 +184,6 @@ def refresh(db: Session, raw_refresh: str, user_agent: str | None, ip: str | Non
         raise UnauthorizedError("Refresh token is invalid", code=ErrorCode.INVALID_TOKEN)
 
     if session.revoked_at is not None:
-        # Token da rotate nhung bi dung lai -> coi nhu bi danh cap, cat toan bo session.
         _revoke_all_sessions(db, session.user_id)
         db.commit()
         raise UnauthorizedError("Refresh token was already used", code=ErrorCode.TOKEN_REVOKED)
@@ -250,7 +220,7 @@ def logout(db: Session, user_id: uuid.UUID, raw_refresh: str | None, all_devices
 def forgot_password(db: Session, email: str) -> None:
     user = _get_by_email(db, email)
     if user is None or not user.is_active or user.auth_provider == "google":
-        return  # im lang: khong tiet lo email co ton tai hay khong
+        return 
     raw = _create_one_time_token(
         db, user, PASSWORD_RESET, timedelta(minutes=settings.PASSWORD_RESET_EXPIRE_MINUTES)
     )
@@ -262,6 +232,5 @@ def reset_password(db: Session, token: str, new_password: str) -> None:
     user.password_hash = hash_password(new_password)
     if user.auth_provider == "google":
         user.auth_provider = "password"
-    # Doi mat khau -> dang xuat tat ca thiet bi.
     _revoke_all_sessions(db, user.id)
     db.commit()
