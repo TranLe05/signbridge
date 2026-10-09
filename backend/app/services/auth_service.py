@@ -32,6 +32,8 @@ def to_summary(user: User) -> UserSummary:
         display_name=user.display_name,
         auth_provider=user.auth_provider,
         email_verified=user.is_email_verified,
+        preferred_region=user.preferred_region,
+        user_mode=user.user_mode,
         created_at=user.created_at,
     )
 

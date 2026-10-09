@@ -14,6 +14,9 @@ class User(Base):
     password_hash = Column(String(255), nullable=True)  # Null cho user Google
     display_name = Column(String(120), nullable=True)
 
+    preferred_region = Column(String(20), nullable=True)
+    user_mode = Column(String(30), nullable=True)
+
     auth_provider = Column(String(20), default="password", nullable=False)
     google_sub = Column(String(255), unique=True, index=True, nullable=True)
 

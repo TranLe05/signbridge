@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # Rate limit 
     RATE_LIMIT_ENABLED: bool = True
 
+    # BR-02 chua chot gia tri userMode -> KHONG hard-code. De trong = PATCH /me chua cho dat userMode.
+    ALLOWED_USER_MODES: str = ""
+
     @staticmethod
     def _csv(value: str) -> List[str]:
         return [item.strip() for item in value.split(",") if item.strip()]
@@ -71,6 +74,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENV == "production"
+
+    @property
+    def allowed_user_modes(self) -> List[str]:
+        return self._csv(self.ALLOWED_USER_MODES)
 
 
 @lru_cache
