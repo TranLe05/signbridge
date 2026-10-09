@@ -11,4 +11,7 @@ __all__ = [
     "SignCategory",
     "Sign",
     "MotionAsset",
+    "Contribution", "ContributionMedia", "ConsentRecord", "ContributionReview",
+    "PointLedger", "RewardRedemption", "PreprocessingVersion",
+    "DatasetVersion", "DatasetItem", "ModelVersion",
 ]

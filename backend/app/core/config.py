@@ -38,11 +38,12 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_STARTTLS: bool = True
-    EMAIL_FROM: str = "SignBridge <no-reply@signbridge.id.vn>"
+    EMAIL_FROM: str = "support@signbridge.id.vn"
     FRONTEND_BASE_URL: str = "http://localhost:5173"
     EMAIL_VERIFICATION_EXPIRE_HOURS: int = 24
     PASSWORD_RESET_EXPIRE_MINUTES: int = 30
-    REQUIRE_EMAIL_VERIFIED_TO_LOGIN: bool = True
+    REQUIRE_EMAIL_VERIFIED_TO_LOGIN: bool = False
+    COMMERCIAL_ELIGIBILITY_ENABLED: bool = False
 
     # Rate limit 
     RATE_LIMIT_ENABLED: bool = True
