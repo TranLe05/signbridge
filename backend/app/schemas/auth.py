@@ -62,7 +62,7 @@ class UserSummary(CamelModel):
     created_at: datetime
 
 
-class TokenPair(CamelModel):
+class TokenPair(CamelModel):  
     access_token: str
     refresh_token: str
     token_type: str = "Bearer"

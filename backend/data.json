@@ -1,0 +1,10 @@
+[
+  {
+    "key": "test_word_1",
+    "word": "Xin chào",
+    "gloss": "HELLO",
+    "description": "Vẫy tay chào",
+    "category_slug": "giao-tiep",
+    "region": "all"
+  }
+]
