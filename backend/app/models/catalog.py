@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Column, String, Text, Integer, Boolean, ForeignKey, Uuid, DateTime
+from sqlalchemy import Column, String, Text, Integer, Boolean, ForeignKey, Uuid, DateTime, JSON
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB
@@ -65,7 +65,7 @@ class MotionAsset(Base):
 
     validation_status = Column(String(30), default="pending", nullable=False)
 
-    format_meta = Column(JSONB, nullable=True, server_default='{}')
+    format_meta = Column(JSON, nullable=True, server_default='{}')
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

@@ -22,7 +22,7 @@ class User(Base):
 
     is_active = Column(Boolean, default=True, nullable=False)
     
-    # Đã sửa: Tự động đánh dấu xác thực ngay khi tạo
+    role = Column(String(20), default="user", nullable=False)
     email_verified_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now(), nullable=True)
     
     last_login_at = Column(DateTime(timezone=True), nullable=True)
