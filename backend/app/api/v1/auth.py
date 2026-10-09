@@ -18,6 +18,7 @@ from app.schemas.auth import (
 )
 from app.services import auth_service
 from app.services.google_auth import verify_google_id_token
+from app.api.v1.me import build_me_payload
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -75,6 +76,6 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)):
     return success({"message": "Password has been reset"})
 
 
-@router.get("/me")
+@router.get("/me", deprecated=True)
 def me(current_user: User = Depends(get_current_user)):
-    return success({"user": auth_service.to_summary(current_user)})
+    return success(build_me_payload(current_user))
