@@ -1,48 +1,73 @@
+import uuid
 from datetime import datetime
-from typing import List, Optional
-from pydantic import Field
+from typing import Annotated, List, Literal, Optional
+
+from pydantic import BeforeValidator, Field
 
 from app.schemas.common import CamelModel
 
-# ==========================================
-# 0. ĐỊNH NGHĨA CÁC ITEM DÙNG CHUNG TRƯỚC
-# ==========================================
+Purpose = Literal["storage", "qa_review", "training", "commercial"]
+
+
+def _normalize_purpose(v):
+    return "commercial" if v == "commercial_use" else v
+
+
+PurposeIn = Annotated[Purpose, BeforeValidator(_normalize_purpose)]
+
+
+
 class ConsentItem(CamelModel):
-    purpose: str = Field(..., description="Ex: 'training' or 'commercial_use'")
+    purpose: PurposeIn = Field(..., description="storage | qa_review | training | commercial")
     granted: bool
 
 
-# 1. TẠO CONTRIBUTION & LỊCH SỬ
+# tạo contribution & lịch sử 
 class ContributionCreateReq(CamelModel):
-    sign_id: str
+    sign_id: uuid.UUID
+
 
 class ContributionOut(CamelModel):
     id: str
     sign_id: str
-    status: str  # pending, accepted, rejected
+    status: str  # pending | accepted | rejected
+    lifecycle_status: str  # thô: draft | uploaded | in_review | accepted | rejected
     has_media: bool
     created_at: datetime
-    # FE cần hiển thị các quyền user đã cấp,nếu chỉ cần hiện status pending/accepted thì k cần truyền consents xuống FE, FE chỉ cần hiển thị status là đủ
-    # consents: List[ConsentItem] = [] 
 
 
-# 2. UPLOAD MEDIA
+# upload media 
+class MediaPresignReq(CamelModel):
+    content_type: str = "video/mp4"
+    size_bytes: Optional[int] = Field(default=None, gt=0)
+
+
 class MediaPresignOut(CamelModel):
     upload_url: str
+    media_id: str
+    object_key: str
+    method: str = "PUT"
+    headers: dict[str, str] = {}
+    expires_in: int
 
 
-# 3. CONSENTS (Quyền riêng tư)
+class MediaCompleteReq(CamelModel):
+    media_id: Optional[uuid.UUID] = None  # bỏ trống = media raw mới nhất
+    sha256: Optional[str] = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
+
+
+# consents 
 class ConsentUpdateReq(CamelModel):
-    consents: List[ConsentItem]
+    consents: List[ConsentItem] = Field(min_length=1)
 
 
-# 4. REVIEW (Kiểm duyệt)
+# review 
 class ReviewCreateReq(CamelModel):
-    status: str = Field(..., description="accepted or rejected")
-    reason: Optional[str] = Field(default=None, description="Reason rejected or blank for accepted")
+    status: Literal["accepted", "rejected"]
+    reason: Optional[str] = Field(default=None, max_length=2000)
 
 
-# 5. DASHBOARD THỐNG KÊ (GET /me/data-summary)
+# dashboard
 class DataSummaryOut(CamelModel):
     uploaded: int
     qa_accepted: int

@@ -8,7 +8,6 @@ from app.db.database import get_db
 
 router = APIRouter(tags=["system"])
 
-
 FEATURE_ROUTES: dict[str, tuple[str, str]] = {
     "auth": ("POST", "/auth/login"),
     "profile": ("GET", "/me"),
@@ -20,27 +19,13 @@ FEATURE_ROUTES: dict[str, tuple[str, str]] = {
     "learning": ("GET", "/learning/deck"),
 }
 
-
-def _registered_routes(request: Request) -> set[tuple[str, str]]:
-    """Tap hop (METHOD, path) cua moi route dang chay trong app."""
-    found: set[tuple[str, str]] = set()
-    for route in request.app.routes:
-        path = getattr(route, "path", None)
-        methods = getattr(route, "methods", None) or set()
-        if path:
-            for method in methods:
-                found.add((method, path))
-    return found
-
-
 def build_feature_flags(request: Request) -> dict[str, bool]:
-    registered = _registered_routes(request)
+    paths = request.app.openapi().get("paths", {})
     prefix = settings.API_V1_PREFIX
     return {
-        name: (method, f"{prefix}{path}") in registered
-        for name, (method, path) in FEATURE_ROUTES.items()
+        name: method.lower() in paths.get(f"{prefix}{target_path}", {})
+        for name, (method, target_path) in FEATURE_ROUTES.items()
     }
-
 
 @router.get("/health")
 def health(db: Session = Depends(get_db)):
@@ -57,7 +42,6 @@ def health(db: Session = Depends(get_db)):
             "dependencies": {"database": db_status},
         }
     )
-
 
 @router.get("/config")
 def config(request: Request):

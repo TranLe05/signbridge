@@ -1,0 +1,55 @@
+import uuid
+
+from sqlalchemy import func, select
+
+from app.models.recognition import RecognitionFeedback
+
+URL = "/api/v1/recognition/feedback"
+
+
+def _body(**kw):
+    return {"predictionId": "p-1", "label": "HELLO", "confidence": 0.9, "isCorrect": True,
+            "modelVersion": "m1", "preprocessingVersion": "pre1", **kw}
+
+
+def test_requires_token(client):
+    assert client.post(URL, json=_body()).status_code == 401
+
+
+def test_saves_feedback(client, db, make_user):
+    user, h = make_user()
+    r = client.post(URL, json=_body(), headers=h)
+    assert r.status_code == 201 and r.json()["data"]["created"] is True
+    row = db.scalar(select(RecognitionFeedback).where(RecognitionFeedback.user_id == user.id))
+    assert row.label == "HELLO" and row.model_version == "m1" and row.is_correct is True
+
+
+def test_same_prediction_is_idempotent_and_updates(client, db, make_user):
+    user, h = make_user()
+    client.post(URL, json=_body(), headers=h)
+    r = client.post(URL, json=_body(isCorrect=False, correctedLabel="THANKS"), headers=h)
+    assert r.status_code == 200 and r.json()["data"]["created"] is False
+
+    db.expire_all()
+    assert db.scalar(select(func.count(RecognitionFeedback.id))) == 1
+    row = db.scalar(select(RecognitionFeedback))
+    assert row.is_correct is False and row.corrected_label == "THANKS"
+
+
+def test_same_prediction_id_from_two_users_is_kept_separately(client, db, make_user):
+    _, h1 = make_user()
+    _, h2 = make_user()
+    assert client.post(URL, json=_body(), headers=h1).status_code == 201
+    assert client.post(URL, json=_body(), headers=h2).status_code == 201
+
+
+def test_invalid_payloads_are_422(client, make_user):
+    _, h = make_user()
+    assert client.post(URL, json=_body(confidence=1.5), headers=h).status_code == 422
+    assert client.post(URL, json=_body(label="  "), headers=h).status_code == 422
+    assert client.post(URL, json=_body(isCorrect=True, correctedLabel="X"), headers=h).status_code == 422
+
+
+def test_unknown_predicted_sign_is_404(client, make_user):
+    _, h = make_user()
+    assert client.post(URL, json=_body(predictedSignId=str(uuid.uuid4())), headers=h).status_code == 404

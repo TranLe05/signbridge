@@ -59,8 +59,9 @@ class UserSummary(CamelModel):
     email_verified: bool
     preferred_region: Optional[str] = None
     user_mode: Optional[str] = None
+    role: str = "user"                                
+    reward_pro_until: Optional[datetime] = None       
     created_at: datetime
-
 
 class TokenPair(CamelModel):  
     access_token: str

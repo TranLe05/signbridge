@@ -1,4 +1,3 @@
-#Task 1: rang buoc schema + quy tac eligibility + truy vet object key
 import uuid
 
 import pytest
@@ -109,7 +108,7 @@ def test_object_key_is_unique(db):
     db.rollback()
 
 
-# ------------------------------------------------------------ truy vet key
+# truy vet key
 def test_raw_key_traces_back_to_contribution():
     cid, mid = uuid.uuid4(), uuid.uuid4()
     key = storage_keys.raw_video_key(cid, mid, "video/mp4")
@@ -129,3 +128,11 @@ def test_derived_key_traces_back_and_sanitizes_names():
 def test_non_contribution_keys_have_no_contribution():
     assert storage_keys.contribution_id_from_key("models/v1/model.onnx") is None
     assert storage_keys.contribution_id_from_key("raw/not-a-uuid/x.mp4") is None
+
+
+def test_clean_never_returns_dot_segments():
+    cid, mid = uuid.uuid4(), uuid.uuid4()
+    for bad in ("..", ".", "...", ""):
+        key = storage_keys.derived_key(cid, mid, bad, bad)
+        parts = key.split("/")
+        assert ".." not in parts and "." not in parts and "" not in parts

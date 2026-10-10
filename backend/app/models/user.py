@@ -30,6 +30,7 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    reward_pro_until = Column(DateTime(timezone=True), nullable=True)
     # Quan he 1-N: 1 user co nhieu phien dang nhap
     sessions = relationship("AuthSession", back_populates="user", cascade="all, delete-orphan")
 

@@ -3,10 +3,12 @@ import uuid
 
 _SAFE = re.compile(r"[^A-Za-z0-9._-]")
 _EXT_BY_TYPE = {"video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov"}
+ALLOWED_CONTENT_TYPES = frozenset(_EXT_BY_TYPE)
 
 
 def _clean(value: str) -> str:
-    return _SAFE.sub("_", value)
+    cleaned = _SAFE.sub("_", value).lstrip(".")
+    return cleaned or "_"
 
 
 def extension_for(content_type: str) -> str:

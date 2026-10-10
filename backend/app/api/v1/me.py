@@ -9,9 +9,9 @@ from app.db.database import get_db
 from app.models.user import User
 from app.schemas.auth import UpdateProfileRequest
 from app.services import auth_service
-from app.services.eligibility import eligibility
-from app.models.contribution import Contribution
-from sqlalchemy import select, func
+from app.services.eligibility import data_summary
+from app.schemas.contribution import DataSummaryOut
+
 
 router = APIRouter(tags=["profile"])
 
@@ -64,35 +64,9 @@ def update_me(
 
 
 @router.get("/me/data-summary")
-def get_data_summary(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    # 1. Đếm nhanh Uploaded & Accepted bằng SQL trực tiếp 
-    uploaded = db.scalar(select(func.count(Contribution.id)).where(
-        Contribution.user_id == current_user.id, Contribution.has_media == True
-    )) or 0
-    
-    qa_accepted = db.scalar(select(func.count(Contribution.id)).where(
-        Contribution.user_id == current_user.id, Contribution.status == "accepted"
-    )) or 0
-
-    # 2. Lấy các record accepted ra để nhờ eligibility.py đếm xem có đủ điều kiện Train/Commercial không
-    accepted_contribs = db.scalars(select(Contribution).where(
-        Contribution.user_id == current_user.id, Contribution.status == "accepted"
-    )).all()
-
-    training_eligible = 0
-    commercial_eligible = 0
-
-    for c in accepted_contribs:
-        elig = eligibility(db, c) 
-        if elig["trainingEligible"]: training_eligible += 1
-        if elig["commercialEligible"]: commercial_eligible += 1
-
-    return success({
-        "uploaded": uploaded,
-        "qaAccepted": qa_accepted,
-        "trainingEligible": training_eligible,
-        "commercialUseEligible": commercial_eligible
-    })
+def get_data_summary(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    s = data_summary(db, current_user.id)
+    return success(DataSummaryOut(
+        uploaded=s["uploaded"], qa_accepted=s["qaAccepted"],
+        training_eligible=s["trainingEligible"], commercial_use_eligible=s["commercialUseEligible"],
+    ))
