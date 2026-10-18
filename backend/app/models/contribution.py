@@ -13,14 +13,36 @@ from app.db.database import Base
 class Contribution(Base):
     __tablename__ = "contributions"
     
+
     __table_args__ = (
-        CheckConstraint("status IN ('draft', 'uploaded', 'in_review', 'accepted', 'rejected')", name="ck_contributions_status"),
-        Index("ix_contributions_user_status", "user_id", "status"),
+        CheckConstraint(
+            "status IN ('draft', 'uploaded', 'in_review', 'accepted', 'rejected')",
+            name="ck_contributions_status",
+        ),
+        Index(
+            "ix_contributions_user_status",
+            "user_id",
+            "status",
+        ),
+        UniqueConstraint(
+            "user_id",
+            "client_request_id",
+            name="uq_contributions_user_client_request",
+        ),
     )
+
 
     id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
     sign_id = Column(Uuid(as_uuid=True), ForeignKey("signs.id", ondelete="RESTRICT"), nullable=False, index=True)
+
+    
+    # ID do FE tạo để chống ghi trùng khi request được gửi lại.
+    # Nullable để tương thích với đóng góp cũ.
+    client_request_id = Column(
+        Uuid(as_uuid=True),
+        nullable=True,
+    )
 
     status = Column(String(20), default="draft", nullable=False)
     submitted_at = Column(DateTime(timezone=True), nullable=True)
