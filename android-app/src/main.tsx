@@ -4,14 +4,31 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
 import App from './App'
-import { learningBackendAdapter } from './features/flashcards/learning.adapter'
-import { configureLearningAdapter } from './features/flashcards/learning.service'
+
+import {
+  contributionHistoryBackendAdapter,
+} from './features/contribution/contribution.history.adapter'
+import {
+  configureContributionHistoryAdapter,
+} from './features/contribution/contribution.history'
+
+import {
+  learningBackendAdapter,
+} from './features/flashcards/learning.adapter'
+import {
+  configureLearningAdapter,
+} from './features/flashcards/learning.service'
 
 import './index.css'
 
-// Đăng ký adapter sử dụng Backend thật
-// trước khi React bắt đầu render.
+// Learning sử dụng Backend thật.
 configureLearningAdapter(learningBackendAdapter)
+
+// Contribution History sử dụng Backend thật.
+// Không bật upload video ở bước này.
+configureContributionHistoryAdapter(
+  contributionHistoryBackendAdapter,
+)
 
 const root = document.getElementById('root')
 
