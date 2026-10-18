@@ -1,11 +1,9 @@
-import {
-  Navigate,
-  Route,
-  Routes,
-} from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
+import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
+import { ResetPasswordPage } from './features/auth/pages/ResetPassword'
 import { ContributionHistoryPage } from './features/contribution/pages/ContributionHistoryPage'
 import { ContributionHubPage } from './features/contribution/pages/ContributionHubPage'
 import { RecordContributionPage } from './features/contribution/pages/RecordContributionPage'
@@ -22,18 +20,14 @@ import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCam
 import { SettingsPage } from './features/settings/pages/SettingsPage'
 import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
+import { ProtectedRoute } from './routes/ProtectedRoute'
 
 export default function App() {
   return (
     <Routes>
       <Route
         path="/"
-        element={
-          <Navigate
-            to="/login"
-            replace
-          />
-        }
+        element={<Navigate to="/login" replace />}
       />
 
       <Route
@@ -47,9 +41,26 @@ export default function App() {
       />
 
       <Route
-        path="/home"
-        element={<HomePage />}
+        path="/forgot-password"
+        element={<ForgotPasswordPage />}
       />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPasswordPage />}
+      />
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/home"
+          element={<HomePage />}
+        />
+
+        <Route
+          path="/settings"
+          element={<SettingsPage />}
+        />
+      </Route>
 
       <Route
         path="/camera"
@@ -122,18 +133,8 @@ export default function App() {
       />
 
       <Route
-        path="/settings"
-        element={<SettingsPage />}
-      />
-
-      <Route
         path="*"
-        element={
-          <Navigate
-            to="/login"
-            replace
-          />
-        }
+        element={<Navigate to="/login" replace />}
       />
     </Routes>
   )

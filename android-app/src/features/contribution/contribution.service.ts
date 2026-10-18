@@ -1,0 +1,205 @@
+export type ContributionPurpose =
+  | 'storage'
+  | 'qa'
+  | 'training'
+  | 'commercial'
+
+export type ContributionContentType = 'word' | 'phrase'
+
+export type ContributionRegion =
+  | 'north'
+  | 'central'
+  | 'south'
+  | 'unknown'
+
+export type ContributionConsents = Readonly<
+  Record<ContributionPurpose, boolean>
+>
+
+export interface ContributionPolicy {
+  readonly version: string
+  readonly text: string
+  readonly requiredPurposes: readonly ContributionPurpose[]
+}
+
+export interface ContributionSubmission {
+  readonly clientRequestId: string
+  readonly video: Blob
+  readonly durationSeconds: number
+  readonly meaning: string
+  readonly contentType: ContributionContentType
+  readonly region: ContributionRegion
+  readonly policyVersion: string
+  readonly consents: ContributionConsents
+}
+
+export interface ContributionReceipt {
+  readonly id: string
+  readonly status: 'pending'
+  readonly createdAt: string
+}
+
+export interface ContributionUploadOptions {
+  readonly signal: AbortSignal
+  readonly onProgress: (loaded: number, total?: number) => void
+}
+
+export interface ContributionUploadAdapter {
+  /**
+   * Adapter phải gửi thật và bảo đảm cùng clientRequestId
+   * không tạo thêm bản ghi khi thử lại.
+   *
+   * Chỉ trả receipt sau khi máy chủ xác nhận lưu đóng góp.
+   * Phải hỗ trợ AbortSignal; hủy request không có nghĩa
+   * máy chủ đã hủy hoặc xóa đóng góp.
+   *
+   * Đây là giao diện nội bộ FE, không phải schema API BE.
+   */
+  submitIdempotently(
+    submission: ContributionSubmission,
+    options: ContributionUploadOptions,
+  ): Promise<ContributionReceipt>
+}
+
+export interface ContributionUploadConfiguration {
+  readonly policy: ContributionPolicy
+  readonly adapter: ContributionUploadAdapter
+}
+
+const PURPOSES: readonly ContributionPurpose[] = [
+  'storage',
+  'qa',
+  'training',
+  'commercial',
+]
+
+let configuration: ContributionUploadConfiguration | null = null
+
+/**
+ * Chỉ cấu hình khi đã có:
+ * - Policy text/version được duyệt.
+ * - Adapter nối endpoint thật và hỗ trợ idempotency.
+ *
+ * Mặc định không có adapter; không giả lập upload.
+ */
+export function configureContributionUpload(
+  value: ContributionUploadConfiguration | null,
+): void {
+  if (!value) {
+    configuration = null
+    return
+  }
+
+  const { policy, adapter } = value
+
+  if (
+    !policy.version.trim() ||
+    !policy.text.trim() ||
+    !policy.requiredPurposes.every((purpose) =>
+      PURPOSES.includes(purpose),
+    ) ||
+    typeof adapter.submitIdempotently !== 'function'
+  ) {
+    throw new Error('Cấu hình đóng góp không hợp lệ.')
+  }
+
+  configuration = Object.freeze({
+    policy: Object.freeze({
+      version: policy.version.trim(),
+      text: policy.text,
+      requiredPurposes: Object.freeze([
+        ...new Set(policy.requiredPurposes),
+      ]),
+    }),
+    adapter,
+  })
+}
+
+export function getContributionUploadConfiguration():
+  | ContributionUploadConfiguration
+  | null {
+  return configuration
+}
+
+function isReceipt(value: unknown): value is ContributionReceipt {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+
+  return (
+    'id' in value &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0 &&
+    'status' in value &&
+    value.status === 'pending' &&
+    'createdAt' in value &&
+    typeof value.createdAt === 'string' &&
+    Number.isFinite(Date.parse(value.createdAt))
+  )
+}
+
+export async function submitContribution(
+  config: ContributionUploadConfiguration,
+  submission: ContributionSubmission,
+  options: ContributionUploadOptions,
+): Promise<ContributionReceipt> {
+  if (options.signal.aborted) {
+    throw new DOMException('Request aborted', 'AbortError')
+  }
+
+  if (
+    !submission.clientRequestId.trim() ||
+    submission.video.size === 0 ||
+    !submission.meaning.trim() ||
+    !Number.isFinite(submission.durationSeconds) ||
+    submission.durationSeconds < 0 ||
+    submission.policyVersion !== config.policy.version ||
+    !PURPOSES.every(
+      (purpose) => typeof submission.consents[purpose] === 'boolean',
+    ) ||
+    !config.policy.requiredPurposes.every(
+      (purpose) => submission.consents[purpose],
+    )
+  ) {
+    throw new Error('Thông tin đóng góp không hợp lệ.')
+  }
+
+  const receipt: unknown = await config.adapter.submitIdempotently(
+    submission,
+    {
+      signal: options.signal,
+      onProgress(loaded, total) {
+        if (
+          options.signal.aborted ||
+          !Number.isFinite(loaded) ||
+          loaded < 0
+        ) {
+          return
+        }
+
+        const validTotal =
+          typeof total === 'number' &&
+          Number.isFinite(total) &&
+          total > 0
+            ? total
+            : undefined
+
+        options.onProgress(loaded, validTotal)
+      },
+    },
+  )
+
+  if (options.signal.aborted) {
+    throw new DOMException('Request aborted', 'AbortError')
+  }
+
+  if (!isReceipt(receipt)) {
+    throw new Error('Phản hồi đóng góp không hợp lệ.')
+  }
+
+  return {
+    id: receipt.id,
+    status: receipt.status,
+    createdAt: receipt.createdAt,
+  }
+}
