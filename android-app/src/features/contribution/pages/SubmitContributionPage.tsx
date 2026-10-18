@@ -1,3 +1,4 @@
+
 import { Check, ChevronLeft } from 'lucide-react'
 import {
   useEffect,
@@ -8,6 +9,9 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import { getSigns } from '../../dictionary/catalog.service'
+import type { CatalogSign } from '../../dictionary/catalog.type'
+
 import {
   clearContributionDraft,
   getContributionDraft,
@@ -27,6 +31,7 @@ import {
 import '../contribution.css'
 
 type SubmitState = 'idle' | 'sending' | 'failed'
+type SearchState = 'idle' | 'loading' | 'ready' | 'error'
 
 const CONTENT_TYPES: ReadonlyArray<{
   value: ContributionContentType
@@ -116,7 +121,16 @@ function ContributionSubmitForm({
   const [config] = useState(getContributionUploadConfiguration)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [videoError, setVideoError] = useState('')
+
   const [meaning, setMeaning] = useState('')
+  const [selectedSign, setSelectedSign] =
+    useState<CatalogSign | null>(null)
+  const [searchResults, setSearchResults] =
+    useState<CatalogSign[]>([])
+  const [searchState, setSearchState] =
+    useState<SearchState>('idle')
+  const [searchError, setSearchError] = useState('')
+
   const [contentType, setContentType] =
     useState<ContributionContentType>('word')
   const [region, setRegion] =
@@ -148,11 +162,12 @@ function ContributionSubmitForm({
 
   const canSubmit = Boolean(
     config &&
-      draft &&
-      videoUrl &&
-      !videoError &&
-      meaning.trim() &&
-      requiredConsentsAccepted,
+    draft &&
+    videoUrl &&
+    !videoError &&
+    selectedSign &&
+    meaning.trim() &&
+    requiredConsentsAccepted,
   )
 
   useEffect(() => {
@@ -171,6 +186,68 @@ function ContributionSubmitForm({
       controller?.abort()
     }
   }, [])
+
+  // Tìm ký hiệu thật từ Catalog, có debounce và hủy request cũ.
+  useEffect(() => {
+    const query = meaning.trim()
+
+    if (!draft || locked || selectedSign || query.length < 2) {
+      return
+    }
+
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      setSearchState('loading')
+      setSearchError('')
+
+      try {
+        const result = await getSigns(
+          {
+            q: query,
+            page: 1,
+            pageSize: 20,
+          },
+          controller.signal,
+        )
+
+        if (controller.signal.aborted) return
+
+        setSearchResults(result.items)
+        setSearchState('ready')
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setSearchResults([])
+        setSearchState('error')
+        setSearchError(
+          err instanceof Error
+            ? err.message
+            : 'Không tìm được ký hiệu.',
+        )
+      }
+    }, 350)
+
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [meaning, draft, locked, selectedSign])
+
+  function changeMeaning(value: string) {
+    setMeaning(value)
+    setSelectedSign(null)
+    setSearchResults([])
+    setSearchState('idle')
+    setSearchError('')
+  }
+
+  function selectSign(sign: CatalogSign) {
+    setSelectedSign(sign)
+    setMeaning(sign.word)
+    setSearchResults([])
+    setSearchState('idle')
+    setSearchError('')
+  }
 
   function returnToRecording() {
     if (controllerRef.current) return
@@ -193,7 +270,13 @@ function ContributionSubmitForm({
   }
 
   async function sendContribution() {
-    if (!config || !draft || controllerRef.current || receipt) {
+    if (
+      !config ||
+      !draft ||
+      !selectedSign ||
+      controllerRef.current ||
+      receipt
+    ) {
       return
     }
 
@@ -202,9 +285,10 @@ function ContributionSubmitForm({
     if (!attemptRef.current) {
       attemptRef.current = Object.freeze({
         clientRequestId: crypto.randomUUID(),
+        signId: selectedSign.id,
         video: draft.video,
         durationSeconds: draft.durationSeconds,
-        meaning: meaning.trim(),
+        meaning: selectedSign.word,
         contentType,
         region,
         policyVersion: config.policy.version,
@@ -260,9 +344,8 @@ function ContributionSubmitForm({
 
       setState('failed')
       setError(
-        'Chưa xác nhận được kết quả gửi. Video có thể đã đến ' +
-          'máy chủ. Thử lại sẽ sử dụng cùng mã yêu cầu để tránh ' +
-          'tạo đóng góp trùng.',
+        'Chưa xác nhận được kết quả gửi. Không nên ' +
+        'tạo yêu cầu mới cho đến khi xác minh trạng thái trên máy chủ.',
       )
     } finally {
       window.clearTimeout(timeout)
@@ -283,14 +366,19 @@ function ContributionSubmitForm({
 
   if (receipt) {
     return (
-      <AppScreen activeNavigation="profile" showNavigation={false}>
+      <AppScreen
+        activeNavigation="profile"
+        showNavigation={false}
+      >
         <div className="contribution-success-page">
-          <div className="contribution-success-icon" aria-hidden="true">
+          <div
+            className="contribution-success-icon"
+            aria-hidden="true"
+          >
             <Check size={30} strokeWidth={2.5} />
           </div>
 
           <h1>Đã tiếp nhận đóng góp</h1>
-
           <p>
             Máy chủ đã xác nhận tiếp nhận video.
             Đóng góp đang chờ kiểm định.
@@ -299,7 +387,9 @@ function ContributionSubmitForm({
           <section className="contribution-success-card">
             <span>Trạng thái</span>
             <strong>Chờ kiểm định</strong>
-            <small>Việc gửi video chưa đồng nghĩa được cộng điểm.</small>
+            <small>
+              Việc gửi video chưa đồng nghĩa được cộng điểm.
+            </small>
           </section>
 
           <p style={{ overflowWrap: 'anywhere' }}>
@@ -333,7 +423,10 @@ function ContributionSubmitForm({
   }
 
   return (
-    <AppScreen activeNavigation="profile" showNavigation={false}>
+    <AppScreen
+      activeNavigation="profile"
+      showNavigation={false}
+    >
       <div className="contribution-submit-page">
         <header className="contribution-header">
           <button
@@ -352,10 +445,9 @@ function ContributionSubmitForm({
         {!draft ? (
           <section className="contribution-record-guide">
             <h2>Chưa có video để gửi</h2>
-
             <p>
-              Video chưa được quay hoặc đã mất sau khi tải lại
-              trang. Hãy quay video trước khi tiếp tục.
+              Video chưa được quay hoặc đã mất sau khi tải
+              lại trang. Hãy quay video trước khi tiếp tục.
             </p>
 
             <button
@@ -398,12 +490,19 @@ function ContributionSubmitForm({
 
               <small>
                 Thời lượng khoảng{' '}
-                {Math.max(1, Math.round(draft.durationSeconds))} giây
+                {Math.max(
+                  1,
+                  Math.round(draft.durationSeconds),
+                )}{' '}
+                giây
               </small>
             </section>
 
             {videoError && (
-              <p role="alert" style={{ color: '#b91c1c' }}>
+              <p
+                role="alert"
+                style={{ color: '#b91c1c' }}
+              >
                 {videoError}
               </p>
             )}
@@ -422,9 +521,111 @@ function ContributionSubmitForm({
                 type="text"
                 value={meaning}
                 disabled={locked}
-                placeholder="Ví dụ: Xin chào"
-                onChange={(event) => setMeaning(event.target.value)}
+                placeholder="Nhập để tìm ký hiệu, ví dụ: Xin chào"
+                autoComplete="off"
+                onChange={(event) =>
+                  changeMeaning(event.target.value)
+                }
               />
+
+              {selectedSign ? (
+                <div
+                  className="contribution-record-guide"
+                  role="status"
+                  style={{ marginTop: 12 }}
+                >
+                  <strong>
+                    Đã chọn: {selectedSign.word}
+                  </strong>
+
+                  <p>
+                    Chủ đề: {selectedSign.category.name}
+                  </p>
+
+                  <small
+                    style={{
+                      display: 'block',
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    Mã ký hiệu: {selectedSign.id}
+                  </small>
+
+                  <button
+                    className="contribution-secondary-button"
+                    type="button"
+                    disabled={locked}
+                    onClick={() => changeMeaning('')}
+                    style={{ marginTop: 10 }}
+                  >
+                    Chọn ký hiệu khác
+                  </button>
+                </div>
+              ) : (
+                <section
+                  aria-label="Kết quả tìm kiếm ký hiệu"
+                  style={{ marginTop: 12 }}
+                >
+                  {meaning.trim().length < 2 ? (
+                    <p>
+                      Nhập ít nhất 2 ký tự để tìm ký hiệu
+                      trong từ điển.
+                    </p>
+                  ) : searchState === 'loading' ? (
+                    <p role="status">
+                      Đang tìm ký hiệu…
+                    </p>
+                  ) : searchState === 'error' ? (
+                    <p role="alert" className="field-error">
+                      {searchError}
+                    </p>
+                  ) : searchState === 'ready' &&
+                    searchResults.length === 0 ? (
+                    <p role="status">
+                      Không tìm thấy ký hiệu phù hợp.
+                      Hiện chỉ hỗ trợ đóng góp video
+                      cho ký hiệu đã có trong từ điển.
+                    </p>
+                  ) : (
+                    <div
+                      style={{
+                        display: 'grid',
+                        gap: 8,
+                      }}
+                    >
+                      {searchResults.map((sign) => (
+                        <button
+                          key={sign.id}
+                          type="button"
+                          disabled={locked}
+                          onClick={() => selectSign(sign)}
+                          style={{
+                            padding: 12,
+                            border: '1px solid #d7e3e0',
+                            borderRadius: 10,
+                            textAlign: 'left',
+                            background: '#ffffff',
+                            color: '#102321',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <strong>{sign.word}</strong>
+                          <small
+                            style={{
+                              display: 'block',
+                              marginTop: 4,
+                            }}
+                          >
+                            {sign.category.name}
+                            {' · '}
+                            {sign.region}
+                          </small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
 
               <fieldset disabled={locked}>
                 <legend>Loại nội dung</legend>
@@ -434,7 +635,9 @@ function ContributionSubmitForm({
                     <label
                       key={option.value}
                       className={
-                        contentType === option.value ? 'is-selected' : ''
+                        contentType === option.value
+                          ? 'is-selected'
+                          : ''
                       }
                     >
                       <input
@@ -442,14 +645,15 @@ function ContributionSubmitForm({
                         name="content-type"
                         value={option.value}
                         checked={contentType === option.value}
-                        onChange={() => setContentType(option.value)}
+                        onChange={() =>
+                          setContentType(option.value)
+                        }
                         style={{
                           position: 'static',
                           opacity: 1,
                           marginRight: 8,
                         }}
                       />
-
                       <span>{option.label}</span>
                     </label>
                   ))}
@@ -464,7 +668,9 @@ function ContributionSubmitForm({
                     <label
                       key={option.value}
                       className={
-                        region === option.value ? 'is-selected' : ''
+                        region === option.value
+                          ? 'is-selected'
+                          : ''
                       }
                     >
                       <input
@@ -472,14 +678,15 @@ function ContributionSubmitForm({
                         name="region"
                         value={option.value}
                         checked={region === option.value}
-                        onChange={() => setRegion(option.value)}
+                        onChange={() =>
+                          setRegion(option.value)
+                        }
                         style={{
                           position: 'static',
                           opacity: 1,
                           marginRight: 8,
                         }}
                       />
-
                       <span>{option.label}</span>
                     </label>
                   ))}
@@ -489,9 +696,15 @@ function ContributionSubmitForm({
               <fieldset disabled={locked}>
                 <legend>Lựa chọn sử dụng video</legend>
 
-                <p style={{ fontSize: 12, lineHeight: 1.6 }}>
-                  Mỗi mục đích có lựa chọn riêng. Chọn một mục
-                  không tự động đồng ý với những mục khác.
+                <p
+                  style={{
+                    fontSize: 12,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  Mỗi mục đích có lựa chọn riêng. Chọn
+                  một mục không tự động đồng ý với
+                  những mục khác.
                 </p>
 
                 {CONSENT_OPTIONS.map((option) => {
@@ -507,13 +720,13 @@ function ContributionSubmitForm({
                     >
                       <input
                         type="checkbox"
+                        disabled={locked}
                         checked={consents[option.purpose]}
                         onChange={(event) => {
-                          const checked = event.target.checked
-
                           setConsents((current) => ({
                             ...current,
-                            [option.purpose]: checked,
+                            [option.purpose]:
+                              event.target.checked,
                           }))
                         }}
                       />
@@ -521,7 +734,9 @@ function ContributionSubmitForm({
                       <span>
                         <strong>
                           {option.title}
-                          {required ? ' — bắt buộc để gửi' : ''}
+                          {required
+                            ? ' — bắt buộc để gửi'
+                            : ''}
                         </strong>
                         <br />
                         {option.description}
@@ -534,7 +749,8 @@ function ContributionSubmitForm({
               {config ? (
                 <details style={{ marginTop: 16 }}>
                   <summary>
-                    Chính sách sử dụng video — {config.policy.version}
+                    Chính sách sử dụng video —{' '}
+                    {config.policy.version}
                   </summary>
 
                   <p
@@ -591,7 +807,10 @@ function ContributionSubmitForm({
               )}
 
               {error && (
-                <p role="alert" style={{ color: '#b91c1c' }}>
+                <p
+                  role="alert"
+                  style={{ color: '#b91c1c' }}
+                >
                   {error}
                 </p>
               )}
@@ -600,9 +819,9 @@ function ContributionSubmitForm({
                 <button
                   className="contribution-submit-button"
                   type="button"
-                  onClick={() => void sendContribution()}
+                  disabled
                 >
-                  Thử lại với cùng yêu cầu
+                  Chưa thể thử lại an toàn
                 </button>
               ) : (
                 <button
