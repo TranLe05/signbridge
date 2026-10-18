@@ -1,3 +1,4 @@
+
 import type { CatalogMotion } from '../dictionary/catalog.type'
 
 export interface LearningDeck {
@@ -39,7 +40,6 @@ export interface LearningQuestion {
   prompt: string
   motions: CatalogMotion[]
   options: [LearningOption, LearningOption]
-  correctOptionId: string
 }
 
 export interface LearningPractice {

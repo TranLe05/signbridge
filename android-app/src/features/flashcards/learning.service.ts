@@ -144,13 +144,6 @@ export async function getLearningPractice(
     }
 
     if (
-      question.correctOptionId !== first.id &&
-      question.correctOptionId !== second.id
-    ) {
-      throw new Error('Đáp án của câu hỏi không hợp lệ.')
-    }
-
-    if (
       question.motions.some(
         (motion) =>
           !motion || motion.signId !== question.signId,
