@@ -341,7 +341,60 @@ export async function ensureAuthSession(): Promise<StoredAuthSession> {
   } finally {
     refreshPromise = null
   }
-}export async function logout(): Promise<void> {
+}
+/**
+ * Phục hồi phiên khi API trả về HTTP 401
+ * dù access token trên trình duyệt chưa hết hạn.
+ *
+ * Không xóa phiên khi refresh gặp lỗi mạng.
+ * Chỉ xem phiên hết hạn khi Backend từ chối
+ * refresh token hoặc phiên đã bị xóa.
+ */
+export async function recoverAuthSessionAfter401(
+  failedAccessToken: string,
+): Promise<StoredAuthSession> {
+  if (!failedAccessToken.trim()) {
+    throw new AuthExpiredError()
+  }
+
+  // Nếu request khác đang refresh thì dùng chung kết quả.
+  if (refreshPromise) {
+    const renewed = await refreshPromise
+
+    if (renewed.accessToken === failedAccessToken) {
+      throw new AuthExpiredError()
+    }
+
+    return renewed
+  }
+
+  const session = getStoredSession()
+
+  if (!session) {
+    throw new AuthExpiredError()
+  }
+
+  // Nếu request khác đã đổi access token thành công,
+  // dùng phiên mới mà không refresh thêm lần nữa.
+  if (session.accessToken !== failedAccessToken) {
+    return session
+  }
+
+  refreshPromise = refreshStoredSession(session)
+
+  try {
+    const renewed = await refreshPromise
+
+    if (renewed.accessToken === failedAccessToken) {
+      throw new AuthExpiredError()
+    }
+
+    return renewed
+  } finally {
+    refreshPromise = null
+  }
+}
+export async function logout(): Promise<void> {
   let session: StoredAuthSession
 
   try {
