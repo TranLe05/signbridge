@@ -1,9 +1,19 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { MotionPreview } from '../../dictionary/components/MotionPreview'
+import { AuthExpiredError } from '../../auth/auth.service'
+import {
+  submitLearningAnswer,
+  submitLearningReview,
+} from '../learning.api'
 import {
   getLearningPractice,
   LearningUnavailableError,
@@ -14,6 +24,7 @@ import type {
   LearningQuestion,
 } from '../learning.type'
 import { FlashcardSessionComplete } from './FlashcardResultPage'
+
 import '../../dictionary/dictionary.css'
 import '../../dictionary/sign-detail.css'
 import '../flashcards.css'
@@ -24,6 +35,12 @@ type PracticeState =
   | { status: 'unavailable'; message: string }
   | { status: 'error'; message: string }
 
+interface AnswerFeedback {
+  selectedOptionId: string
+  correct: boolean
+  correctSignId: string
+}
+
 export function FlashcardPracticePage() {
   const [searchParams] = useSearchParams()
   const deckId = searchParams.get('deckId')?.trim() || ''
@@ -32,6 +49,7 @@ export function FlashcardPracticePage() {
 }
 
 function PracticeLoader({ deckId }: { deckId: string }) {
+  const navigate = useNavigate()
   const [state, setState] = useState<PracticeState>({
     status: 'loading',
   })
@@ -50,26 +68,32 @@ function PracticeLoader({ deckId }: { deckId: string }) {
           controller.signal,
         )
 
-        if (active) {
-          setState({ status: 'ready', data })
-        }
+        if (!active) return
+
+        setState({ status: 'ready', data })
       } catch (error) {
         if (!active) return
+
+        if (error instanceof AuthExpiredError) {
+          navigate('/login', { replace: true })
+          return
+        }
 
         if (error instanceof LearningUnavailableError) {
           setState({
             status: 'unavailable',
             message: error.message,
           })
-        } else {
-          setState({
-            status: 'error',
-            message:
-              error instanceof Error
-                ? error.message
-                : 'Không tải được phiên ôn tập.',
-          })
+          return
         }
+
+        setState({
+          status: 'error',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Không tải được phiên ôn tập.',
+        })
       }
     }
 
@@ -79,7 +103,7 @@ function PracticeLoader({ deckId }: { deckId: string }) {
       active = false
       controller.abort()
     }
-  }, [deckId, attempt])
+  }, [deckId, attempt, navigate])
 
   return (
     <AppScreen
@@ -95,7 +119,6 @@ function PracticeLoader({ deckId }: { deckId: string }) {
           >
             <ChevronLeft size={22} strokeWidth={2.4} />
           </Link>
-
           <h1>Ôn tập</h1>
         </header>
 
@@ -106,7 +129,9 @@ function PracticeLoader({ deckId }: { deckId: string }) {
         {state.status === 'unavailable' && (
           <section className="learning-feedback">
             <p role="status">{state.message}</p>
-            <Link to="/flashcards">Quay lại chọn bộ thẻ</Link>
+            <Link to="/flashcards">
+              Quay lại chọn bộ thẻ
+            </Link>
           </section>
         )}
 
@@ -115,13 +140,12 @@ function PracticeLoader({ deckId }: { deckId: string }) {
             <p className="field-error" role="alert">
               {state.message}
             </p>
-
             <button
               className="catalog-button"
               type="button"
               onClick={() => {
                 setState({ status: 'loading' })
-                setAttempt((current) => current + 1)
+                setAttempt((value) => value + 1)
               }}
             >
               Thử lại
@@ -154,8 +178,12 @@ function PracticeSession({
   if (total === 0) {
     return (
       <section className="learning-feedback">
-        <p role="status">Bộ thẻ này chưa có câu hỏi.</p>
-        <Link to="/flashcards">Quay lại Flashcard</Link>
+        <p role="status">
+          Bộ thẻ này chưa có câu hỏi.
+        </p>
+        <Link to="/flashcards">
+          Quay lại Flashcard
+        </Link>
       </section>
     )
   }
@@ -200,7 +228,8 @@ function PracticeSession({
           setAnswers((current) => {
             if (
               current.some(
-                (item) => item.questionId === answer.questionId,
+                (item) =>
+                  item.questionId === answer.questionId,
               )
             ) {
               return current
@@ -225,45 +254,154 @@ function PracticeQuestion({
   isLast,
   onComplete,
 }: PracticeQuestionProps) {
+  const navigate = useNavigate()
+
   const [motionReady, setMotionReady] = useState(false)
-  const [selectedOptionId, setSelectedOptionId] = useState<
-    string | null
-  >(null)
+  const [answerPending, setAnswerPending] = useState(false)
+  const [reviewPending, setReviewPending] = useState(false)
+  const [feedback, setFeedback] =
+    useState<AnswerFeedback | null>(null)
+  const [answerError, setAnswerError] = useState('')
+  const [reviewError, setReviewError] = useState('')
 
-  const answeredRef = useRef(false)
+  const submittedRef = useRef(false)
   const completedRef = useRef(false)
+  const reviewPendingRef = useRef(false)
+  const mountedRef = useRef(true)
 
-  const hasAnswered = selectedOptionId !== null
-  const isCorrect = selectedOptionId === question.correctOptionId
+  useEffect(() => {
+    mountedRef.current = true
 
-  const correctOption = question.options.find(
-    (option) => option.id === question.correctOptionId,
-  )
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
-  function chooseAnswer(optionId: string) {
-    if (!motionReady || answeredRef.current) return
-
-    answeredRef.current = true
-    setSelectedOptionId(optionId)
-  }
-
-  function finishQuestion(remembered: boolean) {
+  async function chooseAnswer(optionId: string) {
     if (
-      selectedOptionId === null ||
+      !motionReady ||
+      submittedRef.current ||
       completedRef.current
     ) {
       return
     }
 
-    completedRef.current = true
+    const selectedOption = question.options.find(
+      (option) => option.id === optionId,
+    )
 
-    onComplete({
-      questionId: question.id,
-      selectedOptionId,
-      correct: isCorrect,
-      remembered,
-    })
+    if (!selectedOption) return
+
+    submittedRef.current = true
+    setAnswerPending(true)
+    setAnswerError('')
+
+    try {
+      const result = await submitLearningAnswer(
+        question.signId,
+        selectedOption.id,
+      )
+
+      if (!mountedRef.current) return
+
+      if (result.correctSignId !== question.signId) {
+        throw new Error(
+          'Máy chủ trả về ký hiệu không khớp câu hỏi.',
+        )
+      }
+
+      setFeedback({
+        selectedOptionId: optionId,
+        correct: result.correct,
+        correctSignId: result.correctSignId,
+      })
+    } catch (error) {
+      if (!mountedRef.current) return
+
+      if (error instanceof AuthExpiredError) {
+        navigate('/login', { replace: true })
+        return
+      }
+
+      setAnswerError(
+        error instanceof Error
+          ? error.message
+          : 'Không xác nhận được kết quả từ máy chủ.',
+      )
+    } finally {
+      if (mountedRef.current) {
+        setAnswerPending(false)
+      }
+    }
   }
+
+  async function finishQuestion(remembered: boolean) {
+    if (
+      !feedback ||
+      completedRef.current ||
+      reviewPendingRef.current
+    ) {
+      return
+    }
+
+    // Khóa ngay lập tức, kể cả khi React chưa render lại.
+    reviewPendingRef.current = true
+    setReviewPending(true)
+    setReviewError('')
+
+    try {
+      const result = await submitLearningReview(
+        question.signId,
+        remembered,
+      )
+
+      if (!mountedRef.current) return
+
+      if (
+        result.signId !== question.signId ||
+        result.remembered !== remembered
+      ) {
+        throw new Error(
+          'Máy chủ xác nhận trạng thái nhớ không hợp lệ.',
+        )
+      }
+
+      completedRef.current = true
+
+      // Chỉ ghi nhận hoàn thành sau khi BE đã lưu review.
+      onComplete({
+        questionId: question.id,
+        selectedOptionId: feedback.selectedOptionId,
+        correct: feedback.correct,
+        remembered: result.remembered,
+      })
+    } catch (error) {
+      if (!mountedRef.current) return
+
+      if (error instanceof AuthExpiredError) {
+        navigate('/login', { replace: true })
+        return
+      }
+
+      setReviewError(
+        error instanceof Error
+          ? error.message
+          : 'Không lưu được trạng thái ghi nhớ.',
+      )
+    } finally {
+      reviewPendingRef.current = false
+
+      if (mountedRef.current) {
+        setReviewPending(false)
+      }
+    }
+  }
+
+  const correctOption = feedback
+    ? question.options.find(
+        (option) => option.id === feedback.correctSignId,
+      )
+    : null
 
   return (
     <>
@@ -275,7 +413,7 @@ function PracticeQuestion({
       <section className="flashcard-question">
         <h2>{question.prompt}</h2>
 
-        {!motionReady && !hasAnswered && (
+        {!motionReady && !feedback && !answerPending && (
           <p role="status">
             Cần tải được chuyển động trước khi chọn đáp án.
           </p>
@@ -286,14 +424,22 @@ function PracticeQuestion({
             <button
               key={option.id}
               className={`learning-option ${
-                selectedOptionId === option.id
+                feedback?.selectedOptionId === option.id
                   ? 'is-selected'
                   : ''
               }`}
               type="button"
-              disabled={!motionReady || hasAnswered}
-              aria-pressed={selectedOptionId === option.id}
-              onClick={() => chooseAnswer(option.id)}
+              disabled={
+                !motionReady ||
+                submittedRef.current ||
+                answerPending
+              }
+              aria-pressed={
+                feedback?.selectedOptionId === option.id
+              }
+              onClick={() => {
+                void chooseAnswer(option.id)
+              }}
             >
               {option.label}
             </button>
@@ -301,7 +447,29 @@ function PracticeQuestion({
         </div>
       </section>
 
-      {hasAnswered && (
+      {answerPending && (
+        <p role="status">
+          Đang gửi đáp án để máy chủ chấm điểm…
+        </p>
+      )}
+
+      {answerError && (
+        <section className="learning-feedback">
+          <p className="field-error" role="alert">
+            {answerError}
+          </p>
+          <p>
+            Chưa xác nhận được đáp án đã được lưu hay chưa.
+            Để tránh ghi trùng, hãy quay lại Flashcard và
+            bắt đầu phiên mới.
+          </p>
+          <Link to="/flashcards">
+            Quay về Flashcard
+          </Link>
+        </section>
+      )}
+
+      {feedback && (
         <section className="flashcard-answer">
           <div
             className="learning-feedback"
@@ -309,20 +477,44 @@ function PracticeQuestion({
             aria-live="polite"
           >
             <strong>
-              {isCorrect ? 'Chính xác!' : 'Chưa chính xác.'}
+              {feedback.correct
+                ? 'Chính xác!'
+                : 'Chưa chính xác.'}
             </strong>
 
-            <p>Đáp án đúng: {correctOption?.label}</p>
+            <p>
+              Đáp án đúng:{' '}
+              {correctOption?.label ?? 'Không xác định'}
+            </p>
           </div>
 
           <div className="flashcard-memory">
             <h3>Bạn có nhớ ký hiệu này không?</h3>
 
+            {reviewError && (
+              <p className="field-error" role="alert">
+                {reviewError}
+                {' '}Bạn có thể chọn lại Nhớ hoặc Không nhớ.
+              </p>
+            )}
+
+            {reviewPending && (
+              <p role="status">
+                Đang lưu trạng thái ghi nhớ…
+              </p>
+            )}
+
             <div className="flashcard-memory-grid">
               <button
                 className="flashcard-memory-button flashcard-memory-button--forgot"
                 type="button"
-                onClick={() => finishQuestion(false)}
+                disabled={
+                  reviewPending ||
+                  completedRef.current
+                }
+                onClick={() => {
+                  void finishQuestion(false)
+                }}
               >
                 Không nhớ
               </button>
@@ -330,7 +522,13 @@ function PracticeQuestion({
               <button
                 className="flashcard-memory-button"
                 type="button"
-                onClick={() => finishQuestion(true)}
+                disabled={
+                  reviewPending ||
+                  completedRef.current
+                }
+                onClick={() => {
+                  void finishQuestion(true)
+                }}
               >
                 Nhớ
               </button>

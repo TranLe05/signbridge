@@ -1,3 +1,4 @@
+
 import {
   BookOpenCheck,
   ChevronRight,
@@ -32,7 +33,9 @@ export function FlashcardHomePage() {
   const navigate = useNavigate()
 
   const [state, setState] = useState<LoadState>('loading')
-  const [overview, setOverview] = useState<LearningOverview | null>(null)
+  const [overview, setOverview] = useState<LearningOverview | null>(
+    null,
+  )
   const [message, setMessage] = useState('')
   const [retry, setRetry] = useState(0)
   const [selectedDeckId, setSelectedDeckId] = useState('')
@@ -82,7 +85,9 @@ export function FlashcardHomePage() {
   }, [retry, navigate])
 
   const selectedDeck =
-    overview?.decks.find((deck) => deck.id === selectedDeckId) ??
+    overview?.decks.find(
+      (deck) => deck.id === selectedDeckId,
+    ) ??
     overview?.decks.find(
       (deck) => deck.canPractice && deck.totalCards > 0,
     ) ??
@@ -91,7 +96,7 @@ export function FlashcardHomePage() {
 
   const canStart = Boolean(
     selectedDeck?.canPractice &&
-    selectedDeck.totalCards > 0,
+      selectedDeck.totalCards > 0,
   )
 
   const dueCards = overview?.progress?.dueCards ?? null
@@ -99,15 +104,15 @@ export function FlashcardHomePage() {
 
   const progressStats = [
     {
-      label: 'Đã học',
+      label: 'Đã ôn',
       value: overview?.progress?.learned ?? null,
     },
     {
-      label: 'Đang học',
+      label: 'Chưa nhớ',
       value: overview?.progress?.learning ?? null,
     },
     {
-      label: 'Thành thạo',
+      label: 'Đã nhớ',
       value: overview?.progress?.mastered ?? null,
     },
   ]
@@ -122,7 +127,9 @@ export function FlashcardHomePage() {
 
           <h1>Ôn tập ký hiệu</h1>
 
-          <p>Ôn lại các ký hiệu theo tiến độ học của bạn.</p>
+          <p>
+            Ôn lại các ký hiệu theo tiến độ học của bạn.
+          </p>
         </header>
 
         {state === 'loading' && (
@@ -144,7 +151,8 @@ export function FlashcardHomePage() {
               description={message}
               action={{
                 label: 'Thử lại',
-                onClick: () => setRetry((value) => value + 1),
+                onClick: () =>
+                  setRetry((value) => value + 1),
               }}
             />
 
@@ -167,9 +175,7 @@ export function FlashcardHomePage() {
                 description="Bạn có thể tra cứu ký hiệu trong từ điển."
                 action={{
                   label: 'Mở từ điển',
-                  onClick: () => {
-                    navigate('/dictionary')
-                  },
+                  onClick: () => navigate('/dictionary'),
                 }}
               />
             ) : (
@@ -179,7 +185,10 @@ export function FlashcardHomePage() {
               >
                 <div className="flashcard-today-card__top">
                   <span className="flashcard-today-card__icon">
-                    <Clock3 size={19} aria-hidden="true" />
+                    <Clock3
+                      size={19}
+                      aria-hidden="true"
+                    />
                   </span>
 
                   <span>Hôm nay</span>
@@ -189,11 +198,13 @@ export function FlashcardHomePage() {
                   <div>
                     <h2 id="flashcard-today-title">
                       {dueCards === null
-                        ? 'Chưa có số thẻ cần ôn'
+                        ? 'Chưa có lịch ôn đến hạn'
                         : `${dueCards} thẻ cần ôn`}
                     </h2>
 
-                    <p>Chọn bộ thẻ để bắt đầu luyện tập.</p>
+                    <p>
+                      Chọn bộ thẻ để bắt đầu luyện tập.
+                    </p>
                   </div>
 
                   <BookOpenCheck
@@ -234,14 +245,22 @@ export function FlashcardHomePage() {
                   }}
                 >
                   {overview.decks.map((deck) => (
-                    <option key={deck.id} value={deck.id}>
+                    <option
+                      key={deck.id}
+                      value={deck.id}
+                    >
                       {deck.title}
                     </option>
                   ))}
                 </select>
 
                 {selectedDeck && (
-                  <p style={{ fontSize: 12, lineHeight: 1.7 }}>
+                  <p
+                    style={{
+                      fontSize: 12,
+                      lineHeight: 1.7,
+                    }}
+                  >
                     {selectedDeck.totalCards} thẻ
                     {selectedDeck.categoryName
                       ? ` · ${selectedDeck.categoryName}`
@@ -277,7 +296,12 @@ export function FlashcardHomePage() {
                       Chưa thể bắt đầu
                     </button>
 
-                    <p style={{ fontSize: 12, lineHeight: 1.7 }}>
+                    <p
+                      style={{
+                        fontSize: 12,
+                        lineHeight: 1.7,
+                      }}
+                    >
                       Bộ thẻ này chưa sẵn sàng để luyện tập.
                     </p>
                   </>
@@ -290,9 +314,22 @@ export function FlashcardHomePage() {
               aria-labelledby="flashcard-progress-title"
             >
               <div className="flashcard-section-heading">
-                <h2 id="flashcard-progress-title">
-                  Tiến độ học tập
-                </h2>
+                <div>
+                  <h2 id="flashcard-progress-title">
+                    Tiến độ học tập
+                  </h2>
+
+                  <button
+                    className="catalog-button"
+                    type="button"
+                    onClick={() =>
+                      setRetry((value) => value + 1)
+                    }
+                    style={{ marginTop: 10 }}
+                  >
+                    Cập nhật tiến độ
+                  </button>
+                </div>
 
                 <Trophy
                   size={17}
@@ -308,13 +345,21 @@ export function FlashcardHomePage() {
                       key={stat.label}
                       className="flashcard-progress-card"
                     >
-                      <strong>{stat.value ?? '—'}</strong>
+                      <strong>
+                        {stat.value ?? '—'}
+                      </strong>
+
                       <span>{stat.label}</span>
                     </article>
                   ))}
                 </div>
               ) : (
-                <p style={{ fontSize: 13, lineHeight: 1.7 }}>
+                <p
+                  style={{
+                    fontSize: 13,
+                    lineHeight: 1.7,
+                  }}
+                >
                   Chưa có dữ liệu tiến độ học tập.
                 </p>
               )}
@@ -324,7 +369,9 @@ export function FlashcardHomePage() {
               className="flashcard-overview"
               aria-labelledby="flashcard-overview-title"
             >
-              <h2 id="flashcard-overview-title">Hoạt động</h2>
+              <h2 id="flashcard-overview-title">
+                Hoạt động
+              </h2>
 
               <div className="flashcard-overview-list">
                 <div className="flashcard-overview-item">
@@ -334,7 +381,9 @@ export function FlashcardHomePage() {
                     {lastSession ? (
                       <>
                         <small>
-                          {formatSessionTime(lastSession.completedAt)}
+                          {formatSessionTime(
+                            lastSession.completedAt,
+                          )}
                         </small>
 
                         <small>
@@ -361,7 +410,9 @@ export function FlashcardHomePage() {
                 >
                   <span>
                     <strong>Tra cứu ký hiệu</strong>
-                    <small>Mở từ điển để tìm hiểu thêm</small>
+                    <small>
+                      Mở từ điển để tìm hiểu thêm
+                    </small>
                   </span>
 
                   <ChevronRight size={18} />
