@@ -14,7 +14,7 @@ import { RewardHistory } from '../components/RewardHistory'
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { AsyncState } from '../../../components/feedback/AsyncState'
 import { AuthExpiredError } from '../../auth/auth.service'
-
+import { RewardRedeemDialog } from '../components/RewardRedeemDialog'
 import {
   fetchRewardBalance,
   type RewardBalance,
@@ -37,6 +37,7 @@ export function ContributionHubPage() {
     useState<RewardState>({ status: 'loading' })
 
   const [retry, setRetry] = useState(0)
+  const [showRedeemInfo, setShowRedeemInfo] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -250,6 +251,18 @@ export function ContributionHubPage() {
               >
                 Cập nhật điểm
               </button>
+              
+              {reward.points >= reward.redeemCost && (
+                <button
+                  className="contribution-primary-button"
+                  type="button"
+                  onClick={() => setShowRedeemInfo(true)}
+                  style={{ marginLeft: 8, marginTop: 8 }}
+                >
+                  Xem điều kiện đổi điểm
+                </button>
+              )}
+
             </>
           )}
         </section>
@@ -325,6 +338,14 @@ export function ContributionHubPage() {
           </Link>
         </section>
       </div>
+      
+      {reward && showRedeemInfo && (
+        <RewardRedeemDialog
+          reward={reward}
+          onClose={() => setShowRedeemInfo(false)}
+        />
+      )}
+
     </AppScreen>
   )
 }
