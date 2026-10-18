@@ -6,28 +6,19 @@ import {
   Star,
   Video,
 } from 'lucide-react'
-import {
-  Link,
-  useNavigate,
-} from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
 
 import '../contribution.css'
 
-const CONTRIBUTION_POINTS = 32
-const PRO_REWARD_POINTS = 50
+const POINTS_PER_ACCEPTED_VIDEO = 10
+const REWARD_POINTS = 50
+const REWARD_PRO_DAYS = 30
+const PILOT_ACCEPTED_LIMIT = 5
 
 export function ContributionHubPage() {
   const navigate = useNavigate()
-
-  const remainingPoints =
-    PRO_REWARD_POINTS - CONTRIBUTION_POINTS
-
-  const progress =
-    (CONTRIBUTION_POINTS /
-      PRO_REWARD_POINTS) *
-    100
 
   return (
     <AppScreen activeNavigation="profile">
@@ -39,57 +30,66 @@ export function ContributionHubPage() {
             aria-label="Quay lại tài khoản"
             onClick={() => navigate('/settings')}
           >
-            <ChevronLeft
-              size={22}
-              strokeWidth={2.4}
-            />
+            <ChevronLeft size={22} strokeWidth={2.4} />
           </button>
 
           <h1>Đóng góp dữ liệu</h1>
         </header>
 
         <section className="contribution-intro">
-          <h2>
-            Cùng xây dựng SignBridge tốt hơn
-          </h2>
+          <h2>Cùng xây dựng SignBridge tốt hơn</h2>
 
           <p>
-            Đóng góp của bạn giúp cải thiện bộ dữ
-            liệu Ngôn ngữ ký hiệu Việt Nam.
+            Đóng góp video ký hiệu và hỗ trợ đánh giá
+            để cải thiện dữ liệu Ngôn ngữ ký hiệu Việt Nam.
           </p>
         </section>
 
         <section
           className="contribution-reward-card"
-          aria-label="Điểm đóng góp"
+          aria-label="Quy tắc thưởng đóng góp trong pilot"
         >
           <div className="contribution-reward-card__top">
             <span>
               <Star
                 size={17}
                 fill="currentColor"
+                aria-hidden="true"
               />
-              {CONTRIBUTION_POINTS} điểm
+              Thưởng đóng góp
             </span>
 
-            <strong>
-              {CONTRIBUTION_POINTS}/
-              {PRO_REWARD_POINTS}
-            </strong>
-          </div>
-
-          <div className="contribution-progress">
-            <span
-              style={{
-                width: `${progress}%`,
-              }}
-            />
+            <strong>Quy tắc pilot</strong>
           </div>
 
           <p>
-            Còn <strong>{remainingPoints} điểm</strong>{' '}
-            để nhận 30 ngày SignBridge Pro.
+            Nhận <strong>{POINTS_PER_ACCEPTED_VIDEO} điểm</strong>{' '}
+            cho mỗi video được đội kiểm duyệt chất lượng
+            (QA) chấp nhận.
           </p>
+
+          <p>
+            <strong>{REWARD_POINTS} điểm</strong> đổi{' '}
+            <strong>{REWARD_PRO_DAYS} ngày Reward Pro</strong>.
+          </p>
+
+          <p>
+            Tối đa <strong>{PILOT_ACCEPTED_LIMIT} video</strong>{' '}
+            được chấp nhận cho mỗi người trong pilot.
+          </p>
+
+          <p>
+            Video đang chờ duyệt, bị từ chối hoặc trùng lặp
+            không được cộng điểm.
+          </p>
+        </section>
+
+        <section
+          className="contribution-intro"
+          aria-label="Điểm đóng góp của bạn"
+        >
+          <h2>Điểm của bạn</h2>
+          <p>Chưa có dữ liệu điểm đóng góp.</p>
         </section>
 
         <section
@@ -101,19 +101,19 @@ export function ContributionHubPage() {
             to="/contribute/record"
           >
             <span className="contribution-action-card__icon">
-              <Video size={22} />
+              <Video size={22} aria-hidden="true" />
             </span>
 
             <span className="contribution-action-card__content">
               <strong>Quay video</strong>
 
               <small>
-                Đóng góp một ký hiệu hoặc cụm từ
-                mới cho bộ dữ liệu.
+                Ghi lại ký hiệu và xem trước video
+                trước khi gửi đóng góp.
               </small>
             </span>
 
-            <ChevronRight size={20} />
+            <ChevronRight size={20} aria-hidden="true" />
           </Link>
 
           <Link
@@ -121,19 +121,19 @@ export function ContributionHubPage() {
             to="/contribute/review"
           >
             <span className="contribution-action-card__icon">
-              <ClipboardCheck size={22} />
+              <ClipboardCheck size={22} aria-hidden="true" />
             </span>
 
             <span className="contribution-action-card__content">
               <strong>Đánh giá video</strong>
 
               <small>
-                Giúp xác minh chất lượng và ý nghĩa
-                dữ liệu của cộng đồng.
+                Gửi nhận xét về chất lượng và nội dung
+                ký hiệu trong video.
               </small>
             </span>
 
-            <ChevronRight size={20} />
+            <ChevronRight size={20} aria-hidden="true" />
           </Link>
         </section>
 
@@ -143,18 +143,15 @@ export function ContributionHubPage() {
             to="/contribute/history"
           >
             <span className="contribution-history-link__icon">
-              <History size={18} />
+              <History size={18} aria-hidden="true" />
             </span>
 
             <span>
               <strong>Đóng góp của tôi</strong>
-
-              <small>
-                Theo dõi trạng thái video đã gửi
-              </small>
+              <small>Theo dõi trạng thái video đã gửi</small>
             </span>
 
-            <ChevronRight size={18} />
+            <ChevronRight size={18} aria-hidden="true" />
           </Link>
         </section>
       </div>

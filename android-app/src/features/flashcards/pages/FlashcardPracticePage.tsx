@@ -1,105 +1,85 @@
-import { useState } from 'react'
-import {
-  ChevronLeft,
-  Pause,
-  Play,
-} from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
-
+import { MotionPreview } from '../../dictionary/components/MotionPreview'
+import {
+  getLearningPractice,
+  LearningUnavailableError,
+} from '../learning.service'
+import type {
+  LearningAnswer,
+  LearningPractice,
+  LearningQuestion,
+} from '../learning.type'
+import { FlashcardSessionComplete } from './FlashcardResultPage'
+import '../../dictionary/dictionary.css'
+import '../../dictionary/sign-detail.css'
 import '../flashcards.css'
 
-type MemoryLevel =
-  | 'forgot'
-  | 'hard'
-  | 'remember'
-  | 'easy'
-
-interface FlashcardItem {
-  id: number
-  word: string
-  topic: string
-  level: string
-}
-
-const cards: FlashcardItem[] = [
-  {
-    id: 1,
-    word: 'Xin chào',
-    topic: 'Chào hỏi',
-    level: 'Cơ bản',
-  },
-  {
-    id: 2,
-    word: 'Cảm ơn',
-    topic: 'Lịch sự',
-    level: 'Cơ bản',
-  },
-  {
-    id: 3,
-    word: 'Giúp đỡ',
-    topic: 'Khẩn cấp',
-    level: 'Hằng ngày',
-  },
-]
+type PracticeState =
+  | { status: 'loading' }
+  | { status: 'ready'; data: LearningPractice }
+  | { status: 'unavailable'; message: string }
+  | { status: 'error'; message: string }
 
 export function FlashcardPracticePage() {
-  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const deckId = searchParams.get('deckId')?.trim() || ''
 
-  const [currentIndex, setCurrentIndex] =
-    useState(0)
+  return <PracticeLoader key={deckId} deckId={deckId} />
+}
 
-  const [showAnswer, setShowAnswer] =
-    useState(false)
+function PracticeLoader({ deckId }: { deckId: string }) {
+  const [state, setState] = useState<PracticeState>({
+    status: 'loading',
+  })
+  const [attempt, setAttempt] = useState(0)
 
-  const [isPlaying, setIsPlaying] =
-    useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
 
-  const [answers, setAnswers] = useState<
-    MemoryLevel[]
-  >([])
+    setState({ status: 'loading' })
 
-  const currentCard = cards[currentIndex]
+    async function loadPractice() {
+      try {
+        const data = await getLearningPractice(
+          deckId,
+          controller.signal,
+        )
 
-  function handleAnswer(level: MemoryLevel) {
-    const nextAnswers = [...answers, level]
+        if (active) {
+          setState({ status: 'ready', data })
+        }
+      } catch (error) {
+        if (!active) return
 
-    setAnswers(nextAnswers)
-    setShowAnswer(false)
-    setIsPlaying(false)
-
-    if (currentIndex === cards.length - 1) {
-      const remembered = nextAnswers.filter(
-        (answer) =>
-          answer === 'remember' ||
-          answer === 'easy',
-      ).length
-
-      const hard = nextAnswers.filter(
-        (answer) => answer === 'hard',
-      ).length
-
-      const forgot = nextAnswers.filter(
-        (answer) => answer === 'forgot',
-      ).length
-
-      navigate('/flashcards/result', {
-        state: {
-          total: cards.length,
-          remembered,
-          hard,
-          forgot,
-        },
-      })
-
-      return
+        if (error instanceof LearningUnavailableError) {
+          setState({
+            status: 'unavailable',
+            message: error.message,
+          })
+        } else {
+          setState({
+            status: 'error',
+            message:
+              error instanceof Error
+                ? error.message
+                : 'Không tải được phiên ôn tập.',
+          })
+        }
+      }
     }
 
-    setCurrentIndex(
-      (currentValue) => currentValue + 1,
-    )
-  }
+    void loadPractice()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [deckId, attempt])
 
   return (
     <AppScreen
@@ -108,157 +88,262 @@ export function FlashcardPracticePage() {
     >
       <div className="flashcard-practice-page">
         <header className="flashcard-practice-header">
-          <button
+          <Link
             className="flashcard-back-button"
-            type="button"
+            to="/flashcards"
             aria-label="Quay lại Flashcard"
-            onClick={() => navigate('/flashcards')}
           >
-            <ChevronLeft
-              size={22}
-              strokeWidth={2.4}
-            />
-          </button>
+            <ChevronLeft size={22} strokeWidth={2.4} />
+          </Link>
 
           <h1>Ôn tập</h1>
-
-          <span>
-            {currentIndex + 1}/{cards.length}
-          </span>
         </header>
 
-        <div className="flashcard-session-progress">
-          <span
-            style={{
-              width: `${
-                ((currentIndex + 1) /
-                  cards.length) *
-                100
-              }%`,
-            }}
-          />
-        </div>
+        {state.status === 'loading' && (
+          <p role="status">Đang tải phiên ôn tập…</p>
+        )}
 
-        <section className="flashcard-learning-card">
-          <span className="flashcard-learning-card__label">
-            KÝ HIỆU
-          </span>
+        {state.status === 'unavailable' && (
+          <section className="learning-feedback">
+            <p role="status">{state.message}</p>
+            <Link to="/flashcards">Quay lại chọn bộ thẻ</Link>
+          </section>
+        )}
 
-          <div
-            className={`flashcard-motion ${
-              isPlaying ? 'is-playing' : ''
-            }`}
-            aria-hidden="true"
-          >
-            <span className="flashcard-motion__outer" />
-            <span className="flashcard-motion__inner" />
-          </div>
-
-          <button
-            className="flashcard-play-button"
-            type="button"
-            onClick={() =>
-              setIsPlaying(
-                (currentValue) => !currentValue,
-              )
-            }
-          >
-            {isPlaying ? (
-              <Pause size={17} />
-            ) : (
-              <Play size={17} />
-            )}
-
-            <span>
-              {isPlaying
-                ? 'Tạm dừng'
-                : 'Xem ký hiệu'}
-            </span>
-          </button>
-        </section>
-
-        {!showAnswer ? (
-          <section className="flashcard-question">
-            <h2>
-              Bạn nhớ ký hiệu này có nghĩa là gì?
-            </h2>
-
-            <p>
-              Quan sát chuyển động và thử nhớ trước
-              khi xem đáp án.
+        {state.status === 'error' && (
+          <section className="learning-feedback">
+            <p className="field-error" role="alert">
+              {state.message}
             </p>
 
             <button
-              className="flashcard-show-answer"
+              className="catalog-button"
               type="button"
-              onClick={() => setShowAnswer(true)}
+              onClick={() => {
+                setState({ status: 'loading' })
+                setAttempt((current) => current + 1)
+              }}
             >
-              Xem đáp án
+              Thử lại
             </button>
           </section>
-        ) : (
-          <section className="flashcard-answer">
-            <div className="flashcard-answer__word">
-              <span>Đáp án</span>
+        )}
 
-              <h2>{currentCard.word}</h2>
-
-              <p>
-                {currentCard.topic} ·{' '}
-                {currentCard.level}
-              </p>
-            </div>
-
-            <div className="flashcard-memory">
-              <h3>
-                Bạn nhớ ký hiệu này ở mức nào?
-              </h3>
-
-              <div className="flashcard-memory-grid">
-                <button
-                  className="flashcard-memory-button flashcard-memory-button--forgot"
-                  type="button"
-                  onClick={() =>
-                    handleAnswer('forgot')
-                  }
-                >
-                  Chưa nhớ
-                </button>
-
-                <button
-                  className="flashcard-memory-button"
-                  type="button"
-                  onClick={() =>
-                    handleAnswer('hard')
-                  }
-                >
-                  Khó
-                </button>
-
-                <button
-                  className="flashcard-memory-button"
-                  type="button"
-                  onClick={() =>
-                    handleAnswer('remember')
-                  }
-                >
-                  Nhớ
-                </button>
-
-                <button
-                  className="flashcard-memory-button flashcard-memory-button--easy"
-                  type="button"
-                  onClick={() =>
-                    handleAnswer('easy')
-                  }
-                >
-                  Rất dễ
-                </button>
-              </div>
-            </div>
-          </section>
+        {state.status === 'ready' && (
+          <PracticeSession
+            key={state.data.id}
+            practice={state.data}
+          />
         )}
       </div>
     </AppScreen>
+  )
+}
+
+function PracticeSession({
+  practice,
+}: {
+  practice: LearningPractice
+}) {
+  const [answers, setAnswers] = useState<LearningAnswer[]>([])
+
+  const total = practice.questions.length
+  const completed = answers.length
+  const question = practice.questions[completed]
+
+  if (total === 0) {
+    return (
+      <section className="learning-feedback">
+        <p role="status">Bộ thẻ này chưa có câu hỏi.</p>
+        <Link to="/flashcards">Quay lại Flashcard</Link>
+      </section>
+    )
+  }
+
+  if (completed >= total) {
+    return (
+      <FlashcardSessionComplete
+        practice={practice}
+        answers={answers}
+      />
+    )
+  }
+
+  return (
+    <>
+      <p>{practice.deckTitle}</p>
+
+      <p className="learning-question-count">
+        Câu {completed + 1}/{total}
+      </p>
+
+      <div
+        className="flashcard-session-progress"
+        role="progressbar"
+        aria-label="Số câu đã hoàn thành"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={completed}
+      >
+        <span
+          style={{
+            width: `${(completed / total) * 100}%`,
+          }}
+        />
+      </div>
+
+      <PracticeQuestion
+        key={question.id}
+        question={question}
+        isLast={completed === total - 1}
+        onComplete={(answer) => {
+          setAnswers((current) => {
+            if (
+              current.some(
+                (item) => item.questionId === answer.questionId,
+              )
+            ) {
+              return current
+            }
+
+            return [...current, answer]
+          })
+        }}
+      />
+    </>
+  )
+}
+
+interface PracticeQuestionProps {
+  question: LearningQuestion
+  isLast: boolean
+  onComplete: (answer: LearningAnswer) => void
+}
+
+function PracticeQuestion({
+  question,
+  isLast,
+  onComplete,
+}: PracticeQuestionProps) {
+  const [motionReady, setMotionReady] = useState(false)
+  const [selectedOptionId, setSelectedOptionId] = useState<
+    string | null
+  >(null)
+
+  const answeredRef = useRef(false)
+  const completedRef = useRef(false)
+
+  const hasAnswered = selectedOptionId !== null
+  const isCorrect = selectedOptionId === question.correctOptionId
+
+  const correctOption = question.options.find(
+    (option) => option.id === question.correctOptionId,
+  )
+
+  function chooseAnswer(optionId: string) {
+    if (!motionReady || answeredRef.current) return
+
+    answeredRef.current = true
+    setSelectedOptionId(optionId)
+  }
+
+  function finishQuestion(remembered: boolean) {
+    if (
+      selectedOptionId === null ||
+      completedRef.current
+    ) {
+      return
+    }
+
+    completedRef.current = true
+
+    onComplete({
+      questionId: question.id,
+      selectedOptionId,
+      correct: isCorrect,
+      remembered,
+    })
+  }
+
+  return (
+    <>
+      <MotionPreview
+        motions={question.motions}
+        onReadyChange={setMotionReady}
+      />
+
+      <section className="flashcard-question">
+        <h2>{question.prompt}</h2>
+
+        {!motionReady && !hasAnswered && (
+          <p role="status">
+            Cần tải được chuyển động trước khi chọn đáp án.
+          </p>
+        )}
+
+        <div className="learning-options">
+          {question.options.map((option) => (
+            <button
+              key={option.id}
+              className={`learning-option ${
+                selectedOptionId === option.id
+                  ? 'is-selected'
+                  : ''
+              }`}
+              type="button"
+              disabled={!motionReady || hasAnswered}
+              aria-pressed={selectedOptionId === option.id}
+              onClick={() => chooseAnswer(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {hasAnswered && (
+        <section className="flashcard-answer">
+          <div
+            className="learning-feedback"
+            role="status"
+            aria-live="polite"
+          >
+            <strong>
+              {isCorrect ? 'Chính xác!' : 'Chưa chính xác.'}
+            </strong>
+
+            <p>Đáp án đúng: {correctOption?.label}</p>
+          </div>
+
+          <div className="flashcard-memory">
+            <h3>Bạn có nhớ ký hiệu này không?</h3>
+
+            <div className="flashcard-memory-grid">
+              <button
+                className="flashcard-memory-button flashcard-memory-button--forgot"
+                type="button"
+                onClick={() => finishQuestion(false)}
+              >
+                Không nhớ
+              </button>
+
+              <button
+                className="flashcard-memory-button"
+                type="button"
+                onClick={() => finishQuestion(true)}
+              >
+                Nhớ
+              </button>
+            </div>
+
+            <p>
+              {isLast
+                ? 'Chọn để kết thúc phiên ôn tập.'
+                : 'Chọn để chuyển sang câu tiếp theo.'}
+            </p>
+          </div>
+        </section>
+      )}
+    </>
   )
 }
