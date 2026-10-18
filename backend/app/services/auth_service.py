@@ -19,6 +19,7 @@ from app.models.user import AuthSession, User, UserToken
 from app.schemas.auth import TokenPair, UserSummary
 from app.services import email_service
 from app.services.google_auth import GoogleIdentity
+from sqlalchemy.exc import IntegrityError
 
 EMAIL_VERIFICATION = "email_verification"
 PASSWORD_RESET = "password_reset"
@@ -32,7 +33,11 @@ def to_summary(user: User) -> UserSummary:
         display_name=user.display_name,
         auth_provider=user.auth_provider,
         email_verified=user.is_email_verified,
+        preferred_region=user.preferred_region,
+        user_mode=user.user_mode,
         created_at=user.created_at,
+        role=user.role,
+        reward_pro_until=user.reward_pro_until,
     )
 
 
@@ -131,18 +136,31 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
         password_hash=hash_password(password),
         display_name=display_name,
         auth_provider="password",
+        email_verified_at=now_utc(),   # B2: không bắt xác thực email (đã báo Leader)
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise ConflictError(
+            "This email is already registered",
+            details={"code": ErrorCode.EMAIL_ALREADY_REGISTERED},
+        )
     return to_summary(user)
+
+
+_DUMMY_HASH = hash_password("signbridge-dummy-password")   # tính một lần lúc import module
 
 
 def login(db: Session, email: str, password: str, user_agent: str | None, ip: str | None) -> TokenPair:
     user = _get_by_email(db, email)
-    if user is None or user.password_hash is None or not verify_password(password, user.password_hash):
+    stored = user.password_hash if user and user.password_hash else _DUMMY_HASH
+    password_ok = verify_password(password, stored)
+    if user is None or user.password_hash is None or not password_ok:
         raise UnauthorizedError("Invalid email or password", code=ErrorCode.INVALID_CREDENTIALS)
     if not user.is_active:
-        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")    
+        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")
     return _issue_session(db, user, user_agent, ip)
 
 
@@ -178,7 +196,9 @@ def login_with_google(
 
 def refresh(db: Session, raw_refresh: str, user_agent: str | None, ip: str | None) -> TokenPair:
     session = db.scalar(
-        select(AuthSession).where(AuthSession.refresh_token_hash == hash_token(raw_refresh))
+        select(AuthSession)
+        .where(AuthSession.refresh_token_hash == hash_token(raw_refresh))
+        .with_for_update()
     )
     if session is None:
         raise UnauthorizedError("Refresh token is invalid", code=ErrorCode.INVALID_TOKEN)
@@ -195,10 +215,8 @@ def refresh(db: Session, raw_refresh: str, user_agent: str | None, ip: str | Non
     if user is None or not user.is_active:
         raise UnauthorizedError("Account is not available", code=ErrorCode.UNAUTHORIZED)
 
-    pair = _issue_session(db, user, user_agent, ip)
-    session.revoked_at = now_utc()
-    db.commit()
-    return pair
+    session.revoked_at = now_utc()                       # revoke TRƯỚC
+    return _issue_session(db, user, user_agent, ip)      # commit 1 lần cho cả hai
 
 
 def logout(db: Session, user_id: uuid.UUID, raw_refresh: str | None, all_devices: bool) -> None:

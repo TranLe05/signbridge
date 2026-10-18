@@ -1,0 +1,75 @@
+import uuid
+from datetime import datetime
+from typing import Annotated, List, Literal, Optional
+
+from pydantic import BeforeValidator, Field
+
+from app.schemas.common import CamelModel
+
+Purpose = Literal["storage", "qa_review", "training", "commercial"]
+
+
+def _normalize_purpose(v):
+    return "commercial" if v == "commercial_use" else v
+
+
+PurposeIn = Annotated[Purpose, BeforeValidator(_normalize_purpose)]
+
+
+
+class ConsentItem(CamelModel):
+    purpose: PurposeIn = Field(..., description="storage | qa_review | training | commercial")
+    granted: bool
+
+
+# tạo contribution & lịch sử 
+class ContributionCreateReq(CamelModel):
+    sign_id: uuid.UUID
+
+
+class ContributionOut(CamelModel):
+    id: str
+    sign_id: str
+    status: str  # pending | accepted | rejected
+    lifecycle_status: str  # thô: draft | uploaded | in_review | accepted | rejected
+    has_media: bool
+    created_at: datetime
+
+
+# upload media 
+class MediaPresignReq(CamelModel):
+    content_type: str = "video/mp4"
+    size_bytes: Optional[int] = Field(default=None, gt=0)
+
+
+class MediaPresignOut(CamelModel):
+    upload_url: str
+    media_id: str
+    object_key: str
+    method: str = "PUT"
+    headers: dict[str, str] = {}
+    expires_in: int
+
+
+class MediaCompleteReq(CamelModel):
+    media_id: Optional[uuid.UUID] = None  # bỏ trống = media raw mới nhất
+    sha256: Optional[str] = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
+
+
+# consents 
+class ConsentUpdateReq(CamelModel):
+    consents: List[ConsentItem] = Field(min_length=1)
+
+
+# review 
+class ReviewCreateReq(CamelModel):
+    status: Literal["accepted", "rejected"]
+    reason: Optional[str] = Field(default=None, max_length=2000)
+
+
+# dashboard
+class DataSummaryOut(CamelModel):
+    uploaded: int
+    qa_accepted: int
+    training_eligible: int
+    commercial_use_eligible: int

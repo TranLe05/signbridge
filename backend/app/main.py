@@ -7,6 +7,9 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.middleware import RequestContextMiddleware
+from app.core.logging import configure_logging
+
+configure_logging()
 
 logging.basicConfig(
     level=logging.INFO,

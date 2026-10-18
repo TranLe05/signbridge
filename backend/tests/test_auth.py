@@ -49,6 +49,12 @@ def test_register_weak_password_returns_422(client: TestClient):
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "VALIDATION_ERROR"
 
+def test_register_does_not_require_email_verification(client: TestClient):
+    r = _register(client)
+    assert r.json()["data"]["verificationRequired"] is False
+    login = client.post(LOGIN, json={"email": "duy@example.com", "password": "Signbridge123"})
+    assert login.status_code == 200
+
 
 # login
 def test_login_wrong_password_returns_401(client: TestClient):
