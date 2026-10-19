@@ -1,3 +1,4 @@
+
 export type ContributionPurpose =
   | 'storage'
   | 'qa'
@@ -24,6 +25,7 @@ export interface ContributionPolicy {
 
 export interface ContributionSubmission {
   readonly clientRequestId: string
+  readonly signId: string
   readonly video: Blob
   readonly durationSeconds: number
   readonly meaning: string
@@ -45,16 +47,6 @@ export interface ContributionUploadOptions {
 }
 
 export interface ContributionUploadAdapter {
-  /**
-   * Adapter phải gửi thật và bảo đảm cùng clientRequestId
-   * không tạo thêm bản ghi khi thử lại.
-   *
-   * Chỉ trả receipt sau khi máy chủ xác nhận lưu đóng góp.
-   * Phải hỗ trợ AbortSignal; hủy request không có nghĩa
-   * máy chủ đã hủy hoặc xóa đóng góp.
-   *
-   * Đây là giao diện nội bộ FE, không phải schema API BE.
-   */
   submitIdempotently(
     submission: ContributionSubmission,
     options: ContributionUploadOptions,
@@ -73,15 +65,11 @@ const PURPOSES: readonly ContributionPurpose[] = [
   'commercial',
 ]
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
 let configuration: ContributionUploadConfiguration | null = null
 
-/**
- * Chỉ cấu hình khi đã có:
- * - Policy text/version được duyệt.
- * - Adapter nối endpoint thật và hỗ trợ idempotency.
- *
- * Mặc định không có adapter; không giả lập upload.
- */
 export function configureContributionUpload(
   value: ContributionUploadConfiguration | null,
 ): void {
@@ -149,6 +137,7 @@ export async function submitContribution(
 
   if (
     !submission.clientRequestId.trim() ||
+    !UUID_PATTERN.test(submission.signId) ||
     submission.video.size === 0 ||
     !submission.meaning.trim() ||
     !Number.isFinite(submission.durationSeconds) ||

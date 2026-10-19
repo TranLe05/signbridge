@@ -1,141 +1,163 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+
+import {
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router-dom'
+
+import { PwaUpdatePrompt } from './components/pwa/PwaUpdatePrompt'
 
 import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
 import { ResetPasswordPage } from './features/auth/pages/ResetPassword'
+
 import { ContributionHistoryPage } from './features/contribution/pages/ContributionHistoryPage'
 import { ContributionHubPage } from './features/contribution/pages/ContributionHubPage'
 import { RecordContributionPage } from './features/contribution/pages/RecordContributionPage'
 import { ReviewContributionPage } from './features/contribution/pages/ReviewContributionPage'
 import { SubmitContributionPage } from './features/contribution/pages/SubmitContributionPage'
+
 import { DictionaryPage } from './features/dictionary/pages/DictionaryPage'
 import { SignDetailPage } from './features/dictionary/pages/SignDetailPage'
+
 import { FlashcardHomePage } from './features/flashcards/pages/FlashcardHomePage'
 import { FlashcardPracticePage } from './features/flashcards/pages/FlashcardPracticePage'
 import { FlashcardResultPage } from './features/flashcards/pages/FlashcardResultPage'
+
 import { HomePage } from './features/home/pages/HomePage'
+
 import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
+
 import { SettingsPage } from './features/settings/pages/SettingsPage'
+
 import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
+
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
 export default function App() {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
-
-      <Route
-        path="/login"
-        element={<LoginPage />}
-      />
-
-      <Route
-        path="/register"
-        element={<RegisterPage />}
-      />
-
-      <Route
-        path="/forgot-password"
-        element={<ForgotPasswordPage />}
-      />
-
-      <Route
-        path="/reset-password"
-        element={<ResetPasswordPage />}
-      />
-
-      <Route element={<ProtectedRoute />}>
+    <>
+      <Routes>
+        {/* Public authentication routes */}
         <Route
-          path="/home"
-          element={<HomePage />}
+          path="/"
+          element={<Navigate to="/login" replace />}
         />
 
         <Route
-          path="/settings"
-          element={<SettingsPage />}
+          path="/login"
+          element={<LoginPage />}
         />
-      </Route>
 
-      <Route
-        path="/camera"
-        element={<SignToTextCameraPage />}
-      />
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
 
-      <Route
-        path="/recognition-result"
-        element={<RecognitionResultPage />}
-      />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
 
-      <Route
-        path="/text-to-sign"
-        element={<TextToSignInputPage />}
-      />
+        <Route
+          path="/reset-password"
+          element={<ResetPasswordPage />}
+        />
 
-      <Route
-        path="/avatar-player"
-        element={<AvatarPlayerPage />}
-      />
+        {/* Public dictionary */}
+        <Route
+          path="/dictionary"
+          element={<DictionaryPage />}
+        />
 
-      <Route
-        path="/dictionary"
-        element={<DictionaryPage />}
-      />
+        <Route
+          path="/sign-detail/:slug"
+          element={<SignDetailPage />}
+        />
 
-      <Route
-        path="/sign-detail/:slug"
-        element={<SignDetailPage />}
-      />
+        {/* Routes requiring an authenticated session */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/home"
+            element={<HomePage />}
+          />
 
-      <Route
-        path="/flashcards"
-        element={<FlashcardHomePage />}
-      />
+          <Route
+            path="/settings"
+            element={<SettingsPage />}
+          />
 
-      <Route
-        path="/flashcards/practice"
-        element={<FlashcardPracticePage />}
-      />
+          <Route
+            path="/flashcards"
+            element={<FlashcardHomePage />}
+          />
 
-      <Route
-        path="/flashcards/result"
-        element={<FlashcardResultPage />}
-      />
+          <Route
+            path="/flashcards/practice"
+            element={<FlashcardPracticePage />}
+          />
 
-      <Route
-        path="/contribute"
-        element={<ContributionHubPage />}
-      />
+          <Route
+            path="/flashcards/result"
+            element={<FlashcardResultPage />}
+          />
 
-      <Route
-        path="/contribute/record"
-        element={<RecordContributionPage />}
-      />
+          <Route
+            path="/contribute"
+            element={<ContributionHubPage />}
+          />
 
-      <Route
-        path="/contribute/submit"
-        element={<SubmitContributionPage />}
-      />
+          <Route
+            path="/contribute/record"
+            element={<RecordContributionPage />}
+          />
 
-      <Route
-        path="/contribute/review"
-        element={<ReviewContributionPage />}
-      />
+          <Route
+            path="/contribute/submit"
+            element={<SubmitContributionPage />}
+          />
 
-      <Route
-        path="/contribute/history"
-        element={<ContributionHistoryPage />}
-      />
+          <Route
+            path="/contribute/review"
+            element={<ReviewContributionPage />}
+          />
 
-      <Route
-        path="*"
-        element={<Navigate to="/login" replace />}
-      />
-    </Routes>
+          <Route
+            path="/contribute/history"
+            element={<ContributionHistoryPage />}
+          />
+
+          <Route
+            path="/camera"
+            element={<SignToTextCameraPage />}
+          />
+
+          <Route
+            path="/recognition-result"
+            element={<RecognitionResultPage />}
+          />
+
+          <Route
+            path="/text-to-sign"
+            element={<TextToSignInputPage />}
+          />
+
+          <Route
+            path="/avatar-player"
+            element={<AvatarPlayerPage />}
+          />
+        </Route>
+
+        <Route
+          path="*"
+          element={<Navigate to="/login" replace />}
+        />
+      </Routes>
+
+      <PwaUpdatePrompt />
+    </>
   )
 }

@@ -23,8 +23,11 @@ class ConsentItem(CamelModel):
 
 
 # tạo contribution & lịch sử 
+
 class ContributionCreateReq(CamelModel):
     sign_id: uuid.UUID
+    client_request_id: Optional[uuid.UUID] = None
+
 
 
 class ContributionOut(CamelModel):

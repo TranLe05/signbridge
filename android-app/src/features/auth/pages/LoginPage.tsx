@@ -1,5 +1,10 @@
+
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom'
 
 import signBridgeLogo from '../../../assets/branding/signbridge-logo.png'
 import { login } from '../auth.service'
@@ -12,8 +17,54 @@ interface LoginErrors {
   password?: string
 }
 
+const PROTECTED_PATHS = [
+  '/home',
+  '/settings',
+  '/flashcards',
+  '/contribute',
+  '/camera',
+  '/recognition-result',
+  '/text-to-sign',
+  '/avatar-player',
+]
+
+function getSafeReturnPath(state: unknown): string {
+  if (
+    typeof state !== 'object' ||
+    state === null ||
+    !('from' in state) ||
+    typeof state.from !== 'string'
+  ) {
+    return '/home'
+  }
+
+  const path = state.from
+
+  // Chỉ cho phép đường dẫn nội bộ.
+  if (
+    !path.startsWith('/') ||
+    path.startsWith('//') ||
+    path.includes('\\') ||
+    /[\u0000-\u001F\u007F]/.test(path)
+  ) {
+    return '/home'
+  }
+
+  // Chỉ quay về những route cần đăng nhập.
+  const allowed = PROTECTED_PATHS.some(
+    (prefix) =>
+      path === prefix ||
+      path.startsWith(`${prefix}/`) ||
+      path.startsWith(`${prefix}?`) ||
+      path.startsWith(`${prefix}#`),
+  )
+
+  return allowed ? path : '/home'
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -41,7 +92,9 @@ export function LoginPage() {
     setFormError('')
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault()
 
     if (submittingRef.current) return
@@ -53,7 +106,9 @@ export function LoginPage() {
 
     if (!normalizedEmail) {
       nextErrors.email = 'Vui lòng nhập email.'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)
+    ) {
       nextErrors.email = 'Email không đúng định dạng.'
     }
 
@@ -75,7 +130,9 @@ export function LoginPage() {
         password,
       })
 
-      navigate('/home', { replace: true })
+      const returnPath = getSafeReturnPath(location.state)
+
+      navigate(returnPath, { replace: true })
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -114,7 +171,9 @@ export function LoginPage() {
           <label htmlFor="login-email">Email</label>
 
           <div
-            className={`input-shell ${errors.email ? 'has-error' : ''}`}
+            className={`input-shell ${
+              errors.email ? 'has-error' : ''
+            }`}
           >
             <input
               id="login-email"
@@ -129,7 +188,9 @@ export function LoginPage() {
               readOnly={isSubmitting}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={
-                errors.email ? 'login-email-error' : undefined
+                errors.email
+                  ? 'login-email-error'
+                  : undefined
               }
               onChange={(event) =>
                 handleEmailChange(event.target.value)
@@ -173,7 +234,9 @@ export function LoginPage() {
           disabled={isSubmitting}
           aria-busy={isSubmitting}
         >
-          {isSubmitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+          {isSubmitting
+            ? 'Đang đăng nhập…'
+            : 'Đăng nhập'}
         </button>
 
         <div className="auth-divider">
@@ -206,7 +269,9 @@ export function LoginPage() {
 
       <p className="auth-switch">
         Chưa có tài khoản?{' '}
-        <Link to="/register">Đăng ký</Link>
+        <Link to="/register">
+          Đăng ký
+        </Link>
       </p>
     </AuthLayout>
   )

@@ -1,12 +1,9 @@
 import {
   AuthExpiredError,
   ensureAuthSession,
+  recoverAuthSessionAfter401,
 } from '../auth/auth.service'
 import type { CatalogMotion } from '../dictionary/catalog.type'
-
-interface ApiEnvelope<T> {
-  data: T
-}
 
 export interface ApiLearningOption {
   signId: string
@@ -70,7 +67,9 @@ function isNonnegativeNumber(value: unknown): value is number {
   )
 }
 
-function isOption(value: unknown): value is ApiLearningOption {
+function isOption(
+  value: unknown,
+): value is ApiLearningOption {
   return (
     isRecord(value) &&
     hasString(value.signId) &&
@@ -105,7 +104,9 @@ function isMotion(value: unknown): value is CatalogMotion {
   )
 }
 
-function isQuestion(value: unknown): value is ApiLearningQuestion {
+function isQuestion(
+  value: unknown,
+): value is ApiLearningQuestion {
   return (
     isRecord(value) &&
     hasString(value.signId) &&
@@ -121,7 +122,9 @@ function isQuestion(value: unknown): value is ApiLearningQuestion {
   )
 }
 
-function isAnswer(value: unknown): value is ApiLearningAnswer {
+function isAnswer(
+  value: unknown,
+): value is ApiLearningAnswer {
   return (
     isRecord(value) &&
     typeof value.correct === 'boolean' &&
@@ -131,7 +134,9 @@ function isAnswer(value: unknown): value is ApiLearningAnswer {
   )
 }
 
-function isReview(value: unknown): value is ApiLearningReview {
+function isReview(
+  value: unknown,
+): value is ApiLearningReview {
   return (
     isRecord(value) &&
     hasString(value.signId) &&
@@ -167,24 +172,26 @@ function isProgress(
   const summary = value.summary
 
   return (
-    isNonnegativeNumber(summary.totalSigns) &&
-    isNonnegativeNumber(summary.studiedSigns) &&
-    isNonnegativeNumber(summary.rememberedSigns) &&
-    isNonnegativeNumber(summary.correctAnswers) &&
-    isNonnegativeNumber(summary.incorrectAnswers) &&
+    isNonnegativeNumber(value.summary.totalSigns) &&
+    isNonnegativeNumber(value.summary.studiedSigns) &&
+    isNonnegativeNumber(value.summary.rememberedSigns) &&
+    isNonnegativeNumber(value.summary.correctAnswers) &&
+    isNonnegativeNumber(value.summary.incorrectAnswers) &&
     Array.isArray(value.items) &&
     value.items.every(isProgressItem)
   )
 }
 
+interface LearningRequestOptions {
+  method?: 'GET' | 'POST'
+  body?: unknown
+  signal?: AbortSignal
+}
+
 async function requestLearning<T>(
   path: string,
   validate: (value: unknown) => value is T,
-  options: {
-    method?: 'GET' | 'POST'
-    body?: unknown
-    signal?: AbortSignal
-  } = {},
+  options: LearningRequestOptions = {},
 ): Promise<T> {
   const baseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
 
@@ -193,10 +200,14 @@ async function requestLearning<T>(
   }
 
   if (options.signal?.aborted) {
-    throw new DOMException('Đã hủy yêu cầu.', 'AbortError')
+    throw new DOMException(
+      'Đã hủy yêu cầu.',
+      'AbortError',
+    )
   }
 
-  const session = await ensureAuthSession()
+  const method = options.method ?? 'GET'
+  const url = `${baseUrl.replace(/\/+$/, '')}${path}`
 
   const controller = new AbortController()
   let timedOut = false
@@ -208,7 +219,7 @@ async function requestLearning<T>(
   })
 
   if (options.signal?.aborted) {
-    abort()
+    controller.abort()
   }
 
   const timer = setTimeout(() => {
@@ -217,14 +228,24 @@ async function requestLearning<T>(
   }, 15_000)
 
   try {
-    const response = await fetch(
-      `${baseUrl.replace(/\/+$/, '')}${path}`,
-      {
-        method: options.method ?? 'GET',
+    const session = await ensureAuthSession()
+
+    if (controller.signal.aborted) {
+      throw new DOMException(
+        'Đã hủy yêu cầu.',
+        'AbortError',
+      )
+    }
+
+    async function sendRequest(
+      tokenType: string,
+      accessToken: string,
+    ): Promise<Response> {
+      return fetch(url, {
+        method,
         headers: {
           Accept: 'application/json',
-          Authorization:
-            `${session.tokenType} ${session.accessToken}`,
+          Authorization: `${tokenType} ${accessToken}`,
           ...(options.body === undefined
             ? {}
             : { 'Content-Type': 'application/json' }),
@@ -235,18 +256,16 @@ async function requestLearning<T>(
             : JSON.stringify(options.body),
         signal: controller.signal,
         cache: 'no-store',
-      },
+      })
+    }
+
+    let response = await sendRequest(
+      session.tokenType,
+      session.accessToken,
     )
 
     if (response.status === 401) {
-<<<<<<< Updated upstream
       throw new AuthExpiredError()
-=======
-      if (method !== 'GET') {
-        // Không tự động gửi lại POST.
-        throw new AuthExpiredError()
-      }
-
       const renewed = await recoverAuthSessionAfter401(
         session.accessToken,
       )
@@ -267,7 +286,7 @@ async function requestLearning<T>(
       if (response.status === 401) {
         throw new AuthExpiredError()
       }
->>>>>>> Stashed changes
+
     }
 
     if (response.status === 403) {
@@ -296,18 +315,19 @@ async function requestLearning<T>(
       )
     }
 
-    const result: ApiEnvelope<T> = {
-      data: raw.data,
-    }
-
-    return result.data
+    return raw.data
   } catch (error) {
     if (options.signal?.aborted) {
-      throw new DOMException('Đã hủy yêu cầu.', 'AbortError')
+      throw new DOMException(
+        'Đã hủy yêu cầu.',
+        'AbortError',
+      )
     }
 
     if (timedOut) {
-      throw new Error('Máy chủ phản hồi quá lâu.')
+      throw new Error(
+        'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+      )
     }
 
     if (error instanceof TypeError) {
@@ -325,7 +345,10 @@ async function requestLearning<T>(
     throw error
   } finally {
     clearTimeout(timer)
-    options.signal?.removeEventListener('abort', abort)
+    options.signal?.removeEventListener(
+      'abort',
+      abort,
+    )
   }
 }
 
@@ -333,14 +356,21 @@ export function fetchLearningDeck(
   limit = 10,
   signal?: AbortSignal,
 ): Promise<ApiLearningQuestion[]> {
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-    throw new Error('Số câu hỏi phải từ 1 đến 50.')
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 50
+  ) {
+    throw new Error(
+      'Số câu hỏi phải từ 1 đến 50.',
+    )
   }
 
   return requestLearning(
     `/learning/deck?limit=${limit}`,
     (value): value is ApiLearningQuestion[] =>
-      Array.isArray(value) && value.every(isQuestion),
+      Array.isArray(value) &&
+      value.every(isQuestion),
     { signal },
   )
 }
@@ -350,8 +380,13 @@ export function submitLearningAnswer(
   selectedSignId: string,
   signal?: AbortSignal,
 ): Promise<ApiLearningAnswer> {
-  if (!hasString(signId) || !hasString(selectedSignId)) {
-    throw new Error('Thiếu thông tin câu trả lời.')
+  if (
+    !hasString(signId) ||
+    !hasString(selectedSignId)
+  ) {
+    throw new Error(
+      'Thiếu thông tin câu trả lời.',
+    )
   }
 
   return requestLearning(
@@ -359,7 +394,10 @@ export function submitLearningAnswer(
     isAnswer,
     {
       method: 'POST',
-      body: { signId, selectedSignId },
+      body: {
+        signId,
+        selectedSignId,
+      },
       signal,
     },
   )
@@ -371,7 +409,9 @@ export function submitLearningReview(
   signal?: AbortSignal,
 ): Promise<ApiLearningReview> {
   if (!hasString(signId)) {
-    throw new Error('Thiếu thông tin ký hiệu.')
+    throw new Error(
+      'Thiếu thông tin ký hiệu.',
+    )
   }
 
   return requestLearning(
@@ -379,7 +419,10 @@ export function submitLearningReview(
     isReview,
     {
       method: 'POST',
-      body: { signId, remembered },
+      body: {
+        signId,
+        remembered,
+      },
       signal,
     },
   )
@@ -389,8 +432,14 @@ export function fetchLearningProgress(
   limit = 100,
   signal?: AbortSignal,
 ): Promise<ApiLearningProgress> {
-  if (!Number.isInteger(limit) || limit < 1 || limit > 500) {
-    throw new Error('Giới hạn tiến độ phải từ 1 đến 500.')
+  if (
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 500
+  ) {
+    throw new Error(
+      'Giới hạn tiến độ phải từ 1 đến 500.',
+    )
   }
 
   return requestLearning(
