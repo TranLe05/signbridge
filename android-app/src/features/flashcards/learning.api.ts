@@ -1,4 +1,3 @@
-
 import {
   AuthExpiredError,
   ensureAuthSession,
@@ -83,7 +82,7 @@ function isMotion(value: unknown): value is CatalogMotion {
     isRecord(value) &&
     hasString(value.id) &&
     hasString(value.signId) &&
-    hasString(value.region) &&
+    typeof value.region === 'string' &&
     hasString(value.skeletonVersion) &&
     hasString(value.motionVersion) &&
     hasString(value.assetUri) &&
@@ -92,10 +91,14 @@ function isMotion(value: unknown): value is CatalogMotion {
     typeof value.sampleRate === 'number' &&
     Number.isFinite(value.sampleRate) &&
     value.sampleRate > 0 &&
-    (value.entryPoseKey === null ||
-      typeof value.entryPoseKey === 'string') &&
-    (value.exitPoseKey === null ||
-      typeof value.exitPoseKey === 'string') &&
+    (
+      value.entryPoseKey === null ||
+      typeof value.entryPoseKey === 'string'
+    ) &&
+    (
+      value.exitPoseKey === null ||
+      typeof value.exitPoseKey === 'string'
+    ) &&
     typeof value.faceTrack === 'boolean' &&
     hasString(value.validationStatus)
   )
@@ -152,8 +155,10 @@ function isProgressItem(
     isNonnegativeNumber(value.correctCount) &&
     isNonnegativeNumber(value.incorrectCount) &&
     typeof value.remembered === 'boolean' &&
-    (value.lastReviewedAt === null ||
-      typeof value.lastReviewedAt === 'string')
+    (
+      value.lastReviewedAt === null ||
+      typeof value.lastReviewedAt === 'string'
+    )
   )
 }
 
@@ -260,13 +265,7 @@ async function requestLearning<T>(
     )
 
     if (response.status === 401) {
-      if (method !== 'GET') {
-        // Không gửi lại POST vì Backend có thể
-        // đã nhận và xử lý request trước đó.
-        throw new AuthExpiredError()
-      }
-
-      // GET an toàn để thử lại sau khi refresh.
+      throw new AuthExpiredError()
       const renewed = await recoverAuthSessionAfter401(
         session.accessToken,
       )
@@ -278,7 +277,7 @@ async function requestLearning<T>(
         )
       }
 
-      // Chỉ thử lại một lần.
+      // GET chỉ thử lại một lần sau khi khôi phục phiên.
       response = await sendRequest(
         renewed.tokenType,
         renewed.accessToken,
@@ -287,6 +286,7 @@ async function requestLearning<T>(
       if (response.status === 401) {
         throw new AuthExpiredError()
       }
+
     }
 
     if (response.status === 403) {
