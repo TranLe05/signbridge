@@ -39,7 +39,7 @@ def _signing_client():
 
 
 def _client():
-    return _internal_client()  
+    return _internal_client()   
 
 
 def presign_put(key: str, content_type: str, ttl_seconds: int) -> str:

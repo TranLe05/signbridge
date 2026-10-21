@@ -15,7 +15,7 @@ _BCRYPT_MAX_BYTES = 72
 
 def hash_password(raw: str) -> str:
     payload = raw.encode("utf-8")[:_BCRYPT_MAX_BYTES]
-    return bcrypt.hashpw(payload, bcrypt.gensalt(rounds=12)).decode("utf-8")
+    return bcrypt.hashpw(payload, bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)).decode("utf-8")
 
 
 def verify_password(raw: str, hashed: str) -> bool:

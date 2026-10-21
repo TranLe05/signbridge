@@ -193,3 +193,10 @@ def test_login_rate_limit_returns_429(client: TestClient):
     payload = {"email": "spam@example.com", "password": "Whatever123"}
     codes = {client.post(LOGIN, json=payload).status_code for _ in range(12)}
     assert 429 in codes
+
+
+def test_register_does_not_require_email_verification(client: TestClient):
+    r = _register(client)
+    assert r.json()["data"]["verificationRequired"] is False
+    login = client.post(LOGIN, json={"email": "duy@example.com", "password": "Signbridge123"})
+    assert login.status_code == 200

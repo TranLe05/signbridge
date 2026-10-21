@@ -10,7 +10,6 @@ def _clean(value: str) -> str:
     cleaned = _SAFE.sub("_", value).lstrip(".")
     return cleaned or "_"
 
-
 def extension_for(content_type: str) -> str:
     return _EXT_BY_TYPE.get(content_type, "bin")
 
