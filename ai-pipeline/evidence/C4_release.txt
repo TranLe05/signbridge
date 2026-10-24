@@ -1,0 +1,16 @@
+$ python -m signtext release
+{
+  "modelVersion": "bl-logreg-1.0.0+ds-bbd24a7a",
+  "preprocessingVersion": "pp1",
+  "datasetVersion": "ds-bbd24a7a",
+  "T": 32,
+  "sha256": {
+    "baseline_logreg.joblib": "814354e4638e7f11f69968f583e0b35370a0c0f49f22ce46bb9992f064401bb0",
+    "manifest.csv": "43a878a1d554649ebe7972c579b632906f28ac0e582bcb2fe5189080e45b498f",
+    "sign_registry.csv": "eac5f386d2a37cbdcdd9c85a7bd3f0a5c699fbeb36d9977bb56c152b9f549b17",
+    "metrics.json": "8f94f9d0e92953b09095ff3a3dddc44a750535db30b7deaf3ae727619c8363cd",
+    "config.py": "6fdb65a8533382d713efd602beb0285e48fb382e5ceaff919de871839505855c"
+  },
+  "rollback": "giữ bản release trước trong runs/releases/<modelVersion>/; FE/BE pin theo modelVersion",
+  "created": "2026-10-25"
+}
