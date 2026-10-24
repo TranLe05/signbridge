@@ -1,0 +1,119 @@
+{
+  "videos": 6,
+  "frames": 697,
+  "fps": 13.2,
+  "preprocess_ms": {
+    "mean": 75.19,
+    "p50": 71.4,
+    "p95": 107.02
+  },
+  "inference_ms": {
+    "mean": 0.4,
+    "p50": 0.03,
+    "p95": 3.17
+  },
+  "end_to_end_ms": {
+    "mean": 75.58,
+    "p50": 72.15,
+    "p95": 107.42
+  },
+  "thresholds": {
+    "accept": 0.5,
+    "unknown": 0.15,
+    "smooth_k": 3,
+    "stride": 4
+  },
+  "per_video": [
+    {
+      "video": "Câu_hỏi.mp4",
+      "truth": "Câu hỏi",
+      "frames": 41,
+      "states": [
+        "loading"
+      ],
+      "recognized": [],
+      "reject_rate": 0.0
+    },
+    {
+      "video": "Thể_dục_1.mp4",
+      "truth": "Thể dục",
+      "frames": 96,
+      "states": [
+        "no_hand",
+        "loading",
+        "recognized",
+        "idle",
+        "recognized",
+        "no_hand"
+      ],
+      "recognized": [
+        "Thể dục",
+        "Thể dục"
+      ],
+      "reject_rate": 0.0
+    },
+    {
+      "video": "Máy_tính.mp4",
+      "truth": "Máy tính",
+      "frames": 173,
+      "states": [
+        "no_hand",
+        "loading",
+        "low_confidence",
+        "idle",
+        "low_confidence",
+        "no_hand"
+      ],
+      "recognized": [],
+      "reject_rate": 0.9
+    },
+    {
+      "video": "tiểu đường.mp4",
+      "truth": "tiểu đường",
+      "frames": 119,
+      "states": [
+        "loading",
+        "idle",
+        "low_confidence",
+        "idle"
+      ],
+      "recognized": [],
+      "reject_rate": 0.882
+    },
+    {
+      "video": "Bác_sĩ_2.mp4",
+      "truth": "Bác sĩ",
+      "frames": 167,
+      "states": [
+        "loading",
+        "recognized",
+        "idle",
+        "no_hand",
+        "loading",
+        "idle",
+        "low_confidence",
+        "unknown",
+        "low_confidence",
+        "idle"
+      ],
+      "recognized": [
+        "Thảo luận"
+      ],
+      "reject_rate": 0.692
+    },
+    {
+      "video": "lây nhiễm.mp4",
+      "truth": "lây nhiễm",
+      "frames": 101,
+      "states": [
+        "no_hand",
+        "loading",
+        "low_confidence",
+        "no_hand"
+      ],
+      "recognized": [],
+      "reject_rate": 1.0
+    }
+  ],
+  "note": "Đo trên CPU máy dev, nguồn = file video (chưa đo webcam/thiết bị mục tiêu)."
+}
