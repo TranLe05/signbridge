@@ -16,4 +16,4 @@ tests/test_pipeline.py::test_segments_split_on_hand_gap PASSED           [ 80%]
 tests/test_pipeline.py::test_standard_sentence_rules PASSED              [ 90%]
 tests/test_pipeline.py::test_simplified_roundtrip_keeps_names_numbers_time PASSED [100%]
 
-============================= 10 passed in 0.66s ==============================
+============================= 10 passed in 0.63s ==============================

@@ -1,88 +1,88 @@
 video_id,sign_id,sign_name,filename,frames,pose,left,right,required_hands,usable,eligible,split
 d360dd22f8,SD51FF7,Câu hỏi,Câu_hỏi.mp4,41,1.0,0.0,0.537,right,True,True,train
 1ddd54d001,SCAE732,Ghi chép,Ghi_chép.mp4,48,1.0,0.562,0.562,both,True,True,train
-92105a4209,S9B90F0,Học,Học.mp4,48,0.979,0.0,0.354,none,True,False,
+92105a4209,S9B90F0,Học,Học.mp4,48,0.979,0.0,0.354,right,True,True,train
 2068cc5cb1,SA7B250,Kiểm tra,Kiểm_tra.mp4,48,1.0,0.0,0.542,right,True,True,train
-ac90081158,S4A01D2,Làm bài tập,Làm_bài_tập.mp4,48,1.0,0.396,0.417,none,True,False,
-be917de09d,S158071,Nghe,Nghe_1.mp4,48,0.979,0.0,0.479,none,True,False,
-ea29d4687c,S158071,Nghe,Nghe_2.mp4,48,1.0,0.0,0.521,right,True,True,train
-0304080798,S5F0BDF,Nghiên cứu,Nghiên_cứu.mp4,48,1.0,0.458,0.625,right,True,True,train
+ac90081158,S4A01D2,Làm bài tập,Làm_bài_tập.mp4,48,1.0,0.396,0.417,both,True,True,train
+be917de09d,S158071,Nghe,Nghe_1.mp4,48,0.979,0.0,0.479,right,True,True,train
+ea29d4687c,S158071,Nghe,Nghe_2.mp4,48,1.0,0.0,0.521,right,True,True,test
+0304080798,S5F0BDF,Nghiên cứu,Nghiên_cứu.mp4,48,1.0,0.458,0.625,both,True,True,train
 f8317328b5,S9AB093,Nói chuyện,noi1_chuyen65.mp4,48,1.0,0.979,0.958,both,True,True,train
 c5c220d9f0,S57BD1E,Quan sát,Quan_sát.mp4,48,1.0,0.979,1.0,both,True,True,train
 8eb83f9528,S79B8B1,Thi cử,Thi_cử.mp4,48,1.0,0.562,0.604,both,True,True,train
-ccd0b4d6a1,S13679E,Thuyết trình,Thuyết_trình.mp4,48,0.979,0.458,0.438,none,True,False,
+ccd0b4d6a1,S13679E,Thuyết trình,Thuyết_trình.mp4,48,0.979,0.458,0.438,both,True,True,train
 c351b0347b,SDB04B9,Thảo luận,Thảo_luận.mp4,48,1.0,0.979,0.979,both,True,True,train
-dae1fbd42b,SAEFED2,Thực hành,Thực_hành.mp4,48,1.0,0.167,0.417,none,True,False,
+dae1fbd42b,SAEFED2,Thực hành,Thực_hành.mp4,48,1.0,0.167,0.417,right,True,True,train
 e512876014,SE1804F,Trả lời,Trả_lời_1.mp4,48,1.0,0.979,0.958,both,True,True,train
 a802b782f8,SE1804F,Trả lời,Trả_lời_2.mp4,48,1.0,0.979,0.979,both,True,True,test
 94218f84ff,SC83471,Tốt nghiệp,Tốt_nghiệp.mp4,48,1.0,0.771,0.688,both,True,True,train
 48e70f26d4,SA70356,Viết,Viết_1.mp4,48,1.0,1.0,0.979,both,True,True,train
-5043039c6d,SA70356,Viết,Viết_2.mp4,38,1.0,0.474,0.395,none,True,False,
-bd729119c0,S639A42,Điểm số,Điểm_số.mp4,48,1.0,0.479,0.688,right,True,True,train
-f718d4e3b4,SA562B2,Lịch sử,Lịch_sử.mp4,48,1.0,0.312,0.688,right,True,True,train
+5043039c6d,SA70356,Viết,Viết_2.mp4,38,1.0,0.474,0.395,both,True,True,test
+bd729119c0,S639A42,Điểm số,Điểm_số.mp4,48,1.0,0.479,0.688,both,True,True,train
+f718d4e3b4,SA562B2,Lịch sử,Lịch_sử.mp4,48,1.0,0.312,0.688,both,True,True,train
 c588590647,S361F6E,Mỹ thuật,Mỹ_thuật.mp4,48,1.0,0.583,0.562,both,True,True,train
-6c69f3f661,S78A4CF,Ngôn ngữ ký hiệu,Ngôn_ngữ_ký_hiệu_1.mp4,43,1.0,0.326,0.302,none,True,False,
-9bc92ffdfa,S78A4CF,Ngôn ngữ ký hiệu,Ngôn_ngữ_ký_hiệu_2.mp4,48,1.0,0.5,0.521,both,True,True,train
+6c69f3f661,S78A4CF,Ngôn ngữ ký hiệu,Ngôn_ngữ_ký_hiệu_1.mp4,43,1.0,0.326,0.302,both,True,True,train
+9bc92ffdfa,S78A4CF,Ngôn ngữ ký hiệu,Ngôn_ngữ_ký_hiệu_2.mp4,48,1.0,0.5,0.521,both,True,True,test
 7088be0245,SE6D49A,Thể dục,Thể_dục_1.mp4,48,1.0,0.688,0.667,both,True,True,train
 e3c5688fdc,SE6D49A,Thể dục,Thể_dục_2.mp4,48,1.0,0.792,0.75,both,True,True,test
 81e276eb37,SC61AFE,Tin học,Tin_học.mp4,48,1.0,1.0,1.0,both,True,True,train
 89261fa681,SAD178D,Tiếng Anh,Tiếng_Anh.mp4,48,1.0,0.0,0.646,right,True,True,train
 52a1056d26,S81D4AE,Toán,Toán.mp4,48,1.0,0.604,0.688,both,True,True,train
-8712f2cbdf,SC8BC88,Văn,Văn.mp4,48,0.979,0.292,0.25,none,True,False,
-f7c0749e16,SA5BD38,Bảo vệ,Bảo_vệ.mp4,48,1.0,0.0,0.417,none,True,False,
+8712f2cbdf,SC8BC88,Văn,Văn.mp4,48,0.979,0.292,0.25,both,True,True,train
+f7c0749e16,SA5BD38,Bảo vệ,Bảo_vệ.mp4,48,1.0,0.0,0.417,right,True,True,train
 2395d5e3f0,S04BC66,Cô giáo,Cô_giáo.mp4,48,1.0,0.188,0.667,right,True,True,train
 301118869e,S2847C3,Giáo viên,Giáo_viên_1.mp4,39,1.0,0.0,0.744,right,True,True,train
-fb5de68911,S2847C3,Giáo viên,Giáo_viên_2.mp4,44,1.0,0.0,0.364,none,True,False,
+fb5de68911,S2847C3,Giáo viên,Giáo_viên_2.mp4,44,1.0,0.0,0.364,right,True,True,test
 018ae1af02,S2918EB,Hiệu trưởng,Hiệu_trưởng.mp4,48,1.0,0.854,0.667,both,True,True,train
-f46e48b35e,SA61A77,Học sinh,Học_sinh_1.mp4,48,0.979,0.0,0.375,none,True,False,
+f46e48b35e,SA61A77,Học sinh,Học_sinh_1.mp4,48,0.979,0.0,0.375,right,True,True,train
 c8a88b2b57,SA61A77,Học sinh,Học_sinh_2.mp4,48,1.0,0.0,0.062,none,True,False,
 de16f4f375,S254241,Lớp trưởng,Lớp_trưởng.mp4,48,1.0,0.0,0.5,right,True,True,train
 8d880e9da9,SEE82B5,Nhân viên,Nhân_viên.mp4,48,1.0,0.0,0.583,right,True,True,train
 1649cd4b0a,S41ED58,Phụ huynh,Phụ_huynh.mp4,48,1.0,1.0,0.771,both,True,True,train
 a85bbd8b68,S0F00C9,Thầy giáo,Thầy_giáo.mp4,48,1.0,0.0,0.625,right,True,True,train
-634cb2281e,SE14C21,Bàn,Bàn.mp4,48,1.0,0.271,0.25,none,True,False,
-f50d3a882b,SF8D25F,Bàn ghế,Bàn_ghế.mp4,48,1.0,0.375,0.354,none,True,False,
-1a9b375106,SC38737,Ghế,Ghế.mp4,48,1.0,0.417,0.417,none,True,False,
-9e001f50d9,S731FB9,Bút,Bút.mp4,48,1.0,0.0,0.396,none,True,False,
-008b86dae8,S9BD547,Bảng,Bảng.mp4,48,1.0,0.688,0.458,left,True,True,train
-67957d8602,S17A1B6,Cặp sách,Cặp_sách.mp4,48,0.979,0.167,0.375,none,True,False,
-454b183ce7,SC7E457,Lớp học,Lớp_học.mp4,48,1.0,0.0,0.438,none,True,False,
-100a494c8f,S1EF6EB,Máy tính,Máy_tính.mp4,48,1.0,0.333,0.333,none,True,False,
+634cb2281e,SE14C21,Bàn,Bàn.mp4,48,1.0,0.271,0.25,both,True,True,train
+f50d3a882b,SF8D25F,Bàn ghế,Bàn_ghế.mp4,48,1.0,0.375,0.354,both,True,True,train
+1a9b375106,SC38737,Ghế,Ghế.mp4,48,1.0,0.417,0.417,both,True,True,train
+9e001f50d9,S731FB9,Bút,Bút.mp4,48,1.0,0.0,0.396,right,True,True,train
+008b86dae8,S9BD547,Bảng,Bảng.mp4,48,1.0,0.688,0.458,both,True,True,train
+67957d8602,S17A1B6,Cặp sách,Cặp_sách.mp4,48,0.979,0.167,0.375,right,True,True,train
+454b183ce7,SC7E457,Lớp học,Lớp_học.mp4,48,1.0,0.0,0.438,right,True,True,train
+100a494c8f,S1EF6EB,Máy tính,Máy_tính.mp4,48,1.0,0.333,0.333,both,True,True,train
 22ed326e14,S0E4948,Nhà vệ sinh,Nhà_vệ_sinh_1.mp4,48,1.0,1.0,1.0,both,True,True,train
 f40228eed1,S0E4948,Nhà vệ sinh,Nhà_vệ_sinh_2.mp4,48,1.0,0.5,0.0,left,True,True,test
-05d9ca9c82,S142AD3,Nhà ăn,Nhà_ăn.mp4,48,1.0,0.125,0.333,none,True,False,
+05d9ca9c82,S142AD3,Nhà ăn,Nhà_ăn.mp4,48,1.0,0.125,0.333,right,True,True,train
 0dfeb6fdec,SD5D8A0,Phòng máy tính,Phòng_máy_tính.mp4,48,1.0,0.792,0.958,both,True,True,train
 a3d4c7efb4,SDE87AC,Phòng thí nghiệm,Phòng_thí_nghiệm.mp4,48,1.0,0.562,0.542,both,True,True,train
-24d8d81f83,S447E3F,Sách,Sách_1.mp4,48,1.0,0.479,0.438,none,True,False,
-81dfe3b38b,S447E3F,Sách,Sách_2.mp4,48,1.0,1.0,1.0,both,True,True,train
+24d8d81f83,S447E3F,Sách,Sách_1.mp4,48,1.0,0.479,0.438,both,True,True,train
+81dfe3b38b,S447E3F,Sách,Sách_2.mp4,48,1.0,1.0,1.0,both,True,True,test
 1c4f97ca77,S22FA86,Sân trường,Sân_trường.mp4,48,1.0,1.0,1.0,both,True,True,train
 2f527c323e,SBAECC4,Thư viện,Thư_viện.mp4,48,1.0,0.979,0.896,both,True,True,train
 3664d38858,S2DE63A,Thước,Thước_1.mp4,48,1.0,0.208,0.167,none,True,False,
-e999e7ea23,S2DE63A,Thước,Thước_2.mp4,48,1.0,0.292,0.396,none,True,False,
-cfcb8b9368,S2DE63A,Thước,Thước_3.mp4,48,1.0,0.5,0.583,both,True,True,train
-ef2f612f34,S7D6A7E,Trường học,Trường_học.mp4,48,1.0,0.417,0.438,none,True,False,
+e999e7ea23,S2DE63A,Thước,Thước_2.mp4,48,1.0,0.292,0.396,both,True,True,train
+cfcb8b9368,S2DE63A,Thước,Thước_3.mp4,48,1.0,0.5,0.583,both,True,True,test
+ef2f612f34,S7D6A7E,Trường học,Trường_học.mp4,48,1.0,0.417,0.438,both,True,True,train
 dccb695796,SAD3F92,Vở,Vở_1.mp4,48,1.0,0.979,1.0,both,True,True,train
-103f308f0f,SAD3F92,Vở,Vở_2.mp4,48,1.0,0.229,0.354,none,True,False,
-2f4f614ac1,S7F700B,Đồng phục,Đồng_phục.mp4,48,1.0,0.396,0.396,none,True,False,
+103f308f0f,SAD3F92,Vở,Vở_2.mp4,48,1.0,0.229,0.354,right,True,True,test
+2f4f614ac1,S7F700B,Đồng phục,Đồng_phục.mp4,48,1.0,0.396,0.396,both,True,True,train
 1657e9ad7f,SF3060D,Rối loạn kinh nguyệt,Rối_loạn_kinh_nguyệt.mp4,48,1.0,0.667,0.604,both,True,True,train
 b929ea2fdd,SCED8D9,Suy dinh dưỡng,Suy_dinh_dưỡng.mp4,48,1.0,0.646,0.708,both,True,True,train
 9a59202cd7,SAD2992,Thuỷ đậu,Thuỷ_đậu.mp4,48,1.0,0.667,0.833,both,True,True,train
 5c3c046702,SC3A260,Viêm phổi,Viêm_phổi.mp4,48,1.0,0.542,0.917,both,True,True,train
 2d20ffb06c,SF8C830,covid,covid.mp4,48,1.0,0.542,0.5,both,True,True,train
 1be0803644,SF1904C,cảm cúm,cảm cúm.mp4,48,1.0,0.0,0.708,right,True,True,train
-8a233cb8c5,SB64FA7,cận thị,cận thị.mp4,48,0.979,0.354,0.646,right,True,True,train
-5cc5ac1b67,SA7EE84,tiểu đường,tiểu đường.mp4,48,1.0,0.438,1.0,right,True,True,train
-34791f561a,SDB9ACC,Đau lưng,Đau_lưng.mp4,48,1.0,0.375,0.333,none,True,False,
-8de21786a5,S6B9262,bàn chân,bàn chân.mp4,48,1.0,0.354,0.333,none,True,False,
-f3b289f84d,S93EEB2,bàn tay,bàn tay.mp4,48,1.0,0.396,0.375,none,True,False,
-d556d0f00b,SBDC823,bụng,bụng.mp4,48,1.0,0.0,0.312,none,True,False,
-d0849274c7,S171987,chân,chân.mp4,48,1.0,0.0,0.375,none,True,False,
-20c979b0c6,S59CE56,cánh tay,cánh tay.mp4,48,1.0,0.271,0.333,none,True,False,
-45088f8609,S3EB114,cổ chân,cổ chân.mp4,48,0.979,0.5,0.438,left,True,True,train
+8a233cb8c5,SB64FA7,cận thị,cận thị.mp4,48,0.979,0.354,0.646,both,True,True,train
+5cc5ac1b67,SA7EE84,tiểu đường,tiểu đường.mp4,48,1.0,0.438,1.0,both,True,True,train
+34791f561a,SDB9ACC,Đau lưng,Đau_lưng.mp4,48,1.0,0.375,0.333,both,True,True,train
+8de21786a5,S6B9262,bàn chân,bàn chân.mp4,48,1.0,0.354,0.333,both,True,True,train
+f3b289f84d,S93EEB2,bàn tay,bàn tay.mp4,48,1.0,0.396,0.375,both,True,True,train
+d556d0f00b,SBDC823,bụng,bụng.mp4,48,1.0,0.0,0.312,right,True,True,train
+d0849274c7,S171987,chân,chân.mp4,48,1.0,0.0,0.375,right,True,True,train
+20c979b0c6,S59CE56,cánh tay,cánh tay.mp4,48,1.0,0.271,0.333,both,True,True,train
+45088f8609,S3EB114,cổ chân,cổ chân.mp4,48,0.979,0.5,0.438,both,True,True,train
 9a1d4d3f4b,S315EAE,cổ tay,cổ tay.mp4,48,1.0,0.562,0.542,both,True,True,train
 7d864d4553,S580EC1,cổ,cổ.mp4,48,1.0,0.0,0.583,right,True,True,train
-88789250c1,SB51FF1,họng,họng.mp4,48,1.0,0.0,0.396,none,True,False,
-943a2b2cba,S53AAFC,miệng,miệng.mp4,48,1.0,0.0,0.458,none,True,False,
+88789250c1,SB51FF1,họng,họng.mp4,48,1.0,0.0,0.396,right,True,True,train
+943a2b2cba,S53AAFC,miệng,miệng.mp4,48,1.0,0.0,0.458,right,True,True,train
 f18e73f750,SF22E18,mũi,mũi.mp4,48,1.0,0.0,0.667,right,True,True,train
 daf24be0bf,SD60E3E,mắt,mắt.mp4,48,1.0,0.0,0.521,right,True,True,train
 79cd7f951a,S43DFC5,mặt,mặt.mp4,48,1.0,0.167,0.771,right,True,True,train
@@ -92,14 +92,14 @@ daf24be0bf,SD60E3E,mắt,mắt.mp4,48,1.0,0.0,0.521,right,True,True,train
 023449d4f4,S3B23E5,răng,răng.mp4,48,1.0,1.0,1.0,both,True,True,train
 4e0980dc6d,SFF155B,tai,tai.mp4,48,1.0,1.0,0.958,both,True,True,train
 5d165b5da0,SE11AEA,tóc,tóc.mp4,48,1.0,0.0,0.5,right,True,True,train
-2ea0fbc002,S120032,vai,vai.mp4,48,0.979,0.333,0.312,none,True,False,
+2ea0fbc002,S120032,vai,vai.mp4,48,0.979,0.333,0.312,both,True,True,train
 298e4ab0b4,SC66CC7,đầu gối,đầu gối.mp4,48,1.0,0.521,0.5,both,True,True,train
 432378a7f0,S4D0079,Bác sĩ,Bác_sĩ_1.mp4,48,1.0,0.146,0.167,none,True,False,
 28b41438da,S4D0079,Bác sĩ,Bác_sĩ_2.mp4,48,1.0,0.854,0.854,both,True,True,train
-c64b308c8b,S4D0079,Bác sĩ,Bác_sĩ_3.mp4,48,1.0,0.25,0.521,right,True,True,test
-b6663d7e9b,SC234FF,Bảo hiểm,Bảo_hiểm.mp4,48,1.0,0.438,0.417,none,True,False,
-a93f65190f,S5A00C0,Bệnh viện,Bệnh_viện.mp4,48,1.0,0.25,0.458,none,True,False,
-9cecd17c46,S80824B,Cấp cứu,Cấp_cứu.mp4,48,1.0,0.417,0.438,none,True,False,
+c64b308c8b,S4D0079,Bác sĩ,Bác_sĩ_3.mp4,48,1.0,0.25,0.521,both,True,True,test
+b6663d7e9b,SC234FF,Bảo hiểm,Bảo_hiểm.mp4,48,1.0,0.438,0.417,both,True,True,train
+a93f65190f,S5A00C0,Bệnh viện,Bệnh_viện.mp4,48,1.0,0.25,0.458,both,True,True,train
+9cecd17c46,S80824B,Cấp cứu,Cấp_cứu.mp4,48,1.0,0.417,0.438,both,True,True,train
 93ec01d6a6,S65CCBD,Hẹn,Hẹn.mp4,48,1.0,0.0,0.5,right,True,True,train
 8d411218b4,S3F83C5,Khám bệnh,Khám_bệnh_1.mp4,48,1.0,0.0,0.521,right,True,True,train
 0a41c1b808,S3F83C5,Khám bệnh,Khám_bệnh_2.mp4,48,1.0,0.0,0.542,right,True,True,test
@@ -107,17 +107,17 @@ a93f65190f,S5A00C0,Bệnh viện,Bệnh_viện.mp4,48,1.0,0.25,0.458,none,True,F
 5172379007,SBC7B49,Thuốc giảm đau,Thuốc_giảm_đau.mp4,48,1.0,1.0,0.938,both,True,True,train
 94257bbb75,S5CF025,Tiêm,Tiêm_1.mp4,48,0.979,0.083,0.75,right,True,True,train
 e0f4fea754,S5CF025,Tiêm,Tiêm_2.mp4,48,1.0,1.0,1.0,both,True,True,val
-5591d3e2d2,S5CF025,Tiêm,Tiêm_3.mp4,48,1.0,0.417,0.875,right,True,True,test
-027654008f,S6EE175,Xe cứu thương,Xe_cứu_thương.mp4,48,1.0,0.667,0.438,left,True,True,train
+5591d3e2d2,S5CF025,Tiêm,Tiêm_3.mp4,48,1.0,0.417,0.875,both,True,True,test
+027654008f,S6EE175,Xe cứu thương,Xe_cứu_thương.mp4,48,1.0,0.667,0.438,both,True,True,train
 0d30fd3175,SEB8588,Xét nghiệm,Xét_nghiệm.mp4,48,1.0,0.812,0.896,both,True,True,train
-4dfe832696,S9B45CE,Y tá,Y_tá.mp4,48,1.0,0.0,0.312,none,True,False,
-409924cc9f,S346FDE,Điều trị,Điều_trị.mp4,48,1.0,0.375,0.375,none,True,False,
+4dfe832696,S9B45CE,Y tá,Y_tá.mp4,48,1.0,0.0,0.312,right,True,True,train
+409924cc9f,S346FDE,Điều trị,Điều_trị.mp4,48,1.0,0.375,0.375,both,True,True,train
 85a23ed3d5,SF07F62,bất tỉnh,bất tỉnh.mp4,48,1.0,0.646,0.688,both,True,True,train
-97c8ef4c73,S94F708,chảy máu,chảy máu.mp4,48,1.0,0.458,0.438,none,True,False,
+97c8ef4c73,S94F708,chảy máu,chảy máu.mp4,48,1.0,0.458,0.438,both,True,True,train
 70e9a4f077,S8648DD,dị ứng,dị ứng.mp4,48,1.0,1.0,1.0,both,True,True,train
 c8d75652f0,S3F7B2E,ghẻ,ghẻ.mp4,48,1.0,0.229,0.75,right,True,True,train
 9088c6b140,S9A76A8,ho,ho.mp4,48,1.0,0.0,0.5,right,True,True,train
-735ce91be4,S31F315,hô hấp,hô hấp.mp4,48,1.0,0.0,0.479,none,True,False,
+735ce91be4,S31F315,hô hấp,hô hấp.mp4,48,1.0,0.0,0.479,right,True,True,train
 b425cbd1c5,SF91738,khó thở,khó thở.mp4,48,1.0,0.0,0.729,right,True,True,train
 058932bfe1,S7E6DAE,lây nhiễm,lây nhiễm.mp4,48,1.0,0.521,0.5,both,True,True,train
 91d0292ba2,SE50754,mất ngủ,mất ngủ.mp4,48,1.0,0.646,0.521,both,True,True,train
@@ -127,23 +127,23 @@ b425cbd1c5,SF91738,khó thở,khó thở.mp4,48,1.0,0.0,0.729,right,True,True,tr
 eb2e893222,S11FB73,sổ mũi,sổ mũi.mp4,48,1.0,0.0,0.729,right,True,True,train
 892249fc4d,S7F6EAF,tiêu chảy,tiêu chảy.mp4,48,1.0,0.667,0.646,both,True,True,train
 1a1815171b,SEB26B6,táo bón,táo bón.mp4,48,1.0,0.979,1.0,both,True,True,train
-26845057a7,SD3DDB3,ói nôn,ói_nôn.mp4,48,1.0,0.0,0.312,none,True,False,
+26845057a7,SD3DDB3,ói nôn,ói_nôn.mp4,48,1.0,0.0,0.312,right,True,True,train
 17847866db,S41A2FD,đau bụng,đau bụng.mp4,48,1.0,1.0,1.0,both,True,True,train
 52c19dbd90,SA220B1,đau răng,đau răng.mp4,48,1.0,0.0,0.667,right,True,True,train
 9116899a68,S999E0A,đau đầu,đau đầu.mp4,48,1.0,0.979,0.979,both,True,True,train
-7f5420a7ae,S05338A,đau,đau.mp4,48,1.0,0.0,0.417,none,True,False,
-b6fe65f69f,SBAD3A6,điện thoại,điện thoại.mp4,48,0.979,0.0,0.292,none,True,False,
+7f5420a7ae,S05338A,đau,đau.mp4,48,1.0,0.0,0.417,right,True,True,train
+b6fe65f69f,SBAD3A6,điện thoại,điện thoại.mp4,48,0.979,0.0,0.292,right,True,True,train
 020a55eb6b,S981C31,cứu,cứu.mp4,48,1.0,0.667,0.688,both,True,True,train
-71cd2033bc,S850CBD,lạc đường,lạc đường.mp4,48,1.0,0.438,0.417,none,True,False,
-be0564a1dc,S501A1E,nguy hiểm,nguy hiểm.mp4,48,1.0,0.396,0.438,none,True,False,
+71cd2033bc,S850CBD,lạc đường,lạc đường.mp4,48,1.0,0.438,0.417,both,True,True,train
+be0564a1dc,S501A1E,nguy hiểm,nguy hiểm.mp4,48,1.0,0.396,0.438,both,True,True,train
 54cf225f71,S942947,tai nạn,tai nạn.mp4,48,1.0,0.958,1.0,both,True,True,train
 a8f409416f,SEF0979,"anh hai, anh cả","anh hai, anh cả.mp4",48,1.0,1.0,0.896,both,True,True,train
-3c552d0a3c,S3E1EB1,bố,bố -1.mp4,48,1.0,0.0,0.354,none,True,False,
+3c552d0a3c,S3E1EB1,bố,bố -1.mp4,48,1.0,0.0,0.354,right,True,True,train
 cdb529837a,SF7C69B,chị,chị.mp4,48,1.0,1.0,0.729,both,True,True,train
 8f88f57992,SC7D8F3,con gái,con gái.mp4,48,1.0,0.0,0.542,right,True,True,train
 34a1851b99,S24AD6C,con đẻ,con đẻ.mp4,48,1.0,0.0,0.583,right,True,True,train
 c514a56fd0,S99B848,gia đình,gia đình.mp4,48,1.0,0.625,0.646,both,True,True,train
 7e6e581feb,S5B2160,giường,giường.mp4,48,1.0,0.542,0.542,both,True,True,train
-8a93e2ead1,SE4E92D,má (giống mẹ),má (giống mẹ).mp4,48,1.0,0.0,0.396,none,True,False,
-0fb46af01a,S82BFCE,nhà bếp,nhà bếp.mp4,48,1.0,0.458,0.458,none,True,False,
-37ea900b78,SA899A4,nhà cửa,nhà cửa.mp4,48,1.0,0.312,0.396,none,True,False,
+8a93e2ead1,SE4E92D,má (giống mẹ),má (giống mẹ).mp4,48,1.0,0.0,0.396,right,True,True,train
+0fb46af01a,S82BFCE,nhà bếp,nhà bếp.mp4,48,1.0,0.458,0.458,both,True,True,train
+37ea900b78,SA899A4,nhà cửa,nhà cửa.mp4,48,1.0,0.312,0.396,both,True,True,train

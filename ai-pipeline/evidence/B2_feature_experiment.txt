@@ -1,0 +1,19 @@
+$ python experiments/feature_sensitivity.py
+Số video có ít nhất 1 tay đủ tỉ lệ frame (trên 148 video):
+  ngưỡng >= 0.5  ->  96 video,  89 sign
+  ngưỡng >= 0.35 -> 134 video, 121 sign
+  ngưỡng >= 0.25 -> 145 video, 131 sign
+  ngưỡng >= 0.15 -> 147 video, 131 sign
+  ngưỡng >= 0.05 -> 148 video, 131 sign
+
+Leave-one-video-out kNN (đúng / số video thuộc sign có >=2 video; ngẫu nhiên ~ 1/100):
+  ngưỡng tay 0.5  đặc trưng=base            2/13
+  ngưỡng tay 0.5  đặc trưng=crop            0/13
+  ngưỡng tay 0.5  đặc trưng=hands           2/13
+  ngưỡng tay 0.5  đặc trưng=crop hands      0/13
+  ngưỡng tay 0.5  đặc trưng=crop hands vel  0/13
+  ngưỡng tay 0.25 đặc trưng=base            2/27
+  ngưỡng tay 0.25 đặc trưng=crop            0/27
+  ngưỡng tay 0.25 đặc trưng=hands           0/27
+  ngưỡng tay 0.25 đặc trưng=crop hands      0/27
+  ngưỡng tay 0.25 đặc trưng=crop hands vel  0/27

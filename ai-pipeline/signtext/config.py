@@ -21,7 +21,7 @@ FEATURE_DIM = 225           # pose 33*3 | tay trái 21*3 | tay phải 21*3
 T = 32                      # độ dài chuỗi sau resample
 MAX_FRAMES = 48             # số frame lấy mẫu tối đa mỗi video khi trích landmark
 MIN_POSE_RATE = 0.6         # tỉ lệ frame có pose tối thiểu để video "QA usable"
-MIN_HAND_RATE = 0.5         # tỉ lệ frame có tay tối thiểu để tính là "dùng tay đó"
+MIN_HAND_RATE = 0.25        # tỉ lệ frame có tay tối thiểu để tính là "dùng tay đó" (0.5 loại 52/148 video chỉ vì có đoạn nghỉ đầu/cuối; xem evidence/B2)
 SEED = 42
 
 # --- runtime (realtime) ---

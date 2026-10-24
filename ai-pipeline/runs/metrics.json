@@ -3,37 +3,37 @@
   "splitType": "holdout-last-video",
   "preprocessingVersion": "pp1",
   "T": 32,
-  "n_train": 89,
+  "n_train": 131,
   "n_val": 1,
-  "n_test": 6,
-  "n_signs_train": 89,
-  "n_signs_test": 6,
-  "n_signs_total": 89,
+  "n_test": 13,
+  "n_signs_train": 131,
+  "n_signs_test": 13,
+  "n_signs_total": 131,
   "results": {
     "knn1": {
-      "accuracy": 0.16666666666666666,
-      "macro_f1": 0.1,
-      "top1": 0.16666666666666666,
-      "top3": 0.16666666666666666,
-      "top5": 0.3333333333333333
+      "accuracy": 0.07692307692307693,
+      "macro_f1": 0.045454545454545456,
+      "top1": 0.07692307692307693,
+      "top3": 0.15384615384615385,
+      "top5": 0.15384615384615385
     },
     "logreg": {
       "accuracy": 0.0,
       "macro_f1": 0.0,
       "top1": 0.0,
-      "top3": 0.16666666666666666,
-      "top5": 0.16666666666666666
+      "top3": 0.07692307692307693,
+      "top5": 0.07692307692307693
     }
   },
   "best_by_macro_f1": "knn1",
   "leave_one_video_out": {
     "knn1": {
-      "accuracy": 0.15384615384615385,
-      "n_videos": 13
+      "accuracy": 0.07407407407407407,
+      "n_videos": 27
     },
     "logreg": {
-      "accuracy": 0.07692307692307693,
-      "n_videos": 13
+      "accuracy": 0.037037037037037035,
+      "n_videos": 27
     }
   },
   "limitation": "Mỗi sign chỉ có 1-3 video: test rất nhỏ, mỗi video sai/đúng làm lệch nhiều % -> số liệu chỉ để tham khảo. Không so với con số 99% cũ (đo trên tập khác/trùng train). Signer/camera đơn lẻ, chưa có unseen signer."
