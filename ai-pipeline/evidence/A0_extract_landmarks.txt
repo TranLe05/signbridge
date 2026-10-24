@@ -101,3 +101,5 @@ INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
 [147/148] nhà bếp.mp4: 48 frame (329s)
 [148/148] nhà cửa.mp4: 48 frame (332s)
 landmarks: done/skipped = 101/0
+$ kiểm tra output landmark (47 video trích ở lần chạy đầu + 101 video ở lần resume)
+so file .npy: 148 | shape (frames, features): [(38, 225), (39, 225), (41, 225), (43, 225), (44, 225), (48, 225)]
