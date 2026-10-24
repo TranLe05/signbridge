@@ -1,0 +1,26 @@
+{
+  "raw_videos": 148,
+  "raw_signs": 131,
+  "processible_videos": 148,
+  "processible_signs": 131,
+  "qa_usable_videos": 148,
+  "qa_usable_signs": 131,
+  "eligible_videos": 96,
+  "eligible_signs": 89,
+  "train": 89,
+  "val": 1,
+  "test": 6,
+  "signs_with_test": 6,
+  "signs_train_only": 83,
+  "required_hands": {
+    "right": 33,
+    "both": 59,
+    "none": 52,
+    "left": 4
+  },
+  "gate": {
+    "min_pose_rate": 0.6,
+    "min_hand_rate": 0.5
+  },
+  "note": "Gate pose đơn lẻ cho 148/148 usable nên không đủ lọc; eligible thêm điều kiện >=1 tay đủ frame."
+}
