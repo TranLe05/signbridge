@@ -51,6 +51,9 @@ class Contribution(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    client_request_id = Column(String(64), nullable=True)
+    region = Column(String(20), nullable=True)
+
     # Quan he
     sign = relationship("Sign", lazy="joined")
     media = relationship("ContributionMedia", back_populates="contribution", cascade="all, delete-orphan")
@@ -79,7 +82,6 @@ class ContributionMedia(Base):
     sha256 = Column(String(64), nullable=True)
     upload_completed_at = Column(DateTime(timezone=True), nullable=True)
 
-    # Dấu vết cho file derived: sinh ra từ file gốc nào, bằng phiên bản tiền xử lý nào
     source_media_id = Column(Uuid(as_uuid=True), ForeignKey("contribution_media.id", ondelete="SET NULL"), nullable=True)
     preprocessing_version_id = Column(Uuid(as_uuid=True), ForeignKey("preprocessing_versions.id", ondelete="SET NULL"), nullable=True)
     
