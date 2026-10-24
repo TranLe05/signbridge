@@ -46,3 +46,8 @@ def reset_rate_limits() -> None:
     """Dung trong test."""
     with _lock:
         _hits.clear()
+
+
+# Giới hạn tốc độ dùng chung cho các endpoint
+limit_redeem = RateLimiter("rewards:redeem", limit=10, window_seconds=60)
+limit_presign = RateLimiter("contrib:presign", limit=20, window_seconds=60)
