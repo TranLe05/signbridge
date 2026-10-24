@@ -1,0 +1,18 @@
+Kiểm thử trên trình duyệt (Vite dev server, android-app) — 25/10/2026
+Webcam bị chặn trong browser pane, nên dùng nguồn video thử (chỉ có khi chạy dev: /camera?source=<url>).
+
+1) /camera?source=/__dev/sign.webm  (video Thể_dục_1, clip nằm trong tập train)
+   - bấm "Bắt đầu nhận diện": MediaPipe Holistic (WASM) + model logreg tải và chạy trong trình duyệt
+   - dòng trạng thái đổi: "Đang theo dõi chuyển động…"
+   - sau ~10 s tự chuyển sang /recognition-result
+   - kết quả hiển thị: "Thể dục."  Độ tin cậy: Cao · 90%   (Python cho 93.6% trên cùng clip; khác nhau do MediaPipe JS chạy chế độ VIDEO)
+   - nút "Tiếng Việt chuẩn / Dễ hiểu" đổi kiểu câu; "Có thể là: phổi (2%), Tốt nghiệp (2%)" lấy từ topK
+   screenshot: evidence/screens/C1_camera_running.jpg, evidence/screens/C1_result.jpg
+
+2) /camera không có nguồn thử, bấm "Bắt đầu nhận diện" khi camera bị chặn
+   - dòng trạng thái: "Chưa được cấp quyền camera."; nút vẫn là "Bắt đầu nhận diện" để thử lại
+
+3) Mở thẳng /recognition-result (không có kết quả thật)
+   - tự chuyển về /camera, không hiển thị dữ liệu giả
+
+Chưa kiểm thử: webcam thật, Android WebView/thiết bị thật, quyền camera trên Android (đã thêm CAMERA vào AndroidManifest.xml).

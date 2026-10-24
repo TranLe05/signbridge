@@ -1,0 +1,33 @@
+$ npx vitest run --reporter=verbose
+ RUN  v5.0.5 D:/signbridge/android-app
+ ✓ src/features/recognition/engine/engine.test.ts > khớp với Python (ai-pipeline/signtext) > frameFeat cho cùng vector 225 với landmarks.frame_feat 3ms
+ ✓ src/features/recognition/engine/engine.test.ts > khớp với Python (ai-pipeline/signtext) > xác suất của model trùng predict_proba của sklearn trên chuỗi landmark thật 13ms
+ ✓ src/features/recognition/engine/engine.test.ts > RecognitionAdapter > unknown / low_confidence / recognized và dedup 19ms
+ ✓ src/features/recognition/engine/engine.test.ts > RecognitionAdapter > mất tay thì reset và cho phép phát lại cùng sign 2ms
+ ✓ src/features/recognition/engine/engine.test.ts > RecognitionAdapter > idle khi tay đứng yên 1ms
+ ✓ src/features/recognition/engine/engine.test.ts > RecognitionAdapter > ghi reject rate 2ms
+ ✓ src/features/recognition/engine/engine.test.ts > normalizer > luật câu chuẩn 0ms
+ ✓ src/features/recognition/engine/engine.test.ts > normalizer > chuẩn <-> dễ hiểu giữ tên riêng, số, giờ, ngày 12ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  04:03:00
+   Duration  186ms (tests 64%, import 20%, transform 12%, worker 4%)
+
+$ npx tsc -b && npx eslint src scripts
+tsc + eslint: không lỗi
+
+$ npm run build
+> npm run assets && tsc -b && vite build
+> android-app@0.0.0 assets
+> node scripts/fetch-recognition-assets.mjs
+Asset nhận diện sẵn sàng
+[36mvite v8.3.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 1927 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.47 kB │ gzip:   0.30 kB
+dist/assets/signbridge-logo-BSXBBSHJ.png  520.34 kB
+dist/assets/index-DhjRP26Y.css             47.94 kB │ gzip:   7.70 kB
+dist/assets/index-BBrScJuk.js             457.29 kB │ gzip: 139.01 kB
+[32m✓ built in 394ms[39m
