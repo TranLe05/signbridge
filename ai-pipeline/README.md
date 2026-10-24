@@ -15,7 +15,8 @@ python -m signtext phrase                                  # demo ghép câu con
 python -m pytest tests -v                                  # kiểm tra từng task
 ```
 
-Từng bước riêng: `python -m signtext registry | landmarks | quality | train | release | bench | phrase | camera`.
+Từng bước riêng: `python -m signtext registry | landmarks | quality | train | release | bench | phrase | export-web | camera`.
+Sau khi train lại, chạy `python -m signtext export-web` rồi `cd ../android-app && npm test` để chắc FE vẫn khớp Python.
 Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens MB) vào `cache/`. Landmark đã trích được bỏ qua khi chạy lại.
 
 ## Cấu trúc
@@ -29,6 +30,7 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 | `signtext/train.py` | A3/C4: train kNN + LogReg, metrics có context, confusion matrix đầy đủ, `release.json` + checksum |
 | `signtext/inference.py` | B0/B1: `RecognitionAdapter` (cửa sổ trượt, state, smoothing, dedup, reject rate) |
 | `signtext/bench.py` | B0: đo FPS + latency preprocess/inference/end-to-end |
+| `signtext/export_web.py` | C1: xuất trọng số sang `android-app/public/models/signtext` + fixture kiểm tra khớp Python↔TypeScript |
 | `signtext/segment.py` `phrase_demo.py` | B3: POC tách sign liên tiếp (controlled-domain) |
 | `signtext/normalizer.py` `simplify_map.csv` | B4/B5: tokens → câu chuẩn, chuẩn ↔ dễ hiểu (baseline, cần SME review) |
 | `contract/recognition_result.schema.json` | C0: contract FE/BE (DRAFT, chờ review) |
@@ -40,5 +42,5 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 
 - Mỗi sign chỉ có 1–3 video, 1 signer/camera → số liệu test rất nhiễu, **không** dùng làm cam kết độ chính xác.
 - Chưa có test set độc lập (task A4 cần quay thêm) → ngưỡng `CONF_*`, `IDLE_MOTION` trong `config.py` chưa khóa.
-- Chưa đo trên webcam/thiết bị mục tiêu; chưa tích hợp FE (C1–C3).
+- Đã chạy trên trình duyệt (android-app, nguồn video thử) nhưng chưa kiểm thử webcam thật và thiết bị Android; chưa có C3.
 - `simplify_map.csv` chưa được SME review.

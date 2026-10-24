@@ -1,4 +1,4 @@
-"""python -m signtext <registry|landmarks|quality|train|release|bench|phrase|all|camera>"""
+"""python -m signtext <registry|landmarks|quality|train|release|bench|phrase|export-web|all|camera>"""
 import json
 import sys
 
@@ -28,6 +28,9 @@ def main(cmd):
     if cmd == "phrase":
         from . import phrase_demo
         log(json.dumps(phrase_demo.run(), indent=2, ensure_ascii=False))
+    if cmd == "export-web":
+        from . import export_web
+        log(json.dumps(export_web.run(), indent=2, ensure_ascii=False))
     if cmd == "camera":
         from . import bench
         bench.run_camera()
