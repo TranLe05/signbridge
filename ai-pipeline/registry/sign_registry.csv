@@ -1,0 +1,132 @@
+sign_id,canonical_name,aliases,source,region,sol_validated,n_videos
+S04BC66,Cô giáo,,Giáo dục/Người trong trường học,,false,1
+S05338A,đau,,Y tế/Triệu chứng thường gặp,,false,1
+S0E4948,Nhà vệ sinh,Nhà_vệ_sinh_1|Nhà_vệ_sinh_2,Giáo dục/Trường học và cơ sở vật chất,,false,2
+S0F00C9,Thầy giáo,,Giáo dục/Người trong trường học,,false,1
+S11FB73,sổ mũi,,Y tế/Triệu chứng thường gặp,,false,1
+S120032,vai,,Y tế/Bộ phận cơ thể,,false,1
+S13679E,Thuyết trình,,Giáo dục/Hoạt động học tập,,false,1
+S142AD3,Nhà ăn,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S158071,Nghe,Nghe_1|Nghe_2,Giáo dục/Hoạt động học tập,,false,2
+S171987,chân,,Y tế/Bộ phận cơ thể,,false,1
+S17A1B6,Cặp sách,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S1EF6EB,Máy tính,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S22FA86,Sân trường,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S24AD6C,con đẻ,,Đời sống/Nhà,,false,1
+S254241,Lớp trưởng,,Giáo dục/Người trong trường học,,false,1
+S2847C3,Giáo viên,Giáo_viên_1|Giáo_viên_2,Giáo dục/Người trong trường học,,false,2
+S2918EB,Hiệu trưởng,,Giáo dục/Người trong trường học,,false,1
+S2DE63A,Thước,Thước_1|Thước_2|Thước_3,Giáo dục/Trường học và cơ sở vật chất,,false,3
+S315EAE,cổ tay,,Y tế/Bộ phận cơ thể,,false,1
+S31F315,hô hấp,,Y tế/Triệu chứng thường gặp,,false,1
+S346FDE,Điều trị,,Y tế/Khám chữa bệnh,,false,1
+S361F6E,Mỹ thuật,,Giáo dục/Môn học và kỹ năng,,false,1
+S3B23E5,răng,,Y tế/Bộ phận cơ thể,,false,1
+S3E1EB1,bố,bố -1,Đời sống/Nhà,,false,1
+S3EB114,cổ chân,,Y tế/Bộ phận cơ thể,,false,1
+S3F7B2E,ghẻ,,Y tế/Triệu chứng thường gặp,,false,1
+S3F83C5,Khám bệnh,Khám_bệnh_1|Khám_bệnh_2,Y tế/Khám chữa bệnh,,false,2
+S41A2FD,đau bụng,,Y tế/Triệu chứng thường gặp,,false,1
+S41ED58,Phụ huynh,,Giáo dục/Người trong trường học,,false,1
+S43DFC5,mặt,,Y tế/Bộ phận cơ thể,,false,1
+S447E3F,Sách,Sách_1|Sách_2,Giáo dục/Trường học và cơ sở vật chất,,false,2
+S4754BD,ngón tay,,Y tế/Bộ phận cơ thể,,false,1
+S4A01D2,Làm bài tập,,Giáo dục/Hoạt động học tập,,false,1
+S4D0079,Bác sĩ,Bác_sĩ_1|Bác_sĩ_2|Bác_sĩ_3,Y tế/Khám chữa bệnh,,false,3
+S501A1E,nguy hiểm,,Đời sống/Nguy hiểm,,false,1
+S53AAFC,miệng,,Y tế/Bộ phận cơ thể,,false,1
+S57BD1E,Quan sát,,Giáo dục/Hoạt động học tập,,false,1
+S580EC1,cổ,,Y tế/Bộ phận cơ thể,,false,1
+S59CE56,cánh tay,,Y tế/Bộ phận cơ thể,,false,1
+S5A00C0,Bệnh viện,,Y tế/Khám chữa bệnh,,false,1
+S5B2160,giường,,Đời sống/Nhà,,false,1
+S5BDCCC,sưng,,Y tế/Triệu chứng thường gặp,,false,1
+S5CF025,Tiêm,Tiêm_1|Tiêm_2|Tiêm_3,Y tế/Khám chữa bệnh,,false,3
+S5F0BDF,Nghiên cứu,,Giáo dục/Hoạt động học tập,,false,1
+S639A42,Điểm số,,Giáo dục/Hoạt động học tập,,false,1
+S65CCBD,Hẹn,,Y tế/Khám chữa bệnh,,false,1
+S6ABC05,phổi,,Y tế/Bộ phận cơ thể,,false,1
+S6B9262,bàn chân,,Y tế/Bộ phận cơ thể,,false,1
+S6EE175,Xe cứu thương,,Y tế/Khám chữa bệnh,,false,1
+S731FB9,Bút,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S78A4CF,Ngôn ngữ ký hiệu,Ngôn_ngữ_ký_hiệu_1|Ngôn_ngữ_ký_hiệu_2,Giáo dục/Môn học và kỹ năng,,false,2
+S79B8B1,Thi cử,,Giáo dục/Hoạt động học tập,,false,1
+S7D6A7E,Trường học,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S7E6DAE,lây nhiễm,,Y tế/Triệu chứng thường gặp,,false,1
+S7F6EAF,tiêu chảy,,Y tế/Triệu chứng thường gặp,,false,1
+S7F700B,Đồng phục,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S80824B,Cấp cứu,,Y tế/Khám chữa bệnh,,false,1
+S81D4AE,Toán,,Giáo dục/Môn học và kỹ năng,,false,1
+S82BFCE,nhà bếp,,Đời sống/Nhà,,false,1
+S850CBD,lạc đường,,Đời sống/Nguy hiểm,,false,1
+S852AC1,ngón chân,,Y tế/Bộ phận cơ thể,,false,1
+S8648DD,dị ứng,,Y tế/Triệu chứng thường gặp,,false,1
+S93EEB2,bàn tay,,Y tế/Bộ phận cơ thể,,false,1
+S942947,tai nạn,,Đời sống/Nguy hiểm,,false,1
+S94F708,chảy máu,,Y tế/Triệu chứng thường gặp,,false,1
+S976516,sốt,,Y tế/Triệu chứng thường gặp,,false,1
+S981C31,cứu,,Đời sống/Nguy hiểm,,false,1
+S999E0A,đau đầu,,Y tế/Triệu chứng thường gặp,,false,1
+S99B848,gia đình,,Đời sống/Nhà,,false,1
+S9A76A8,ho,,Y tế/Triệu chứng thường gặp,,false,1
+S9AB093,Nói chuyện,noi1_chuyen65,Giáo dục/Hoạt động học tập,,false,1
+S9B45CE,Y tá,,Y tế/Khám chữa bệnh,,false,1
+S9B90F0,Học,,Giáo dục/Hoạt động học tập,,false,1
+S9BD547,Bảng,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+S9EE613,mệt mỏi,,Y tế/Triệu chứng thường gặp,,false,1
+SA220B1,đau răng,,Y tế/Triệu chứng thường gặp,,false,1
+SA562B2,Lịch sử,,Giáo dục/Môn học và kỹ năng,,false,1
+SA5BD38,Bảo vệ,,Giáo dục/Người trong trường học,,false,1
+SA61A77,Học sinh,Học_sinh_1|Học_sinh_2,Giáo dục/Người trong trường học,,false,2
+SA70356,Viết,Viết_1|Viết_2,Giáo dục/Hoạt động học tập,,false,2
+SA7B250,Kiểm tra,,Giáo dục/Hoạt động học tập,,false,1
+SA7EE84,tiểu đường,,Y tế/Bệnh thường gặp,,false,1
+SA899A4,nhà cửa,,Đời sống/Nhà,,false,1
+SAD178D,Tiếng Anh,,Giáo dục/Môn học và kỹ năng,,false,1
+SAD2992,Thuỷ đậu,,Y tế/Bệnh thường gặp,,false,1
+SAD3F92,Vở,Vở_1|Vở_2,Giáo dục/Trường học và cơ sở vật chất,,false,2
+SAEFED2,Thực hành,,Giáo dục/Hoạt động học tập,,false,1
+SB51FF1,họng,,Y tế/Bộ phận cơ thể,,false,1
+SB64FA7,cận thị,,Y tế/Bệnh thường gặp,,false,1
+SBAD3A6,điện thoại,,Đời sống/Công nghệ,,false,1
+SBAECC4,Thư viện,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SBC7B49,Thuốc giảm đau,,Y tế/Khám chữa bệnh,,false,1
+SBDC823,bụng,,Y tế/Bộ phận cơ thể,,false,1
+SC234FF,Bảo hiểm,,Y tế/Khám chữa bệnh,,false,1
+SC38737,Ghế,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SC3A260,Viêm phổi,,Y tế/Bệnh thường gặp,,false,1
+SC61AFE,Tin học,,Giáo dục/Môn học và kỹ năng,,false,1
+SC66CC7,đầu gối,,Y tế/Bộ phận cơ thể,,false,1
+SC7D8F3,con gái,,Đời sống/Nhà,,false,1
+SC7E457,Lớp học,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SC83471,Tốt nghiệp,,Giáo dục/Hoạt động học tập,,false,1
+SC8BC88,Văn,,Giáo dục/Môn học và kỹ năng,,false,1
+SCAE732,Ghi chép,,Giáo dục/Hoạt động học tập,,false,1
+SCED8D9,Suy dinh dưỡng,,Y tế/Bệnh thường gặp,,false,1
+SD3DDB3,ói nôn,,Y tế/Triệu chứng thường gặp,,false,1
+SD51FF7,Câu hỏi,,Giáo dục/Hoạt động học tập,,false,1
+SD5D8A0,Phòng máy tính,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SD60E3E,mắt,,Y tế/Bộ phận cơ thể,,false,1
+SDB04B9,Thảo luận,,Giáo dục/Hoạt động học tập,,false,1
+SDB9ACC,Đau lưng,,Y tế/Bệnh thường gặp,,false,1
+SDE87AC,Phòng thí nghiệm,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SE11AEA,tóc,,Y tế/Bộ phận cơ thể,,false,1
+SE14C21,Bàn,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SE1804F,Trả lời,Trả_lời_1|Trả_lời_2,Giáo dục/Hoạt động học tập,,false,2
+SE4E92D,má (giống mẹ),,Đời sống/Nhà,,false,1
+SE50754,mất ngủ,,Y tế/Triệu chứng thường gặp,,false,1
+SE6D49A,Thể dục,Thể_dục_1|Thể_dục_2,Giáo dục/Môn học và kỹ năng,,false,2
+SEB26B6,táo bón,,Y tế/Triệu chứng thường gặp,,false,1
+SEB8588,Xét nghiệm,,Y tế/Khám chữa bệnh,,false,1
+SEE82B5,Nhân viên,,Giáo dục/Người trong trường học,,false,1
+SEF0979,"anh hai, anh cả",,Đời sống/Nhà,,false,1
+SF07F62,bất tỉnh,,Y tế/Triệu chứng thường gặp,,false,1
+SF1904C,cảm cúm,,Y tế/Bệnh thường gặp,,false,1
+SF22E18,mũi,,Y tế/Bộ phận cơ thể,,false,1
+SF3060D,Rối loạn kinh nguyệt,,Y tế/Bệnh thường gặp,,false,1
+SF7C69B,chị,,Đời sống/Nhà,,false,1
+SF8C830,covid,,Y tế/Bệnh thường gặp,,false,1
+SF8D25F,Bàn ghế,,Giáo dục/Trường học và cơ sở vật chất,,false,1
+SF91738,khó thở,,Y tế/Triệu chứng thường gặp,,false,1
+SF9CBB9,Phòng khám,,Y tế/Khám chữa bệnh,,false,1
+SFF155B,tai,,Y tế/Bộ phận cơ thể,,false,1
