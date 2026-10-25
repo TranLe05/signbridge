@@ -1,18 +1,22 @@
 import { Link } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import { getStoredSession } from '../../auth/auth.service'
 
 import '../home.css'
 
 export function HomePage() {
+  const session = getStoredSession()
+  const displayName = session?.user.displayName?.trim()
+
   return (
     <AppScreen activeNavigation="home">
       <header className="home-header">
-        <p>Xin chào, Anh Thư 👋</p>
+        <p>
+          {displayName ? `Xin chào, ${displayName} 👋` : 'Xin chào 👋'}
+        </p>
 
-        <h1>
-          Bạn muốn giao tiếp theo cách nào?
-        </h1>
+        <h1>Bạn muốn giao tiếp theo cách nào?</h1>
       </header>
 
       <section
@@ -24,38 +28,30 @@ export function HomePage() {
             <h2>Ký hiệu → Văn bản</h2>
 
             <p>
-              Mở camera và thực hiện ký hiệu. Kết quả
-              sẽ hiển thị dưới dạng chữ.
+              Mở camera và thực hiện ký hiệu trong phạm vi
+              ứng dụng hỗ trợ.
             </p>
           </div>
 
-          <Link
-            className="home-card__button"
-            to="/camera"
-          >
+          <Link className="home-card__button" to="/camera">
             Mở Camera
           </Link>
         </article>
 
-        <Link
-          className="home-card"
-          to="/text-to-sign"
-        >
+        <Link className="home-card" to="/text-to-sign">
           <h2>Văn bản → Ký hiệu</h2>
 
           <p>
-            Nhập câu tiếng Việt và xem avatar biểu diễn.
+            Nhập văn bản và xem biểu diễn ký hiệu
+            khi có dữ liệu chuyển động phù hợp.
           </p>
         </Link>
 
-        <Link
-          className="home-card"
-          to="/dictionary"
-        >
+        <Link className="home-card" to="/dictionary">
           <h2>Từ điển ký hiệu</h2>
 
           <p>
-            Tra cứu theo từ, chủ đề và xem chuyển động.
+            Tra cứu từ vựng, chủ đề và dữ liệu ký hiệu.
           </p>
         </Link>
       </section>
@@ -64,9 +60,7 @@ export function HomePage() {
         className="home-learning"
         aria-labelledby="learning-title"
       >
-        <h2 id="learning-title">
-          Học &amp; luyện tập
-        </h2>
+        <h2 id="learning-title">Học &amp; luyện tập</h2>
 
         <Link
           className="home-learning-card"
@@ -76,7 +70,7 @@ export function HomePage() {
             <strong>Ôn tập Flashcard</strong>
 
             <p>
-              12 thẻ đang chờ bạn ôn tập hôm nay.
+              Ôn lại từ vựng và luyện ghi nhớ ký hiệu.
             </p>
           </div>
 

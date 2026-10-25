@@ -2,6 +2,7 @@
 .flashcard-practice-page,
 .flashcard-result-page {
   min-height: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -77,11 +78,16 @@
   min-width: 0;
 }
 
+.flashcard-today-card__content > svg {
+  flex-shrink: 0;
+}
+
 .flashcard-today-card__content h2 {
   margin: 0;
   font-size: 22px;
   font-weight: 750;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .flashcard-today-card__content p {
@@ -98,12 +104,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 0 14px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid #b9dcd6;
   border-radius: 11px;
   color: #063f3a;
   background: #ffffff;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .flashcard-progress-section,
@@ -234,6 +245,8 @@
   border-radius: 50%;
   color: #102321;
   background: transparent;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .flashcard-session-progress {
@@ -321,6 +334,7 @@
   color: #102321;
   font-size: 17px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .flashcard-question p {
@@ -384,6 +398,12 @@
   font-weight: 700;
 }
 
+.flashcard-memory p {
+  color: #657a77;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .flashcard-memory-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -392,12 +412,15 @@
 
 .flashcard-memory-button {
   min-height: 46px;
+  padding: 10px;
   border: 1px solid #0c756b;
   border-radius: 11px;
   color: #0c756b;
   background: #ffffff;
+  font-family: inherit;
   font-size: 11px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .flashcard-memory-button--forgot {
@@ -449,6 +472,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   margin-top: 24px;
   padding: 18px;
   border-radius: 14px;
@@ -476,6 +500,7 @@
 }
 
 .flashcard-result-stats article {
+  min-width: 0;
   min-height: 84px;
   display: flex;
   flex-direction: column;
@@ -511,6 +536,7 @@
   border-radius: 12px;
   font-size: 12px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .flashcard-result-primary {
@@ -529,13 +555,87 @@
   background: #ffffff;
 }
 
+.learning-deck-picker {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.learning-deck-picker label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.learning-deck-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #b9dcd6;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #102321;
+  font: inherit;
+}
+
+.learning-question-count {
+  color: #657a77;
+  font-size: 13px;
+}
+
+.learning-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.learning-option {
+  min-width: 0;
+  min-height: 60px;
+  padding: 12px;
+  border: 1px solid #b9dcd6;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #102321;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.learning-option.is-selected {
+  border-color: #0c756b;
+  background: #e8f7f3;
+}
+
+.learning-option:disabled {
+  cursor: not-allowed;
+}
+
+.learning-option:disabled:not(.is-selected) {
+  opacity: 0.6;
+}
+
+.learning-feedback {
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.learning-feedback p {
+  line-height: 1.5;
+}
+
 .flashcard-primary-action:focus-visible,
 .flashcard-overview-item:focus-visible,
 .flashcard-back-button:focus-visible,
 .flashcard-play-button:focus-visible,
 .flashcard-show-answer:focus-visible,
 .flashcard-memory-button:focus-visible,
-.flashcard-result-actions button:focus-visible {
+.flashcard-result-actions button:focus-visible,
+.learning-deck-picker select:focus-visible,
+.learning-option:focus-visible {
   outline: 3px solid rgba(12, 107, 97, 0.25);
   outline-offset: 2px;
 }
@@ -567,5 +667,15 @@
 
   .flashcard-learning-card {
     min-height: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-session-progress span {
+    transition: none;
+  }
+
+  .flashcard-motion.is-playing {
+    animation: none;
   }
 }

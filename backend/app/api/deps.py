@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import Depends, Request
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -44,6 +44,14 @@ def get_current_user(
 
 
 def client_info(request: Request) -> tuple[str | None, str | None]:
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
+    ip = request.client.host if request.client else None
     return request.headers.get("User-Agent"), ip
+
+
+def get_current_qa(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != "qa":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to perform this action. Role QA is required."
+        )
+    return current_user

@@ -25,10 +25,10 @@ class MotionOut(CamelModel):
     exit_pose_key: str | None
     face_track: bool
     validation_status: str
+    format_meta: dict | None = None   
 
 
 class SignListItem(CamelModel):
-    #Dung cho danh sach (khong tra motion, tra it truong hon cho nhanh)
     id: str
     key: str
     word: str
@@ -40,7 +40,6 @@ class SignListItem(CamelModel):
 
 
 class SignDetail(SignListItem):
-    #Dung cho trang chi tiet: co them description + toan bo motion cua sign nay
     description: str | None
     source: str
     created_at: datetime
