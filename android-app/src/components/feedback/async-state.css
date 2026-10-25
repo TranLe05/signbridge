@@ -1,0 +1,81 @@
+.async-state {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid #d7e3e0;
+  border-radius: 13px;
+  color: #102321;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.async-state--loading {
+  background: #edf7f4;
+}
+
+.async-state--error {
+  border-color: #ebc2c2;
+  background: #fff6f6;
+}
+
+.async-state--unavailable {
+  border-color: #ead8a6;
+  background: #fff8e6;
+}
+
+.async-state--empty {
+  border-style: dashed;
+}
+
+.async-state__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.async-state__description {
+  margin: 0;
+  color: #657a77;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.async-state__action {
+  justify-self: start;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid #0c756b;
+  border-radius: 10px;
+  color: #0c756b;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.async-state__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.async-state__action:focus-visible {
+  outline: 3px solid rgba(12, 107, 97, 0.25);
+  outline-offset: 2px;
+}
+
+.async-offline {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid #ead8a6;
+  border-radius: 12px;
+  color: #72551a;
+  background: #fff3d0;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

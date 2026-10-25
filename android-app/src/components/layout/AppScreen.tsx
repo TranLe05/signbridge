@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
+
+import { OfflineNotice } from '../feedback/AsyncState'
 import {
   BottomNavigation,
   type NavigationItem,
 } from './BottomNavigation'
+
 import './layout.css'
 
 interface AppScreenProps {
@@ -20,13 +23,12 @@ export function AppScreen({
     <main className="app-page">
       <section className="app-screen">
         <div className="app-content">
+          <OfflineNotice />
           {children}
         </div>
 
         {showNavigation && (
-          <BottomNavigation
-            activeItem={activeNavigation}
-          />
+          <BottomNavigation activeItem={activeNavigation} />
         )}
       </section>
     </main>

@@ -14,12 +14,15 @@ class User(Base):
     password_hash = Column(String(255), nullable=True)  # Null cho user Google
     display_name = Column(String(120), nullable=True)
 
+    preferred_region = Column(String(20), nullable=True)
+    user_mode = Column(String(30), nullable=True)
+
     auth_provider = Column(String(20), default="password", nullable=False)
     google_sub = Column(String(255), unique=True, index=True, nullable=True)
 
     is_active = Column(Boolean, default=True, nullable=False)
     
-    # Đã sửa: Tự động đánh dấu xác thực ngay khi tạo
+    role = Column(String(20), default="user", nullable=False)
     email_verified_at = Column(DateTime(timezone=True), default=func.now(), server_default=func.now(), nullable=True)
     
     last_login_at = Column(DateTime(timezone=True), nullable=True)
@@ -27,6 +30,7 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    reward_pro_until = Column(DateTime(timezone=True), nullable=True)
     # Quan he 1-N: 1 user co nhieu phien dang nhap
     sessions = relationship("AuthSession", back_populates="user", cascade="all, delete-orphan")
 

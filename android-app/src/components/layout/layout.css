@@ -1,5 +1,7 @@
+
 .app-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -19,27 +21,49 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding:
-    max(28px, env(safe-area-inset-top))
-    24px
-    24px;
+  -webkit-overflow-scrolling: touch;
+
+  padding-top: max(28px, env(safe-area-inset-top, 0px));
+
+  padding-right: max(
+    24px,
+    env(safe-area-inset-right, 0px)
+  );
+
+  padding-bottom: 24px;
+
+  padding-left: max(
+    24px,
+    env(safe-area-inset-left, 0px)
+  );
 }
 
 .bottom-navigation {
-  min-height: 74px;
+  min-height: calc(
+    74px + env(safe-area-inset-bottom, 0px)
+  );
+
+  flex-shrink: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
   border-top: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.98);
-  padding-bottom: env(safe-area-inset-bottom);
+
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
 }
 
 .bottom-navigation__item {
   min-width: 0;
+  min-height: 74px;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   gap: 5px;
   color: var(--muted);
   font-size: 9px;
@@ -56,9 +80,11 @@
   .app-page {
     display: block;
     padding: 0;
+    min-height: 100dvh;
   }
 
   .app-screen {
+    width: 100%;
     min-height: 100dvh;
   }
 }

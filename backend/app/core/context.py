@@ -12,3 +12,6 @@ def set_request_id(value: str | None = None) -> str:
 
 def get_request_id() -> str:
     return _request_id.get() or set_request_id()
+
+def peek_request_id() -> str:
+    return _request_id.get()

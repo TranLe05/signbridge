@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.models.user import User
 from app.services import auth_service
 from app.services.google_auth import GoogleIdentity
+from app.models.user import AuthSession
 
 # Chỉ dùng cho luồng Quên mật khẩu
 def token_from_email(body: str) -> str:
@@ -48,6 +49,7 @@ def test_register_weak_password_returns_422(client: TestClient):
     r = client.post(REGISTER, json={"email": "a@example.com", "password": "12345678"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "VALIDATION_ERROR"
+
 
 
 # login
@@ -187,3 +189,56 @@ def test_login_rate_limit_returns_429(client: TestClient):
     payload = {"email": "spam@example.com", "password": "Whatever123"}
     codes = {client.post(LOGIN, json=payload).status_code for _ in range(12)}
     assert 429 in codes
+
+
+def test_register_does_not_require_email_verification(client: TestClient):
+    r = _register(client)
+    assert r.json()["data"]["verificationRequired"] is False
+    login = client.post(LOGIN, json={"email": "duy@example.com", "password": "Signbridge123"})
+    assert login.status_code == 200
+
+
+
+def test_password_reset_email_contains_link(sent_emails):
+    from app.services import email_service
+    email_service.send_password_reset_email("a@example.com", "tok123")
+    to, subject, body = sent_emails[0]
+    assert to == "a@example.com" and "/reset-password?token=tok123" in body
+
+
+def test_forgot_password_survives_smtp_failure(client: TestClient, monkeypatch):
+    _register(client)
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("smtp down")
+
+    monkeypatch.setattr("app.services.email_service._send", boom)
+    r = client.post("/api/v1/auth/forgot-password", json={"email": "duy@example.com"})
+    assert r.status_code == 200   # lỗi gửi mail không được làm hỏng request
+
+
+def test_reset_token_is_single_use(client: TestClient, sent_emails):
+    _registered_and_verified(client)
+    client.post("/api/v1/auth/forgot-password", json={"email": "duy@example.com"})
+    token = token_from_email(sent_emails[-1][2])
+    reset = "/api/v1/auth/reset-password"
+    assert client.post(reset, json={"token": token, "newPassword": "NewPass456"}).status_code == 200
+    again = client.post(reset, json={"token": token, "newPassword": "Other789ab"})
+    assert again.status_code == 400   # 3 lệnh gọi dùng đúng hạn mức limit_email (3 lần/5 phút)
+
+
+def test_rate_limit_ignores_spoofed_forwarded_for(client: TestClient):
+    payload = {"email": "spam@example.com", "password": "Whatever123"}
+    codes = {
+        client.post(LOGIN, json=payload, headers={"X-Forwarded-For": f"10.0.0.{i}"}).status_code
+        for i in range(12)
+    }
+    assert 429 in codes   # đổi header mỗi lần không được lách giới hạn
+
+
+def test_session_ip_is_not_taken_from_spoofable_header(client: TestClient, db):
+    _register(client)
+    client.post(LOGIN, json={"email": "duy@example.com", "password": "Signbridge123"},
+                headers={"X-Forwarded-For": "6.6.6.6"})
+    ips = {s.ip_address for s in db.scalars(select(AuthSession))}
+    assert "6.6.6.6" not in ips

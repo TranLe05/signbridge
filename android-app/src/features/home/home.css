@@ -147,3 +147,19 @@
     margin-top: 16px;
   }
 }
+.home-header,
+.home-actions,
+.home-card,
+.home-learning,
+.home-learning-card {
+  min-width: 0;
+}
+
+.home-header p,
+.home-header h1,
+.home-card h2,
+.home-card p,
+.home-learning-card strong,
+.home-learning-card p {
+  overflow-wrap: anywhere;
+}

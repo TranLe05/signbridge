@@ -69,7 +69,8 @@ def verify_google_id_token(id_token: str) -> GoogleIdentity:
     if claims.get("iss") not in settings.google_issuers:
         raise _invalid("Unexpected token issuer")
     aud = claims.get("aud")
-    if aud not in audiences:
+    aud_values = aud if isinstance(aud, list) else [aud]
+    if not any(a in audiences for a in aud_values):
         raise _invalid("Token audience does not match any configured client id")
     if not claims.get("sub"):
         raise _invalid("Token has no subject")

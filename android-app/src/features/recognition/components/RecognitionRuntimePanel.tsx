@@ -1,0 +1,339 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import {
+  getRecognitionAdapter,
+  parseRecognitionSnapshot,
+  type RecognitionRuntimeState,
+  type RecognitionSession,
+  type RecognitionSnapshot,
+} from '../recognition.adapter'
+
+type RuntimePhase = 'idle' | 'starting' | 'running' | 'failed'
+
+interface ActiveRuntime {
+  controller: AbortController
+  session: RecognitionSession | null
+  timer: number | null
+  disposed: boolean
+}
+
+const STATE_LABELS: Record<RecognitionRuntimeState, string> = {
+  idle: 'Đang chờ dữ liệu nhận diện.',
+  no_hand: 'Chưa phát hiện bàn tay trong khung hình.',
+  processing: 'Đang xử lý ký hiệu…',
+  low_confidence: 'Chưa đủ độ tin cậy để xác nhận ký hiệu.',
+  unknown: 'Chưa nhận diện được ký hiệu này.',
+  recognized: 'Đã nhận diện được ký hiệu.',
+  model_error: 'Nhận diện gặp lỗi. Vui lòng thử lại.',
+}
+
+function disposeSession(session: RecognitionSession | null): void {
+  try {
+    session?.dispose()
+  } catch {
+    // Tiếp tục cleanup khi adapter gặp lỗi lúc dispose.
+  }
+}
+
+function closeRuntime(runtime: ActiveRuntime | null): void {
+  if (!runtime || runtime.disposed) return
+
+  runtime.disposed = true
+
+  if (runtime.timer !== null) {
+    window.clearTimeout(runtime.timer)
+    runtime.timer = null
+  }
+
+  runtime.controller.abort()
+  disposeSession(runtime.session)
+  runtime.session = null
+}
+
+export function RecognitionRuntimePanel({
+  videoRef,
+}: {
+  videoRef: RefObject<HTMLVideoElement | null>
+}) {
+  const navigate = useNavigate()
+
+  const [adapter] = useState(getRecognitionAdapter)
+  const [phase, setPhase] = useState<RuntimePhase>('idle')
+  const [snapshot, setSnapshot] =
+    useState<RecognitionSnapshot | null>(null)
+  const [error, setError] = useState('')
+
+  const runtimeRef = useRef<ActiveRuntime | null>(null)
+
+  useEffect(() => {
+    return () => {
+      const runtime = runtimeRef.current
+      runtimeRef.current = null
+      closeRuntime(runtime)
+    }
+  }, [])
+
+  function stopRecognition() {
+    const runtime = runtimeRef.current
+    runtimeRef.current = null
+
+    closeRuntime(runtime)
+
+    setPhase('idle')
+    setSnapshot(null)
+    setError('')
+  }
+
+  async function startRecognition() {
+    if (!adapter || runtimeRef.current) return
+
+    const video = videoRef.current
+
+    if (
+      !video ||
+      video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+      !(video.srcObject instanceof MediaStream) ||
+      !video.srcObject.getVideoTracks().some(
+        (track) => track.readyState === 'live',
+      )
+    ) {
+      setError(
+        'Camera chưa có hình ảnh sẵn sàng. ' +
+          'Hãy phát hình camera rồi thử lại.',
+      )
+      return
+    }
+
+    const runtime: ActiveRuntime = {
+      controller: new AbortController(),
+      session: null,
+      timer: null,
+      disposed: false,
+    }
+
+    runtimeRef.current = runtime
+    setPhase('starting')
+    setSnapshot(null)
+    setError('')
+
+    function isCurrent(): boolean {
+      return (
+        runtimeRef.current === runtime &&
+        !runtime.disposed &&
+        !runtime.controller.signal.aborted
+      )
+    }
+
+    function fail(message: string) {
+      if (!isCurrent()) return
+
+      runtimeRef.current = null
+      closeRuntime(runtime)
+
+      setSnapshot(null)
+      setPhase('failed')
+      setError(message)
+    }
+
+    runtime.timer = window.setTimeout(() => {
+      fail('Khởi động nhận diện quá lâu. Vui lòng thử lại.')
+    }, 30_000)
+
+    try {
+      const session = await adapter.start(video, {
+        signal: runtime.controller.signal,
+
+        onUpdate(value) {
+          if (!isCurrent()) return
+
+          try {
+            const nextSnapshot = parseRecognitionSnapshot(value)
+
+            if (nextSnapshot.state === 'model_error') {
+              fail('Nhận diện gặp lỗi. Vui lòng thử lại.')
+              return
+            }
+
+            setSnapshot(nextSnapshot)
+          } catch {
+            fail('Không đọc được dữ liệu nhận diện. Vui lòng thử lại.')
+          }
+        },
+
+        onError() {
+          fail('Không chạy được nhận diện. Vui lòng thử lại.')
+        },
+      })
+
+      if (!session || typeof session.dispose !== 'function') {
+        throw new Error('Phiên nhận diện không hợp lệ.')
+      }
+
+      if (!isCurrent()) {
+        disposeSession(session)
+        return
+      }
+
+      runtime.session = session
+
+      if (runtime.timer !== null) {
+        window.clearTimeout(runtime.timer)
+        runtime.timer = null
+      }
+
+      setPhase('running')
+    } catch {
+      fail('Không khởi động được nhận diện. Vui lòng thử lại.')
+    }
+  }
+
+  function viewResult() {
+    if (!snapshot) return
+
+    try {
+      const resultSnapshot = parseRecognitionSnapshot(snapshot)
+
+      stopRecognition()
+
+      navigate('/recognition-result', {
+        state: { snapshot: resultSnapshot },
+      })
+    } catch {
+      setError('Không mở được kết quả nhận diện. Vui lòng thử lại.')
+    }
+  }
+
+  const active = phase === 'starting' || phase === 'running'
+
+  const statusMessage =
+    phase === 'failed'
+      ? STATE_LABELS.model_error
+      : phase === 'starting'
+        ? 'Đang khởi động nhận diện…'
+        : snapshot
+          ? STATE_LABELS[snapshot.state]
+          : phase === 'running'
+            ? STATE_LABELS.idle
+            : 'Chưa bắt đầu nhận diện.'
+
+  const recognizedResult =
+    snapshot?.state === 'recognized' ? snapshot.result : null
+
+  const canViewResult =
+    snapshot !== null &&
+    (
+      snapshot.state === 'recognized' ||
+      snapshot.state === 'low_confidence' ||
+      snapshot.state === 'unknown'
+    )
+
+  return (
+    <section
+      aria-label="Trạng thái nhận diện"
+      style={{ marginTop: 14 }}
+    >
+      {!adapter ? (
+        <>
+          <p
+            role="status"
+            style={{
+              padding: 12,
+              borderRadius: 10,
+              background: '#fff3d0',
+              color: '#72551a',
+              fontSize: 12,
+              lineHeight: 1.6,
+            }}
+          >
+            Nhận diện hiện chưa sẵn sàng.
+            Bạn vẫn có thể xem trước và đổi camera.
+          </p>
+
+          <button
+            className="camera-action-button"
+            type="button"
+            disabled
+            style={{ cursor: 'not-allowed', opacity: 0.5 }}
+          >
+            Nhận diện — chưa sẵn sàng
+          </button>
+        </>
+      ) : (
+        <>
+          <p role="status" aria-live="polite">
+            {statusMessage}
+          </p>
+
+          {recognizedResult?.signName && (
+            <section className="result-card">
+              <span className="result-card__label">
+                Ký hiệu vừa nhận diện
+              </span>
+
+              <h2 style={{ overflowWrap: 'anywhere' }}>
+                {recognizedResult.signName}
+              </h2>
+
+              {recognizedResult.confidence !== null && (
+                <strong>
+                  Điểm tin cậy của mô hình:{' '}
+                  {Math.round(recognizedResult.confidence * 100)}%
+                </strong>
+              )}
+            </section>
+          )}
+
+          {error && (
+            <p role="alert" style={{ color: '#b91c1c' }}>
+              {error}
+            </p>
+          )}
+
+          {canViewResult && (
+            <button
+              className="result-retry-button"
+              type="button"
+              onClick={viewResult}
+            >
+              Xem kết quả chi tiết
+            </button>
+          )}
+
+          {active ? (
+            <button
+              className="camera-action-button"
+              type="button"
+              onClick={stopRecognition}
+              style={{ background: '#b94040' }}
+            >
+              {phase === 'starting'
+                ? 'Hủy khởi động nhận diện'
+                : 'Dừng nhận diện'}
+            </button>
+          ) : (
+            <button
+              className="camera-action-button"
+              type="button"
+              onClick={() => void startRecognition()}
+            >
+              {phase === 'failed'
+                ? 'Thử nhận diện lại'
+                : 'Bắt đầu nhận diện'}
+            </button>
+          )}
+
+          <p className="camera-privacy-note">
+            Dừng nhận diện vẫn giữ camera xem trước.
+            Dùng nút Tắt camera để tắt hoàn toàn camera.
+          </p>
+        </>
+      )}
+    </section>
+  )
+}

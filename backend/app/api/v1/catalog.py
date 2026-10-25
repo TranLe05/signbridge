@@ -52,6 +52,7 @@ def _to_motion_out(motion: MotionAsset) -> MotionOut:
         exit_pose_key=motion.exit_pose_key,
         face_track=motion.face_track,
         validation_status=motion.validation_status,
+        format_meta=motion.format_meta,
     )
 
 

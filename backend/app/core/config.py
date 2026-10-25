@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import List, Literal
 
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,34 +19,59 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 14
+    BCRYPT_ROUNDS: int = Field(default=12, ge=4, le=15)
 
-    # Khai bao dang chuoi CSV
     CORS_ORIGINS: str = ""
 
-    # Metadata tra ve trong GET /config - FE dung de doi chieu version
     SKELETON_VERSION: str = "v1"
     MAPPER_VERSION: str = "v1"
     SUPPORTED_REGIONS: str = "north,south"
 
-    # Google Sign-In 
     GOOGLE_CLIENT_IDS: str = ""
     GOOGLE_JWKS_URI: str = "https://www.googleapis.com/oauth2/v3/certs"
     GOOGLE_ISSUERS: str = "https://accounts.google.com,accounts.google.com"
 
-    # Email / SMTP 
+    # SMTP: chỉ phục vụ quên / đặt lại mật khẩu
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_STARTTLS: bool = True
-    EMAIL_FROM: str = "SignBridge <no-reply@signbridge.id.vn>"
+    EMAIL_FROM: str = "support@signbridge.id.vn"
     FRONTEND_BASE_URL: str = "http://localhost:5173"
-    EMAIL_VERIFICATION_EXPIRE_HOURS: int = 24
     PASSWORD_RESET_EXPIRE_MINUTES: int = 30
-    REQUIRE_EMAIL_VERIFIED_TO_LOGIN: bool = True
 
-    # Rate limit 
     RATE_LIMIT_ENABLED: bool = True
+
+    # BR-02 chưa chốt -> để trống = PATCH /me chưa cho đặt userMode
+    ALLOWED_USER_MODES: str = ""
+
+    # BR-04
+    COMMERCIAL_ELIGIBILITY_ENABLED: bool = False
+    POLICY_VERSION: str = "v1"
+
+    # BR-01 (chưa freeze -> đổi qua .env, không sửa code)
+    POINTS_PER_ACCEPTED: int = Field(default=10, gt=0)
+    REDEEM_COST: int = Field(default=50, gt=0)
+    REWARD_PRO_DAYS: int = Field(default=30, gt=0)
+    MAX_ACCEPTED_PER_PILOT: int = Field(default=5, ge=0)
+
+    # Object storage (S3-compatible)
+    S3_ENDPOINT_URL: str = ""              # server -> storage (vd http://minio:9000)
+    S3_PUBLIC_ENDPOINT_URL: str = ""       # trình duyệt -> storage; trống = dùng S3_ENDPOINT_URL
+    S3_BUCKET: str = "signbridge"
+    S3_ACCESS_KEY: str = ""
+    S3_SECRET_KEY: str = ""
+    S3_REGION: str = "auto"
+    PRESIGN_TTL_SECONDS: int = Field(default=600, ge=60, le=900)
+    MAX_UPLOAD_BYTES: int = 100 * 1024 * 1024
+    RAW_RETENTION_DAYS: int = 0            # 0 = chưa tự xóa raw (chờ Leader chốt)
+
+    # Logging / usage
+    LOG_LEVEL: str = "INFO"
+    LOG_FORMAT: Literal["json", "text"] = "json"
+    LOG_REDACT: bool = True
+    USAGE_API_FLUSH_EVERY: int = 100       # 0 = tắt đếm request API
 
     @staticmethod
     def _csv(value: str) -> List[str]:
@@ -70,6 +96,25 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENV == "production"
+
+    @property
+    def allowed_user_modes(self) -> List[str]:
+        return self._csv(self.ALLOWED_USER_MODES)
+
+    @model_validator(mode="after")
+    def _production_guard(self):
+        if self.ENV == "production":
+            if len(self.JWT_SECRET) < 32 or "test-secret" in self.JWT_SECRET:
+                raise ValueError("JWT_SECRET must be a random string of at least 32 chars in production")
+            if not self.cors_origins:
+                raise ValueError("CORS_ORIGINS must be set in production")
+            if not (self.S3_ACCESS_KEY and self.S3_SECRET_KEY):
+                raise ValueError("S3_ACCESS_KEY / S3_SECRET_KEY must be set in production")
+            if not self.LOG_REDACT:
+                raise ValueError("LOG_REDACT must be true in production")
+            if self.BCRYPT_ROUNDS < 10:
+                raise ValueError("BCRYPT_ROUNDS must be at least 10 in production")
+        return self
 
 
 @lru_cache
