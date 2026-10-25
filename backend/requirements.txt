@@ -131,7 +131,6 @@ python-jose==3.5.0
 python-json-logger==4.1.0
 python-multipart==0.0.32
 PyTMX==3.32
-pywinpty==3.0.5
 PyYAML==6.0.3
 pyzmq==27.1.0
 referencing==0.37.0
