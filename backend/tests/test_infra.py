@@ -75,6 +75,7 @@ def _kw(**extra):
         "S3_ACCESS_KEY": "",        
         "S3_SECRET_KEY": "",
         "LOG_REDACT": True,
+        "BCRYPT_ROUNDS": 12,
         "PRESIGN_TTL_SECONDS": 600,
         **extra,                   
     }
@@ -89,5 +90,5 @@ def test_production_requires_strong_secret_and_storage_keys():
         Settings(**_kw(ENV="production", JWT_SECRET="short"))
     with pytest.raises(ValidationError):
         Settings(**_kw(ENV="production"))  
-    ok = Settings(**_kw(ENV="production", S3_ACCESS_KEY="a", S3_SECRET_KEY="b"))
+    ok = Settings(**_kw(ENV="production", S3_ACCESS_KEY="a", S3_SECRET_KEY="b" ))
     assert ok.is_production and ok.LOG_REDACT is True

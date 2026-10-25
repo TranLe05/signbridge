@@ -42,9 +42,6 @@ class EmailRequest(CamelModel):
     email: EmailStr
 
 
-class VerifyEmailRequest(CamelModel):
-    token: str
-
 
 class ResetPasswordRequest(CamelModel):
     token: str

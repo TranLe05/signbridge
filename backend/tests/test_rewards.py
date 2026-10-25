@@ -170,3 +170,64 @@ def test_pilot_limit_is_not_exceeded_when_many_videos_are_reviewed(
 
     rows = db.scalars(select(PointLedger).where(PointLedger.user_id == user.id)).all()
     assert len(rows) == 2 and sum(r.delta for r in rows) == 2 * settings.POINTS_PER_ACCEPTED
+
+
+def test_redeem_with_same_key_is_applied_once(client, db):
+    user, h = make_user(client, db)
+    db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST * 3, reason="manual_bonus"))
+    db.commit()
+    body = {"clientRequestId": "redeem-0001-abcd"}
+
+    first = client.post("/api/v1/rewards/redeem", json=body, headers=h)
+    second = client.post("/api/v1/rewards/redeem", json=body, headers=h)
+    assert first.status_code == second.status_code == 200
+    a, b = first.json()["data"], second.json()["data"]
+    assert a["replayed"] is False and b["replayed"] is True
+    assert a["rewardProUntil"] == b["rewardProUntil"] and a["remainingPoints"] == b["remainingPoints"]
+    assert second.headers["Idempotent-Replayed"] == "true"
+
+    assert db.scalar(select(func.count(RewardRedemption.id)).where(RewardRedemption.user_id == user.id)) == 1
+    points = client.get("/api/v1/rewards/balance", headers=h).json()["data"]["points"]
+    assert points == settings.REDEEM_COST * 2          # chỉ bị trừ một lần
+
+
+def test_redeem_with_different_keys_redeems_twice(client, db):
+    user, h = make_user(client, db)
+    db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST * 2, reason="manual_bonus"))
+    db.commit()
+    for key in ("redeem-0001-aaaa", "redeem-0002-bbbb"):
+        assert client.post("/api/v1/rewards/redeem", json={"clientRequestId": key}, headers=h).status_code == 200
+    assert client.get("/api/v1/rewards/balance", headers=h).json()["data"]["points"] == 0
+
+
+def test_redeem_key_in_header_is_supported(client, db):
+    user, h = make_user(client, db)
+    db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST * 2, reason="manual_bonus"))
+    db.commit()
+    hdr = {**h, "Idempotency-Key": "redeem-0003-cccc"}
+    assert client.post("/api/v1/rewards/redeem", headers=hdr).json()["data"]["replayed"] is False
+    assert client.post("/api/v1/rewards/redeem", headers=hdr).json()["data"]["replayed"] is True
+
+
+def test_replayed_redeem_still_works_after_points_run_out(client, db):
+    user, h = make_user(client, db)
+    db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST, reason="manual_bonus"))
+    db.commit()
+    body = {"clientRequestId": "redeem-0004-dddd"}
+    assert client.post("/api/v1/rewards/redeem", json=body, headers=h).status_code == 200
+    again = client.post("/api/v1/rewards/redeem", json=body, headers=h)
+    assert again.status_code == 200 and again.json()["data"]["replayed"] is True
+
+
+def test_redeem_is_rate_limited(client, db):
+    user, h = make_user(client, db)
+    codes = {client.post("/api/v1/rewards/redeem", headers=h).status_code for _ in range(12)}
+    assert 429 in codes
+
+
+def test_redeem_without_body_still_works(client, db):
+    user, h = make_user(client, db)
+    db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST, reason="manual_bonus"))
+    db.commit()
+    r = client.post("/api/v1/rewards/redeem", headers=h)   # không body, không key
+    assert r.status_code == 200 and r.json()["data"]["replayed"] is False

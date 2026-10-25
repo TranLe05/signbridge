@@ -44,8 +44,7 @@ def get_current_user(
 
 
 def client_info(request: Request) -> tuple[str | None, str | None]:
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else None)
+    ip = request.client.host if request.client else None
     return request.headers.get("User-Agent"), ip
 
 

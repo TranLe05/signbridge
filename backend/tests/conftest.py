@@ -10,9 +10,22 @@ os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")
 os.environ.setdefault("GOOGLE_CLIENT_IDS", "test-web-client-id.apps.googleusercontent.com")
 os.environ.setdefault("USAGE_API_FLUSH_EVERY", "0")
 os.environ.setdefault("LOG_FORMAT", "text")
+os.environ.setdefault("BCRYPT_ROUNDS", "4")
 
 
-from fastapi.testclient import TestClient  
+from sqlalchemy.engine import make_url
+
+_url = make_url(os.environ["DATABASE_URL"])
+if _url.get_backend_name() != "sqlite" and "test" not in (_url.database or ""):
+    raise RuntimeError(
+        f"Refusing to run tests on DB '{_url.database}': tests will wipe all data. "
+        "Use SQLite or a DB with 'test' in its name."
+    )
+
+
+from fastapi.testclient import TestClient
+
+
 
 from app.core.rate_limit import reset_rate_limits  
 from app.db.database import SessionLocal, engine 
@@ -26,9 +39,6 @@ from sqlalchemy import select
 from app.models.catalog import Sign, SignCategory
 from app.models.contribution import Contribution
 from app.models.user import User
-
-
-
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -70,6 +80,7 @@ def sent_emails(monkeypatch) -> list[tuple[str, str, str]]:
     monkeypatch.setattr("app.services.email_service._send", _fake_send)
     return captured
 
+
 PASSWORD = "Signbridge123"
 
 @pytest.fixture
@@ -110,4 +121,3 @@ def make_contrib(db):
         db.commit()
         return c
     return _make
-

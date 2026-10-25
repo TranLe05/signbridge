@@ -20,6 +20,11 @@ _STATUS_TO_CODE = {
     503: ErrorCode.SERVICE_UNAVAILABLE,
 }
 
+def _code_for(status: int) -> str:
+    if status in _STATUS_TO_CODE:
+        return _STATUS_TO_CODE[status]
+    # mã 4xx lạ (413, 415...) là lỗi của client, không phải lỗi server
+    return ErrorCode.BAD_REQUEST if 400 <= status < 500 else ErrorCode.INTERNAL_ERROR
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
@@ -36,7 +41,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def _http(request: Request, exc: StarletteHTTPException):
-        code = _STATUS_TO_CODE.get(exc.status_code, ErrorCode.INTERNAL_ERROR)
+        code = _code_for(exc.status_code)
         return error(exc.status_code, code, str(exc.detail))
 
     @app.exception_handler(Exception)
@@ -44,3 +49,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         # Log stacktrace phia server, KHONG tra chi tiet ra client.
         logger.exception("Unhandled error on %s %s", request.method, request.url.path)
         return error(500, ErrorCode.INTERNAL_ERROR, "Internal server error")
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http(request: Request, exc: StarletteHTTPException):
+        return error(exc.status_code, _code_for(exc.status_code), str(exc.detail))

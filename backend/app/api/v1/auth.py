@@ -1,7 +1,10 @@
-from fastapi import APIRouter, Depends, Request
+import logging
+
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import client_info, get_current_user
+from app.api.v1.me import build_me_payload
 from app.core.envelope import success
 from app.core.rate_limit import RateLimiter
 from app.db.database import get_db
@@ -14,19 +17,27 @@ from app.schemas.auth import (
     RefreshRequest,
     RegisterRequest,
     ResetPasswordRequest,
-    VerifyEmailRequest,
 )
-from app.services import auth_service
+from app.services import auth_service, email_service
 from app.services.google_auth import verify_google_id_token
-from app.api.v1.me import build_me_payload
+
+logger = logging.getLogger("app.auth")
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-# Rate limit chat cho cac endpoint co the bi brute-force / spam email.
+# Rate limit chặt cho các endpoint có thể bị brute-force / spam email.
 limit_login = RateLimiter("auth:login", limit=10, window_seconds=60)
 limit_register = RateLimiter("auth:register", limit=5, window_seconds=300)
 limit_email = RateLimiter("auth:email", limit=3, window_seconds=300)
 limit_refresh = RateLimiter("auth:refresh", limit=30, window_seconds=60)
+
+
+def _send_reset_safe(to: str, token: str) -> None:
+    """Chạy sau khi đã trả response; lỗi gửi mail không được làm hỏng request."""
+    try:
+        email_service.send_password_reset_email(to, token)
+    except Exception:
+        logger.exception("Failed to send password reset email")
 
 
 @router.post("/register", dependencies=[Depends(limit_register)])
@@ -65,8 +76,10 @@ def logout(
 
 
 @router.post("/forgot-password", dependencies=[Depends(limit_email)])
-def forgot_password(body: EmailRequest, db: Session = Depends(get_db)):
-    auth_service.forgot_password(db, body.email)
+def forgot_password(body: EmailRequest, background: BackgroundTasks, db: Session = Depends(get_db)):
+    pending = auth_service.forgot_password(db, body.email)   # (email, token) hoặc None
+    if pending:
+        background.add_task(_send_reset_safe, *pending)
     return success({"message": "If the account exists, a reset email has been sent"})
 
 

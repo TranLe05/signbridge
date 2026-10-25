@@ -53,5 +53,6 @@ def config(request: Request):
             "mapperVersion": settings.MAPPER_VERSION,
             "supportedRegions": settings.supported_regions,
             "features": build_feature_flags(request),
+            "policyVersion": settings.POLICY_VERSION,
         }
     )

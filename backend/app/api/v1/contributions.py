@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,6 +20,8 @@ from app.schemas.contribution import (
 )
 from app.services import storage_keys, storage_service, usage
 from app.services.eligibility import eligibility, latest_consents
+from app.core.idempotency import clean_key
+from app.core.rate_limit import limit_presign
 
 
 router = APIRouter()
@@ -39,8 +41,28 @@ def _to_out(c: Contribution) -> ContributionOut:
         status=DISPLAY_STATUS[c.status],
         lifecycle_status=c.status,
         has_media=c.status != "draft",
+        region=c.region,
+        client_request_id=c.client_request_id,
         created_at=c.created_at,
     )
+
+def _find_by_key(db: Session, user_id, key: str) -> Contribution | None:
+    return db.scalar(
+        select(Contribution).where(
+            Contribution.user_id == user_id, Contribution.client_request_id == key
+        )
+    )
+
+
+def _replay(existing: Contribution, sign_id: uuid.UUID):
+    if existing.sign_id != sign_id:
+        raise AppError(
+            409, ErrorCode.IDEMPOTENCY_KEY_REUSED,
+            "This clientRequestId was already used for a different sign",
+        )
+    resp = success(_to_out(existing), status_code=200)
+    resp.headers["Idempotent-Replayed"] = "true"
+    return resp
 
 
 def _get_own(db: Session, contrib_id: uuid.UUID, user: User) -> Contribution:
@@ -55,14 +77,40 @@ def _get_own(db: Session, contrib_id: uuid.UUID, user: User) -> Contribution:
 @router.post("", status_code=201)
 def create_contribution(
     req: ContributionCreateReq,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    key = clean_key(req.client_request_id or idempotency_key)
+
+    region = (req.region or "").strip() or None
+    if region and region not in settings.supported_regions:
+        raise AppError(
+            422, ErrorCode.VALIDATION_ERROR, "Request validation failed",
+            [{"field": "region", "message": f"Must be one of: {', '.join(settings.supported_regions)}"}],
+        )
     if db.get(Sign, req.sign_id) is None:
         raise NotFoundError("Sign not found")
-    c = Contribution(sign_id=req.sign_id, user_id=current_user.id, status="draft")
+
+    user_id = current_user.id          # lấy trước: sau rollback đối tượng current_user bị hết hạn
+    if key:
+        existing = _find_by_key(db, user_id, key)
+        if existing is not None:
+            return _replay(existing, req.sign_id)
+
+    c = Contribution(
+        sign_id=req.sign_id, user_id=user_id, status="draft",
+        client_request_id=key, region=region,
+    )
     db.add(c)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:             # hai request cùng key chạy song song: bên chậm hơn vào đây
+        db.rollback()
+        existing = _find_by_key(db, user_id, key) if key else None
+        if existing is None:
+            raise AppError(409, ErrorCode.CONFLICT, "Could not create contribution, please retry")
+        return _replay(existing, req.sign_id)
     db.refresh(c)
     return success(_to_out(c), status_code=201)
 
@@ -81,7 +129,7 @@ def list_history(
     return paginated([_to_out(r) for r in rows], page=page, page_size=page_size, total_items=total_items)
 
 
-@router.post("/{contrib_id}/media/presign")
+@router.post("/{contrib_id}/media/presign", dependencies=[Depends(limit_presign)])
 def get_media_presign(
     contrib_id: uuid.UUID,
     req: MediaPresignReq | None = None,
@@ -187,6 +235,13 @@ def update_consents(
     current_user: User = Depends(get_current_user),
 ):
     contrib = _get_own(db, contrib_id, current_user)
+    if req.policy_version and req.policy_version != settings.POLICY_VERSION:
+        raise AppError(
+            409, ErrorCode.POLICY_VERSION_MISMATCH,
+            "The terms were updated, please review the latest version",
+            {"current": settings.POLICY_VERSION},
+        )
+
     user_id, cid = current_user.id, contrib.id
     wanted = {item.purpose: item.granted for item in req.consents}  # trùng purpose: dòng cuối thắng
 

@@ -26,16 +26,18 @@ class ConsentItem(CamelModel):
 
 class ContributionCreateReq(CamelModel):
     sign_id: uuid.UUID
-    client_request_id: Optional[uuid.UUID] = None
-
+    client_request_id: Optional[str] = Field(default=None, max_length=64)
+    region: Optional[str] = Field(default=None, max_length=20)
 
 
 class ContributionOut(CamelModel):
     id: str
     sign_id: str
-    status: str  # pending | accepted | rejected
-    lifecycle_status: str  # thô: draft | uploaded | in_review | accepted | rejected
+    status: str
+    lifecycle_status: str
     has_media: bool
+    region: Optional[str] = None
+    client_request_id: Optional[str] = None
     created_at: datetime
 
 
@@ -62,7 +64,7 @@ class MediaCompleteReq(CamelModel):
 # consents 
 class ConsentUpdateReq(CamelModel):
     consents: List[ConsentItem] = Field(min_length=1)
-
+    policy_version: Optional[str] = Field(default=None, max_length=30)
 
 # review 
 class ReviewCreateReq(CamelModel):

@@ -37,6 +37,13 @@ class PointLedger(Base):
 class RewardRedemption(Base):
     __tablename__ = "reward_redemptions"
 
+    __table_args__ = (
+        UniqueConstraint("user_id", "client_request_id", name="uq_reward_redemptions_user_client_request"),
+    )
+
+    client_request_id = Column(String(64), nullable=True)
+    balance_after = Column(Integer, nullable=True)   # số dư sau lần đổi, để trả lại y nguyên khi retry
+
     id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
     ledger_id = Column(Uuid(as_uuid=True), ForeignKey("point_ledger.id", ondelete="RESTRICT"), nullable=False, unique=True)
