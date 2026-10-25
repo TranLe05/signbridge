@@ -178,4 +178,3 @@ websocket-client==1.9.0
 websockets==17.1
 widgetsnbextension==4.0.15
 xgboost==3.4.0
-boto3==1.43.114
