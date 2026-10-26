@@ -1,0 +1,19 @@
+$ python -m pytest tests -v
+============================= test session starts =============================
+platform win32 -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\Nghia\AppData\Local\Temp\claude\D--signbridge\9b019420-29ad-43f3-a2d0-bdcf4bf8d8a8\scratchpad\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\signbridge\ai-pipeline
+collecting ... collected 10 items
+
+tests/test_pipeline.py::test_sign_id_stable_and_independent_of_order PASSED [ 10%]
+tests/test_pipeline.py::test_split_name_per_sign PASSED                  [ 20%]
+tests/test_pipeline.py::test_unknown_low_conf_recognized_and_dedup PASSED [ 30%]
+tests/test_pipeline.py::test_no_hand_resets_then_can_emit_same_sign_again PASSED [ 40%]
+tests/test_pipeline.py::test_idle_when_hands_static PASSED               [ 50%]
+tests/test_pipeline.py::test_reject_rate_logged PASSED                   [ 60%]
+tests/test_pipeline.py::test_prediction_matches_schema PASSED            [ 70%]
+tests/test_pipeline.py::test_segments_split_on_hand_gap PASSED           [ 80%]
+tests/test_pipeline.py::test_standard_sentence_rules PASSED              [ 90%]
+tests/test_pipeline.py::test_simplified_roundtrip_keeps_names_numbers_time PASSED [100%]
+
+============================= 10 passed in 0.63s ==============================
