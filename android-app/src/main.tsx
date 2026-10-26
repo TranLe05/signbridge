@@ -1,4 +1,3 @@
-
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -19,16 +18,22 @@ import {
   configureLearningAdapter,
 } from './features/flashcards/learning.service'
 
+import {
+  configureRecognitionAdapter,
+} from './features/recognition/recognition.adapter'
+import {
+  onDeviceRecognitionAdapter,
+} from './features/recognition/recognition.on-device.adapter'
+
 import './index.css'
 
-// Learning sử dụng Backend thật.
 configureLearningAdapter(learningBackendAdapter)
 
-// Contribution History sử dụng Backend thật.
-// Không bật upload video ở bước này.
 configureContributionHistoryAdapter(
   contributionHistoryBackendAdapter,
 )
+
+configureRecognitionAdapter(onDeviceRecognitionAdapter)
 
 const root = document.getElementById('root')
 

@@ -172,11 +172,11 @@ function isProgress(
   const summary = value.summary
 
   return (
-    isNonnegativeNumber(value.summary.totalSigns) &&
-    isNonnegativeNumber(value.summary.studiedSigns) &&
-    isNonnegativeNumber(value.summary.rememberedSigns) &&
-    isNonnegativeNumber(value.summary.correctAnswers) &&
-    isNonnegativeNumber(value.summary.incorrectAnswers) &&
+    isNonnegativeNumber(summary.totalSigns) &&
+    isNonnegativeNumber(summary.studiedSigns) &&
+    isNonnegativeNumber(summary.rememberedSigns) &&
+    isNonnegativeNumber(summary.correctAnswers) &&
+    isNonnegativeNumber(summary.incorrectAnswers) &&
     Array.isArray(value.items) &&
     value.items.every(isProgressItem)
   )
