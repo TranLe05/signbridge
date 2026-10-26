@@ -1,0 +1,16 @@
+$ python -m signtext registry
+registry: 148 video, 131 sign -> sign_registry.csv, manifest.csv
+
+$ head -8 registry/sign_registry.csv
+sign_id,canonical_name,aliases,source,region,sol_validated,n_videos
+S04BC66,Cô giáo,,Giáo dục/Người trong trường học,,false,1
+S05338A,đau,,Y tế/Triệu chứng thường gặp,,false,1
+S0E4948,Nhà vệ sinh,Nhà_vệ_sinh_1|Nhà_vệ_sinh_2,Giáo dục/Trường học và cơ sở vật chất,,false,2
+S0F00C9,Thầy giáo,,Giáo dục/Người trong trường học,,false,1
+S11FB73,sổ mũi,,Y tế/Triệu chứng thường gặp,,false,1
+S120032,vai,,Y tế/Bộ phận cơ thể,,false,1
+S13679E,Thuyết trình,,Giáo dục/Hoạt động học tập,,false,1
+
+$ ids unique + stable check
+signs 131 unique ids 131 identical after rebuild: True
+id không phụ thuộc thứ tự file: True

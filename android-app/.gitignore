@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Asset nhận diện sinh bởi scripts/fetch-recognition-assets.mjs
+public/mediapipe/
+public/models/holistic_landmarker.task

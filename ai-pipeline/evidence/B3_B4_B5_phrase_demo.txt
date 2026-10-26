@@ -1,0 +1,114 @@
+$ python -m signtext phrase
+[
+  {
+    "input": [
+      "Bác sĩ",
+      "Khám bệnh",
+      "Xét nghiệm"
+    ],
+    "tokens": [
+      "Bác sĩ",
+      "<unk>",
+      "Xét nghiệm"
+    ],
+    "standard": "Bác sĩ xét nghiệm.",
+    "simplified": "Bác sĩ lấy mẫu để kiểm tra.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 48,
+        "sign": "Bác sĩ",
+        "confidence": 0.998,
+        "accepted": true
+      },
+      {
+        "start": 66,
+        "end": 91,
+        "sign": "Khám bệnh",
+        "confidence": 0.438,
+        "accepted": false
+      },
+      {
+        "start": 120,
+        "end": 168,
+        "sign": "Xét nghiệm",
+        "confidence": 0.998,
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "input": [
+      "Phụ huynh",
+      "Hẹn",
+      "Hiệu trưởng"
+    ],
+    "tokens": [
+      "Phụ huynh",
+      "<unk>",
+      "Hiệu trưởng"
+    ],
+    "standard": "Phụ huynh hiệu trưởng.",
+    "simplified": "Bố mẹ học sinh thầy cô đứng đầu trường.",
+    "segments": [
+      {
+        "start": 0,
+        "end": 48,
+        "sign": "Phụ huynh",
+        "confidence": 0.995,
+        "accepted": true
+      },
+      {
+        "start": 63,
+        "end": 87,
+        "sign": "mặt",
+        "confidence": 0.105,
+        "accepted": false
+      },
+      {
+        "start": 123,
+        "end": 165,
+        "sign": "Hiệu trưởng",
+        "confidence": 0.988,
+        "accepted": true
+      }
+    ]
+  },
+  {
+    "input": [
+      "Giáo viên",
+      "Kiểm tra",
+      "Điểm số"
+    ],
+    "tokens": [
+      "Giáo viên",
+      "Kiểm tra",
+      "Điểm số"
+    ],
+    "standard": "Giáo viên kiểm tra điểm số.",
+    "simplified": "Giáo viên kiểm tra điểm số.",
+    "segments": [
+      {
+        "start": 8,
+        "end": 39,
+        "sign": "Giáo viên",
+        "confidence": 0.941,
+        "accepted": true
+      },
+      {
+        "start": 70,
+        "end": 96,
+        "sign": "Kiểm tra",
+        "confidence": 0.513,
+        "accepted": true
+      },
+      {
+        "start": 118,
+        "end": 152,
+        "sign": "Điểm số",
+        "confidence": 0.605,
+        "accepted": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,124 @@
+$ python -m signtext bench
+Câu_hỏi.mp4: 41 frame, ['loading']
+Thể_dục_1.mp4: 96 frame, ['no_hand', 'loading', 'recognized', 'idle', 'recognized', 'no_hand']
+Máy_tính.mp4: 173 frame, ['no_hand', 'loading', 'low_confidence', 'idle', 'low_confidence', 'no_hand']
+tiểu đường.mp4: 119 frame, ['loading', 'idle', 'low_confidence', 'idle']
+Bác_sĩ_2.mp4: 167 frame, ['loading', 'low_confidence', 'idle', 'no_hand', 'loading', 'idle', 'low_confidence', 'unknown', 'low_confidence', 'idle']
+lây nhiễm.mp4: 101 frame, ['no_hand', 'loading', 'low_confidence', 'no_hand']
+{
+  "videos": 6,
+  "frames": 697,
+  "fps": 14.8,
+  "preprocess_ms": {
+    "mean": 67.11,
+    "p50": 61.79,
+    "p95": 99.06
+  },
+  "inference_ms": {
+    "mean": 0.37,
+    "p50": 0.03,
+    "p95": 3.23
+  },
+  "end_to_end_ms": {
+    "mean": 67.48,
+    "p50": 62.08,
+    "p95": 99.73
+  },
+  "thresholds": {
+    "accept": 0.5,
+    "unknown": 0.15,
+    "smooth_k": 3,
+    "stride": 4
+  },
+  "per_video": [
+    {
+      "video": "Câu_hỏi.mp4",
+      "truth": "Câu hỏi",
+      "frames": 41,
+      "states": [
+        "loading"
+      ],
+      "recognized": [],
+      "reject_rate": 0.0
+    },
+    {
+      "video": "Thể_dục_1.mp4",
+      "truth": "Thể dục",
+      "frames": 96,
+      "states": [
+        "no_hand",
+        "loading",
+        "recognized",
+        "idle",
+        "recognized",
+        "no_hand"
+      ],
+      "recognized": [
+        "Thể dục",
+        "Thể dục"
+      ],
+      "reject_rate": 0.0
+    },
+    {
+      "video": "Máy_tính.mp4",
+      "truth": "Máy tính",
+      "frames": 173,
+      "states": [
+        "no_hand",
+        "loading",
+        "low_confidence",
+        "idle",
+        "low_confidence",
+        "no_hand"
+      ],
+      "recognized": [],
+      "reject_rate": 1.0
+    },
+    {
+      "video": "tiểu đường.mp4",
+      "truth": "tiểu đường",
+      "frames": 119,
+      "states": [
+        "loading",
+        "idle",
+        "low_confidence",
+        "idle"
+      ],
+      "recognized": [],
+      "reject_rate": 1.0
+    },
+    {
+      "video": "Bác_sĩ_2.mp4",
+      "truth": "Bác sĩ",
+      "frames": 167,
+      "states": [
+        "loading",
+        "low_confidence",
+        "idle",
+        "no_hand",
+        "loading",
+        "idle",
+        "low_confidence",
+        "unknown",
+        "low_confidence",
+        "idle"
+      ],
+      "recognized": [],
+      "reject_rate": 0.846
+    },
+    {
+      "video": "lây nhiễm.mp4",
+      "truth": "lây nhiễm",
+      "frames": 101,
+      "states": [
+        "no_hand",
+        "loading",
+        "low_confidence",
+        "no_hand"
+      ],
+      "recognized": [],
+      "reject_rate": 1.0
+    }
+  ],
+  "note": "Đo trên CPU máy dev, nguồn = file video (chưa đo webcam/thiết bị mục tiêu)."
+}
