@@ -1,0 +1,490 @@
+import type {
+  SequenceClipReference,
+  SequencePlayback,
+  SequencePlaybackAdapter,
+  SequencePlaybackSnapshot,
+  SequencePlaybackSpeed,
+  SequencePlaybackState,
+} from '../text-to-sign/sequence-playback.adapter'
+import type { PoseData } from './motion.types'
+import { loadPoseData } from './motion.pose'
+
+import './motion-renderer.css'
+
+interface RetargetingSequenceOptions {
+  avatarUrl: string
+
+  resolvePoseUrl(
+    clip: SequenceClipReference,
+    signal: AbortSignal,
+  ): Promise<string>
+}
+
+const SPEEDS: readonly SequencePlaybackSpeed[] = [0.5, 1, 1.5]
+
+function abortError(): DOMException {
+  return new DOMException(
+    'Đã hủy trình phát chuyển động.',
+    'AbortError',
+  )
+}
+
+export function createRetargetingSequenceAdapter(
+  config: RetargetingSequenceOptions,
+): SequencePlaybackAdapter {
+  return {
+    async load(container, clips, options): Promise<SequencePlayback> {
+      const { signal, onUpdate, onError } = options
+
+      signal.throwIfAborted()
+
+      if (clips.length === 0) {
+        throw new Error('Chuỗi chưa có chuyển động để phát.')
+      }
+
+      // Tải thư viện 3D khi cần mở trình phát.
+      const [THREE, loaderModule, engineModule] = await Promise.all([
+        import('three'),
+        import('three/examples/jsm/loaders/GLTFLoader.js'),
+        import('./vendor/retargeting-engine.js'),
+      ])
+
+      signal.throwIfAborted()
+
+      let disposed = false
+      let frameId: number | null = null
+      let observer: ResizeObserver | null = null
+      let renderer: InstanceType<typeof THREE.WebGLRenderer> | null = null
+      let avatar: InstanceType<typeof THREE.Object3D> | null = null
+
+      function disposeObject(
+        root: InstanceType<typeof THREE.Object3D>,
+      ): void {
+        const geometries = new Set<
+          InstanceType<typeof THREE.BufferGeometry>
+        >()
+        const materials = new Set<
+          InstanceType<typeof THREE.Material>
+        >()
+        const textures = new Set<
+          InstanceType<typeof THREE.Texture>
+        >()
+        const skeletons = new Set<
+          InstanceType<typeof THREE.Skeleton>
+        >()
+
+        root.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            geometries.add(object.geometry)
+
+            const list = Array.isArray(object.material)
+              ? object.material
+              : [object.material]
+
+            for (const material of list) {
+              materials.add(material)
+
+              for (const value of Object.values(material)) {
+                if (value instanceof THREE.Texture) {
+                  textures.add(value)
+                }
+              }
+            }
+          }
+
+          if (object instanceof THREE.SkinnedMesh) {
+            skeletons.add(object.skeleton)
+          }
+        })
+
+        skeletons.forEach((item) => item.dispose())
+        textures.forEach((item) => item.dispose())
+        materials.forEach((item) => item.dispose())
+        geometries.forEach((item) => item.dispose())
+      }
+
+      function dispose(): void {
+        if (disposed) return
+        disposed = true
+
+        signal.removeEventListener('abort', dispose)
+
+        if (frameId !== null) {
+          cancelAnimationFrame(frameId)
+          frameId = null
+        }
+
+        observer?.disconnect()
+        observer = null
+
+        if (avatar) {
+          disposeObject(avatar)
+          avatar.removeFromParent()
+          avatar = null
+        }
+
+        if (renderer) {
+          renderer.dispose()
+          renderer.domElement.remove()
+          renderer = null
+        }
+      }
+
+      function ensureActive(): void {
+        if (disposed || signal.aborted) {
+          throw abortError()
+        }
+      }
+
+      function fail(error: unknown): void {
+        if (disposed || signal.aborted) return
+
+        try {
+          onError(error)
+        } finally {
+          dispose()
+        }
+      }
+
+      signal.addEventListener('abort', dispose, { once: true })
+
+      try {
+        const poses: PoseData[] = []
+        const poseCache = new Map<string, PoseData>()
+
+        // Giữ đúng thứ tự và yêu cầu mọi clip đều tải thành công.
+        for (const clip of clips) {
+          ensureActive()
+
+          const url = await config.resolvePoseUrl(clip, signal)
+
+          ensureActive()
+
+          if (!url.trim()) {
+            throw new Error(
+              `Chưa có tài nguyên cho chuyển động ${clip.motionId}.`,
+            )
+          }
+
+          let pose = poseCache.get(url)
+
+          if (!pose) {
+            pose = await loadPoseData(url, signal)
+            poseCache.set(url, pose)
+          }
+
+          ensureActive()
+          poses.push(pose)
+        }
+
+        const gltf = await new loaderModule.GLTFLoader().loadAsync(
+          config.avatarUrl,
+        )
+
+        if (disposed || signal.aborted) {
+          disposeObject(gltf.scene)
+          throw abortError()
+        }
+
+        const model = gltf.scene
+        avatar = model
+
+        const scene = new THREE.Scene()
+        scene.background = new THREE.Color('#edf4f2')
+        scene.add(model)
+
+        scene.add(
+          new THREE.HemisphereLight(0xffffff, 0x52645c, 3),
+        )
+
+        const light = new THREE.DirectionalLight(0xffffff, 3)
+        light.position.set(3, 4, 5)
+        scene.add(light)
+
+        const retargeter = engineModule.createAvatarRetargeter(THREE)
+        const report = retargeter.loadAvatar(model)
+
+        if (report.missingBones.length > 0) {
+          throw new Error(
+            `Avatar thiếu bone: ${report.missingBones.join(', ')}.`,
+          )
+        }
+
+        const firstPose = poses[0]
+
+        retargeter.setVideoDimensions(
+          firstPose.video_width,
+          firstPose.video_height,
+        )
+        retargeter.applyFrame(firstPose.frames[0])
+
+        const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100)
+
+        const box = new THREE.Box3().setFromObject(model)
+        const center = box.getCenter(new THREE.Vector3())
+        const size = box.getSize(new THREE.Vector3())
+
+        const view = new THREE.WebGLRenderer({ antialias: true })
+        renderer = view
+
+        view.setPixelRatio(
+          Math.min(window.devicePixelRatio || 1, 2),
+        )
+        view.domElement.className = 'motion-renderer-canvas'
+        view.domElement.setAttribute('role', 'img')
+        view.domElement.setAttribute(
+          'aria-label',
+          'Avatar phát chuỗi ký hiệu',
+        )
+
+        container.appendChild(view.domElement)
+
+        function resize(): void {
+          if (disposed) return
+
+          const width = Math.max(container.clientWidth, 1)
+          const height = Math.max(container.clientHeight, 1)
+
+          camera.aspect = width / height
+
+          const halfFov = THREE.MathUtils.degToRad(
+            camera.fov / 2,
+          )
+
+          const fitHeight =
+            size.y / (2 * Math.tan(halfFov))
+
+          const fitWidth =
+            size.x / (
+              2 * Math.tan(halfFov) * camera.aspect
+            )
+
+          const distance =
+            Math.max(fitHeight, fitWidth, 1) * 1.3
+
+          camera.position.set(
+            center.x,
+            center.y,
+            center.z + distance,
+          )
+          camera.lookAt(center)
+          camera.updateProjectionMatrix()
+
+          view.setSize(width, height, false)
+        }
+
+        resize()
+
+        observer = new ResizeObserver(() => {
+          try {
+            resize()
+          } catch (error) {
+            fail(error)
+          }
+        })
+        observer.observe(container)
+
+        const starts: number[] = []
+        let duration = 0
+
+        for (const pose of poses) {
+          starts.push(duration)
+          duration += pose.frames.length / pose.fps
+        }
+
+        let state: SequencePlaybackState = 'ready'
+        let speed: SequencePlaybackSpeed = 1
+        let time = 0
+        let clipIndex = 0
+        let previousTime = performance.now()
+        let renderedClip = -1
+        let renderedFrame = -1
+        let lastSnapshotKey = ''
+
+        function emit(): void {
+          if (disposed || signal.aborted) return
+
+          const key = `${state}:${clipIndex}:${speed}`
+          if (key === lastSnapshotKey) return
+
+          lastSnapshotKey = key
+
+          const snapshot: SequencePlaybackSnapshot = {
+            state,
+            clipIndex,
+            speed,
+          }
+
+          onUpdate(snapshot)
+        }
+
+        function draw(): void {
+          let nextClip = 0
+
+          while (
+            nextClip + 1 < starts.length &&
+            time >= starts[nextClip + 1]
+          ) {
+            nextClip += 1
+          }
+
+          clipIndex = nextClip
+
+          const pose = poses[clipIndex]
+          const localTime = Math.max(
+            0,
+            time - starts[clipIndex],
+          )
+
+          const frameIndex = Math.min(
+            pose.frames.length - 1,
+            Math.floor(localTime * pose.fps),
+          )
+
+          if (
+            clipIndex !== renderedClip ||
+            frameIndex !== renderedFrame
+          ) {
+            if (clipIndex !== renderedClip) {
+              retargeter.setVideoDimensions(
+                pose.video_width,
+                pose.video_height,
+              )
+            }
+
+            retargeter.applyFrame(pose.frames[frameIndex])
+            renderedClip = clipIndex
+            renderedFrame = frameIndex
+          }
+
+          view.render(scene, camera)
+        }
+
+        function synchronize(now: number): void {
+          const elapsed = Math.max(
+            0,
+            (now - previousTime) / 1000,
+          )
+          previousTime = now
+
+          if (state === 'playing') {
+            time = Math.min(duration, time + elapsed * speed)
+
+            if (time >= duration) {
+              state = 'ended'
+            }
+          }
+
+          draw()
+          emit()
+        }
+
+        function tick(now: number): void {
+          frameId = null
+
+          if (disposed || signal.aborted) return
+
+          try {
+            synchronize(now)
+
+            if (!disposed && !signal.aborted) {
+              frameId = requestAnimationFrame(tick)
+            }
+          } catch (error) {
+            fail(error)
+          }
+        }
+
+        function updateCommand(
+          command: () => void,
+        ): Promise<void> {
+          try {
+            ensureActive()
+
+            synchronize(performance.now())
+            ensureActive()
+
+            command()
+            previousTime = performance.now()
+
+            draw()
+            emit()
+            ensureActive()
+
+            return Promise.resolve()
+          } catch (error) {
+            return Promise.reject(error)
+          }
+        }
+
+        draw()
+        emit()
+        ensureActive()
+
+        frameId = requestAnimationFrame(tick)
+
+        return {
+          play() {
+            return updateCommand(() => {
+              if (state === 'ended') {
+                time = 0
+              }
+
+              state = 'playing'
+            })
+          },
+
+          pause() {
+            return updateCommand(() => {
+              if (state !== 'ended') {
+                state = 'paused'
+              }
+            })
+          },
+
+          replay() {
+            return updateCommand(() => {
+              time = 0
+              state = 'playing'
+            })
+          },
+
+          seekClip(index) {
+            return updateCommand(() => {
+              if (
+                !Number.isSafeInteger(index) ||
+                index < 0 ||
+                index >= poses.length
+              ) {
+                throw new Error(
+                  'Vị trí chuyển động không hợp lệ.',
+                )
+              }
+
+              time = starts[index]
+
+              if (state !== 'playing') {
+                state = 'paused'
+              }
+            })
+          },
+
+          setSpeed(nextSpeed) {
+            return updateCommand(() => {
+              if (!SPEEDS.includes(nextSpeed)) {
+                throw new Error('Tốc độ phát không hợp lệ.')
+              }
+
+              speed = nextSpeed
+            })
+          },
+
+          dispose,
+        }
+      } catch (error) {
+        dispose()
+        throw error
+      }
+    },
+  }
+}
