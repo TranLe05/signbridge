@@ -813,11 +813,13 @@ const HAND_CHAINS_L = [
 
     const palmNormal = getHandPalmNormal(handLandmarks, isWorld, side);
     if (!palmNormal) return;
+
     const palmAcross = getHandPalmAcross(handLandmarks, isWorld);
 
     chains.forEach(([parentIdx, childIdx, boneKey]) => {
       const bone = getMappedBone(BONE_MAP[boneKey]);
       if (!bone) return;
+
       const ptA = handLandmarks[parentIdx];
       const ptB = handLandmarks[childIdx];
       if (!ptA || !ptB) return;
@@ -825,6 +827,7 @@ const HAND_CHAINS_L = [
       const a = landmarkToV3(ptA, isWorld);
       const b = landmarkToV3(ptB, isWorld);
       const dir = b.sub(a);
+
       if (dir.lengthSq() < 1e-10) return;
       dir.normalize();
 
@@ -835,14 +838,6 @@ const HAND_CHAINS_L = [
         side,
         TUNING.fingerStrength,
         palmAcross
-      );
-
-      const euler = new THREE.Euler().setFromQuaternion(bone.quaternion);
-      updateBoneListUI(
-        boneKey,
-        THREE.MathUtils.radToDeg(euler.x),
-        THREE.MathUtils.radToDeg(euler.y),
-        THREE.MathUtils.radToDeg(euler.z),
       );
     });
   }

@@ -220,9 +220,23 @@ export function createRetargetingSequenceAdapter(
 
         const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100)
 
-        const box = new THREE.Box3().setFromObject(model)
-        const center = box.getCenter(new THREE.Vector3())
+                const box = new THREE.Box3().setFromObject(model)
         const size = box.getSize(new THREE.Vector3())
+
+        // Khung nhìn phần thân trên, có khoảng trống phía trên đầu.
+        const upperBodyBottom = box.min.y + size.y * 0.42
+        const upperBodyTop = box.max.y + size.y * 0.04
+
+        const focusCenter = new THREE.Vector3(
+          (box.min.x + box.max.x) / 2,
+          (upperBodyBottom + upperBodyTop) / 2,
+          (box.min.z + box.max.z) / 2,
+        )
+
+        const focusHeight = upperBodyTop - upperBodyBottom
+
+        // Chừa chiều ngang để bàn tay không bị cắt khi đưa sang hai bên.
+        const focusWidth = Math.max(size.x, size.y * 0.85)
 
         const view = new THREE.WebGLRenderer({ antialias: true })
         renderer = view
@@ -239,7 +253,7 @@ export function createRetargetingSequenceAdapter(
 
         container.appendChild(view.domElement)
 
-        function resize(): void {
+                function resize(): void {
           if (disposed) return
 
           const width = Math.max(container.clientWidth, 1)
@@ -252,22 +266,23 @@ export function createRetargetingSequenceAdapter(
           )
 
           const fitHeight =
-            size.y / (2 * Math.tan(halfFov))
+            focusHeight / (2 * Math.tan(halfFov))
 
           const fitWidth =
-            size.x / (
-              2 * Math.tan(halfFov) * camera.aspect
-            )
+            focusWidth /
+            (2 * Math.tan(halfFov) * camera.aspect)
 
           const distance =
-            Math.max(fitHeight, fitWidth, 1) * 1.3
+            Math.max(fitHeight, fitWidth) * 1.12 +
+            size.z / 2
 
           camera.position.set(
-            center.x,
-            center.y,
-            center.z + distance,
+            focusCenter.x,
+            focusCenter.y,
+            focusCenter.z + distance,
           )
-          camera.lookAt(center)
+
+          camera.lookAt(focusCenter)
           camera.updateProjectionMatrix()
 
           view.setSize(width, height, false)
