@@ -1,4 +1,4 @@
-
+import { lazy, Suspense } from 'react'
 import {
   Navigate,
   Route,
@@ -36,6 +36,14 @@ import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
 
 import { ProtectedRoute } from './routes/ProtectedRoute'
+
+const MotionSamplePage = lazy(async () => {
+  const module = await import(
+    './features/motion/pages/MotionSamplePage'
+  )
+
+  return { default: module.MotionSamplePage }
+})
 
 export default function App() {
   return (
@@ -148,6 +156,21 @@ export default function App() {
           <Route
             path="/avatar-player"
             element={<AvatarPlayerPage />}
+          />
+
+          <Route
+            path="/motion-sample"
+            element={
+              <Suspense
+                fallback={
+                  <p role="status">
+                    Đang tải trình phát chuyển động…
+                  </p>
+                }
+              >
+                <MotionSamplePage />
+              </Suspense>
+            }
           />
         </Route>
 
