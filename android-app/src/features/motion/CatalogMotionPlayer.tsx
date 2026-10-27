@@ -16,6 +16,7 @@ import './catalog-motion-player.css'
 
 interface CatalogMotionPlayerProps {
   motions: readonly CatalogMotion[]
+  onReadyChange?: (ready: boolean) => void
 }
 
 interface ActivePlayer {
@@ -60,6 +61,7 @@ function regionLabel(region: string): string {
 
 export function CatalogMotionPlayer({
   motions,
+  onReadyChange,
 }: CatalogMotionPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<ActivePlayer | null>(null)
@@ -77,6 +79,11 @@ export function CatalogMotionPlayer({
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0)
+
+
+  useEffect(() => {
+        onReadyChange?.(phase === 'ready')
+    }, [phase, onReadyChange])
 
   useEffect(() => {
     setSnapshot(null)
@@ -325,16 +332,18 @@ export function CatalogMotionPlayer({
           <select
             value={region}
             onChange={(event) => {
-              const player = playerRef.current
+                    onReadyChange?.(false)
 
-              playerRef.current = null
+                    const player = playerRef.current
 
-              if (player) closePlayer(player)
+                    playerRef.current = null
 
-              setSnapshot(null)
-              setPhase('loading')
-              setRegion(event.target.value)
-            }}
+                    if (player) closePlayer(player)
+
+                    setSnapshot(null)
+                    setPhase('loading')
+                    setRegion(event.target.value)
+                }}
           >
             {regions.map((value) => (
               <option key={value} value={value}>
