@@ -8,7 +8,9 @@ import {
 } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
-import { MotionPreview } from '../../dictionary/components/MotionPreview'
+import {
+  CatalogMotionPlayer,
+} from '../../motion/CatalogMotionPlayer'
 import { AuthExpiredError } from '../../auth/auth.service'
 import {
   submitLearningAnswer,
@@ -405,7 +407,8 @@ function PracticeQuestion({
 
   return (
     <>
-      <MotionPreview
+      <CatalogMotionPlayer
+        key={question.id}
         motions={question.motions}
         onReadyChange={setMotionReady}
       />
