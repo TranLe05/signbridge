@@ -1,4 +1,3 @@
-
 import { useRef, useState, type FormEvent } from 'react'
 import {
   Link,
@@ -7,9 +6,9 @@ import {
 } from 'react-router-dom'
 
 import signBridgeLogo from '../../../assets/branding/signbridge-logo.png'
-import { login } from '../auth.service'
+import { login, loginWithGoogle } from '../auth.service'
 import { AuthLayout } from '../components/AuthLayout'
-import { GoogleButton } from '../components/GoogleButton'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { PasswordField } from '../components/PasswordField'
 
 interface LoginErrors {
@@ -40,7 +39,6 @@ function getSafeReturnPath(state: unknown): string {
 
   const path = state.from
 
-  // Chỉ cho phép đường dẫn nội bộ.
   if (
     !path.startsWith('/') ||
     path.startsWith('//') ||
@@ -50,7 +48,6 @@ function getSafeReturnPath(state: unknown): string {
     return '/home'
   }
 
-  // Chỉ quay về những route cần đăng nhập.
   const allowed = PROTECTED_PATHS.some(
     (prefix) =>
       path === prefix ||
@@ -70,25 +67,33 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<LoginErrors>({})
   const [formError, setFormError] = useState('')
+
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [loginMethod, setLoginMethod] = useState<
+    'password' | 'google' | null
+  >(null)
 
   const submittingRef = useRef(false)
 
   function handleEmailChange(value: string) {
     setEmail(value)
+
     setErrors((current) => ({
       ...current,
       email: undefined,
     }))
+
     setFormError('')
   }
 
   function handlePasswordChange(value: string) {
     setPassword(value)
+
     setErrors((current) => ({
       ...current,
       password: undefined,
     }))
+
     setFormError('')
   }
 
@@ -121,8 +126,10 @@ export function LoginPage() {
     if (Object.keys(nextErrors).length > 0) return
 
     setEmail(normalizedEmail)
+
     submittingRef.current = true
     setIsSubmitting(true)
+    setLoginMethod('password')
 
     try {
       await login({
@@ -130,9 +137,10 @@ export function LoginPage() {
         password,
       })
 
-      const returnPath = getSafeReturnPath(location.state)
-
-      navigate(returnPath, { replace: true })
+      navigate(
+        getSafeReturnPath(location.state),
+        { replace: true },
+      )
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -142,6 +150,36 @@ export function LoginPage() {
     } finally {
       submittingRef.current = false
       setIsSubmitting(false)
+      setLoginMethod(null)
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    if (submittingRef.current) return
+
+    submittingRef.current = true
+    setIsSubmitting(true)
+    setLoginMethod('google')
+    setFormError('')
+    setErrors({})
+
+    try {
+      await loginWithGoogle(idToken)
+
+      navigate(
+        getSafeReturnPath(location.state),
+        { replace: true },
+      )
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Đăng nhập Google thất bại. Vui lòng thử lại.',
+      )
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
+      setLoginMethod(null)
     }
   }
 
@@ -232,9 +270,11 @@ export function LoginPage() {
           className="primary-button"
           type="submit"
           disabled={isSubmitting}
-          aria-busy={isSubmitting}
+          aria-busy={
+            isSubmitting && loginMethod === 'password'
+          }
         >
-          {isSubmitting
+          {isSubmitting && loginMethod === 'password'
             ? 'Đang đăng nhập…'
             : 'Đăng nhập'}
         </button>
@@ -243,26 +283,26 @@ export function LoginPage() {
           <span>Hoặc</span>
         </div>
 
-        <GoogleButton
-          onClick={() => {
-            if (submittingRef.current) return
-
-            setFormError(
-              'Đăng nhập Google chưa được kết nối. Vui lòng thử lại sau.',
-            )
+        <GoogleSignInButton
+          disabled={isSubmitting}
+          onCredential={(credential) => {
+            void handleGoogleCredential(credential)
           }}
+          onError={setFormError}
         />
+
+        {isSubmitting && loginMethod === 'google' && (
+          <p role="status">
+            Đang xác thực tài khoản Google…
+          </p>
+        )}
       </form>
 
       <button
         className="text-button forgot-password"
         type="button"
         disabled={isSubmitting}
-        onClick={() =>
-          setFormError(
-            'Chức năng khôi phục mật khẩu chưa sẵn sàng.',
-          )
-        }
+        onClick={() => navigate('/forgot-password')}
       >
         Quên mật khẩu?
       </button>

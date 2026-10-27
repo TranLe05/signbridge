@@ -668,3 +668,91 @@ export async function getCurrentUser(): Promise<AuthUser> {
     createdAt: user.createdAt,
   }
 }
+export async function loginWithGoogle(
+  idToken: string,
+): Promise<AuthSession> {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+
+  if (!baseUrl) {
+    throw new Error('Chưa cấu hình địa chỉ API.')
+  }
+
+  if (!idToken.trim()) {
+    throw new Error('Google chưa trả về thông tin đăng nhập.')
+  }
+
+  let response: Response
+
+  try {
+    response = await fetch(
+      `${baseUrl.replace(/\/+$/, '')}/auth/google`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ idToken }),
+        signal: AbortSignal.timeout(15_000),
+      },
+    )
+  } catch {
+    throw new Error(
+      'Không kết nối được máy chủ. Vui lòng thử lại.',
+    )
+  }
+
+  const body: unknown = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error(
+        'Thông tin Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.',
+      )
+    }
+
+    if (response.status === 403) {
+      throw new Error(
+        'Tài khoản không được phép đăng nhập.',
+      )
+    }
+
+    if (response.status === 409) {
+      throw new Error(
+        'Email đã liên kết với phương thức đăng nhập khác. Vui lòng dùng phương thức đã đăng ký.',
+      )
+    }
+
+    if (response.status === 429) {
+      throw new Error(
+        'Bạn đã thử quá nhiều lần. Vui lòng đợi rồi thử lại.',
+      )
+    }
+
+    throw new Error(
+      'Chưa thể đăng nhập Google. Vui lòng thử lại sau.',
+    )
+  }
+
+  if (!isRecord(body) || !isAuthSession(body.data)) {
+    throw new Error(
+      'Phản hồi đăng nhập Google từ máy chủ không hợp lệ.',
+    )
+  }
+
+  try {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        ...body.data,
+        expiresAt: Date.now() + body.data.expiresIn * 1000,
+      }),
+    )
+  } catch {
+    throw new Error(
+      'Trình duyệt không lưu được phiên đăng nhập.',
+    )
+  }
+
+  return body.data
+}
