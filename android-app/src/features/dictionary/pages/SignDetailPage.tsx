@@ -12,7 +12,9 @@ import {
   getSignDetail,
 } from '../catalog.service'
 import type { CatalogSignDetail } from '../catalog.type'
-import { MotionPreview } from '../components/MotionPreview'
+import {
+  CatalogMotionPlayer,
+} from '../../motion/CatalogMotionPlayer'
 
 import '../dictionary.css'
 import '../sign-detail.css'
@@ -179,7 +181,7 @@ function SignDetailContent({ signId }: { signId: string }) {
               </div>
             </section>
 
-            <MotionPreview
+            <CatalogMotionPlayer
               key={detail.id}
               motions={detail.motions}
             />

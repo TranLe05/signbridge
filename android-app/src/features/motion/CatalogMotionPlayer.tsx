@@ -1,0 +1,431 @@
+import { useEffect, useRef, useState } from 'react'
+
+import type {
+  CatalogMotion,
+} from '../dictionary/catalog.type'
+import {
+  getSequencePlaybackAdapter,
+  parseSequencePlaybackSnapshot,
+  type SequencePlayback,
+  type SequencePlaybackSnapshot,
+  type SequencePlaybackSpeed,
+  type SequencePlaybackAdapter,
+} from '../text-to-sign/sequence-playback.adapter'
+
+import './catalog-motion-player.css'
+
+interface CatalogMotionPlayerProps {
+  motions: readonly CatalogMotion[]
+}
+
+interface ActivePlayer {
+  controller: AbortController
+  playback: SequencePlayback | null
+  timer: ReturnType<typeof setTimeout> | null
+  busy: boolean
+}
+
+type Phase =
+  | 'loading'
+  | 'ready'
+  | 'missing'
+  | 'unavailable'
+  | 'error'
+
+function disposePlayback(playback: SequencePlayback | null): void {
+  try {
+    playback?.dispose()
+  } catch {
+    // Tiếp tục cleanup nếu renderer gặp lỗi.
+  }
+}
+
+function closePlayer(player: ActivePlayer): void {
+  if (player.timer !== null) {
+    clearTimeout(player.timer)
+    player.timer = null
+  }
+
+  player.controller.abort()
+  disposePlayback(player.playback)
+  player.playback = null
+}
+
+function regionLabel(region: string): string {
+  if (region === 'north') return 'Miền Bắc'
+  if (region === 'south') return 'Miền Nam'
+
+  return region || 'Không phân vùng'
+}
+
+export function CatalogMotionPlayer({
+  motions,
+}: CatalogMotionPlayerProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const playerRef = useRef<ActivePlayer | null>(null)
+
+  const regions = Array.from(
+    new Set(motions.map((motion) => motion.region)),
+  )
+
+  const [region, setRegion] = useState(
+    regions.includes('') ? '' : regions[0] || '',
+  )
+  const [phase, setPhase] = useState<Phase>('loading')
+  const [snapshot, setSnapshot] =
+    useState<SequencePlaybackSnapshot | null>(null)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    setSnapshot(null)
+    setBusy(false)
+    setMessage('')
+
+    const candidates = motions
+      .filter(
+        (motion) =>
+          motion.region === region ||
+          motion.region === '',
+      )
+      .sort(
+        (left, right) =>
+          Number(right.region === region) -
+          Number(left.region === region),
+      )
+
+    const motion = candidates[0]
+
+    if (!motion) {
+      setPhase('missing')
+      return
+    }
+
+    const configuredAdapter = getSequencePlaybackAdapter()
+
+    if (!configuredAdapter) {
+        setPhase('unavailable')
+        return
+    }
+
+    const adapter: SequencePlaybackAdapter = configuredAdapter
+
+    const element = containerRef.current
+
+    if (!element) {
+      setPhase('error')
+      setMessage('Không khởi tạo được vùng hiển thị chuyển động.')
+      return
+    }
+
+    const container: HTMLDivElement = element
+
+    const player: ActivePlayer = {
+      controller: new AbortController(),
+      playback: null,
+      timer: null,
+      busy: false,
+    }
+
+    playerRef.current = player
+    setPhase('loading')
+
+    let receivedSnapshot = false
+
+    function isCurrent(): boolean {
+      return (
+        playerRef.current === player &&
+        !player.controller.signal.aborted
+      )
+    }
+
+    function fail(error: unknown): void {
+      if (!isCurrent()) return
+
+      playerRef.current = null
+      closePlayer(player)
+
+      setBusy(false)
+      setSnapshot(null)
+      setPhase('error')
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Không tải hoặc phát được chuyển động.',
+      )
+    }
+
+    player.timer = setTimeout(() => {
+      fail(new Error('Tải chuyển động quá lâu. Vui lòng thử lại.'))
+    }, 30_000)
+
+    async function initialize(): Promise<void> {
+      try {
+        const playback = await adapter.load(
+          container,
+          [
+            {
+              tokenIndex: 0,
+              motionIndex: 0,
+              motionId: motion.id,
+              signId: motion.signId,
+              caption: '',
+            },
+          ],
+          {
+            signal: player.controller.signal,
+
+            onUpdate(value) {
+              if (!isCurrent()) return
+
+              try {
+                const next = parseSequencePlaybackSnapshot(
+                  value,
+                  1,
+                )
+
+                receivedSnapshot = true
+                setSnapshot(next)
+              } catch (error) {
+                fail(error)
+              }
+            },
+
+            onError(error) {
+              fail(error)
+            },
+          },
+        )
+
+        if (!isCurrent()) {
+          disposePlayback(playback)
+          return
+        }
+
+        player.playback = playback
+
+        if (!receivedSnapshot) {
+          throw new Error(
+            'Chưa nhận được trạng thái sẵn sàng của chuyển động.',
+          )
+        }
+
+        await playback.setSpeed(1)
+
+        if (!isCurrent()) return
+
+        if (player.timer !== null) {
+          clearTimeout(player.timer)
+          player.timer = null
+        }
+
+        setPhase('ready')
+      } catch (error) {
+        fail(error)
+      }
+    }
+
+    void initialize()
+
+    return () => {
+      if (playerRef.current === player) {
+        playerRef.current = null
+      }
+
+      closePlayer(player)
+    }
+  }, [motions, region, attempt])
+
+  async function runCommand(
+    command: (playback: SequencePlayback) => Promise<void>,
+  ): Promise<void> {
+    const player = playerRef.current
+
+    if (
+      phase !== 'ready' ||
+      !player?.playback ||
+      player.controller.signal.aborted ||
+      player.busy
+    ) {
+      return
+    }
+
+    player.busy = true
+    setBusy(true)
+
+    try {
+      await command(player.playback)
+    } catch (error) {
+      if (playerRef.current !== player) return
+
+      playerRef.current = null
+      closePlayer(player)
+
+      setSnapshot(null)
+      setPhase('error')
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Không thực hiện được điều khiển chuyển động.',
+      )
+    } finally {
+      player.busy = false
+
+      if (
+        playerRef.current === player ||
+        playerRef.current === null
+      ) {
+        setBusy(false)
+      }
+    }
+  }
+
+  function togglePlayback(): void {
+    if (!snapshot) return
+
+    void runCommand((playback) => {
+      if (snapshot.state === 'playing') {
+        return playback.pause()
+      }
+
+      if (snapshot.state === 'ended') {
+        return playback.replay()
+      }
+
+      return playback.play()
+    })
+  }
+
+  function changeSpeed(value: string): void {
+    const next = Number(value)
+
+    if (next !== 0.5 && next !== 1 && next !== 1.5) {
+      return
+    }
+
+    const speed: SequencePlaybackSpeed = next
+
+    void runCommand((playback) => playback.setSpeed(speed))
+  }
+
+  const canControl =
+    phase === 'ready' &&
+    snapshot !== null &&
+    !busy
+
+  return (
+    <section className="sign-instruction">
+      <h3>Chuyển động ký hiệu</h3>
+
+      {regions.length > 1 ? (
+        <label className="catalog-motion-region">
+          Vùng ký hiệu
+
+          <select
+            value={region}
+            onChange={(event) => {
+              const player = playerRef.current
+
+              playerRef.current = null
+
+              if (player) closePlayer(player)
+
+              setSnapshot(null)
+              setPhase('loading')
+              setRegion(event.target.value)
+            }}
+          >
+            {regions.map((value) => (
+              <option key={value} value={value}>
+                {regionLabel(value)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : regions.length === 1 ? (
+        <p>{regionLabel(regions[0])}</p>
+      ) : null}
+
+      <div
+        ref={containerRef}
+        className="catalog-motion-stage"
+        hidden={phase !== 'loading' && phase !== 'ready'}
+        aria-label="Khung chuyển động ký hiệu"
+        aria-busy={phase === 'loading'}
+      />
+
+      {phase === 'loading' && (
+        <p role="status">Đang chuẩn bị chuyển động…</p>
+      )}
+
+      {phase === 'missing' && (
+        <p role="status">
+          Ký hiệu này chưa có chuyển động cho vùng đã chọn.
+        </p>
+      )}
+
+      {phase === 'unavailable' && (
+        <p role="status">
+          Trình phát chuyển động chưa được cấu hình.
+        </p>
+      )}
+
+      {phase === 'error' && (
+        <div>
+          <p role="alert">{message}</p>
+
+          <button
+            className="catalog-button"
+            type="button"
+            onClick={() => setAttempt((value) => value + 1)}
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
+
+      {phase === 'ready' && (
+        <div className="catalog-motion-controls">
+          <button
+            className="catalog-button"
+            type="button"
+            disabled={!canControl}
+            onClick={togglePlayback}
+          >
+            {snapshot?.state === 'playing'
+              ? 'Tạm dừng'
+              : 'Phát'}
+          </button>
+
+          <button
+            className="catalog-button"
+            type="button"
+            disabled={!canControl}
+            onClick={() =>
+              void runCommand((playback) => playback.replay())
+            }
+          >
+            Phát lại
+          </button>
+
+          <label className="catalog-motion-speed">
+            Tốc độ
+
+            <select
+              value={snapshot?.speed ?? 1}
+              disabled={!canControl}
+              onChange={(event) =>
+                changeSpeed(event.target.value)
+              }
+            >
+              <option value={0.5}>0.5×</option>
+              <option value={1}>1×</option>
+              <option value={1.5}>1.5×</option>
+            </select>
+          </label>
+        </div>
+      )}
+    </section>
+  )
+}
