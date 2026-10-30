@@ -27,7 +27,7 @@ export default defineConfig({
       workbox: {
         // Cache phần giao diện tĩnh của SignBridge.
         globPatterns: [
-          '**/*.{html,js,css,svg,png,webmanifest}',
+          '**/*.{html,js,css,svg,png,webmanifest,woff2}',
         ],
 
         // Cho phép React Router mở lại app shell

@@ -1,3 +1,4 @@
+import { SelectControl } from '../../components/forms/SelectControl'
 import { useEffect, useRef, useState } from 'react'
 
 import type {
@@ -32,6 +33,18 @@ type Phase =
   | 'missing'
   | 'unavailable'
   | 'error'
+
+function playbackErrorMessage(error: unknown): string {
+  const detail = error instanceof Error ? error.message : ''
+  if (/webgl|graphics context/i.test(detail)) {
+    return 'Trình duyệt hiện không thể hiển thị avatar 3D. ' +
+      'Hãy kiểm tra hỗ trợ đồ họa WebGL hoặc thử trình duyệt khác.'
+  }
+  if (/quá lâu/i.test(detail)) {
+    return 'Tải chuyển động quá lâu. Vui lòng kiểm tra kết nối rồi thử lại.'
+  }
+  return 'Không tải hoặc phát được chuyển động. Vui lòng thử lại.'
+}
 
 function disposePlayback(playback: SequencePlayback | null): void {
   try {
@@ -157,9 +170,7 @@ export function CatalogMotionPlayer({
       setSnapshot(null)
       setPhase('error')
       setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Không tải hoặc phát được chuyển động.',
+        playbackErrorMessage(error),
       )
     }
 
@@ -272,9 +283,7 @@ export function CatalogMotionPlayer({
       setSnapshot(null)
       setPhase('error')
       setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Không thực hiện được điều khiển chuyển động.',
+        playbackErrorMessage(error),
       )
     } finally {
       player.busy = false
@@ -326,32 +335,20 @@ export function CatalogMotionPlayer({
       <h3>Chuyển động ký hiệu</h3>
 
       {regions.length > 1 ? (
-        <label className="catalog-motion-region">
-          Vùng ký hiệu
-
-          <select
-            value={region}
-            onChange={(event) => {
-                    onReadyChange?.(false)
-
-                    const player = playerRef.current
-
-                    playerRef.current = null
-
-                    if (player) closePlayer(player)
-
-                    setSnapshot(null)
-                    setPhase('loading')
-                    setRegion(event.target.value)
-                }}
-          >
-            {regions.map((value) => (
-              <option key={value} value={value}>
-                {regionLabel(value)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="catalog-motion-region">
+          <span>Vùng ký hiệu</span>
+          <SelectControl label="Vùng ký hiệu" value={region}
+            options={regions.map(value => ({ value, label: regionLabel(value) }))}
+            onChange={value => {
+              onReadyChange?.(false)
+              const player = playerRef.current
+              playerRef.current = null
+              if (player) closePlayer(player)
+              setSnapshot(null)
+              setPhase('loading')
+              setRegion(value)
+            }} />
+        </div>
       ) : regions.length === 1 ? (
         <p>{regionLabel(regions[0])}</p>
       ) : null}
@@ -418,21 +415,11 @@ export function CatalogMotionPlayer({
             Phát lại
           </button>
 
-          <label className="catalog-motion-speed">
-            Tốc độ
-
-            <select
-              value={snapshot?.speed ?? 1}
-              disabled={!canControl}
-              onChange={(event) =>
-                changeSpeed(event.target.value)
-              }
-            >
-              <option value={0.5}>0.5×</option>
-              <option value={1}>1×</option>
-              <option value={1.5}>1.5×</option>
-            </select>
-          </label>
+          <div className="catalog-motion-speed">
+            <span>Tốc độ</span>
+            <SelectControl label="Tốc độ chuyển động" value={String(snapshot?.speed ?? 1)} disabled={!canControl}
+              options={[{ value: '0.5', label: '0.5×' }, { value: '1', label: '1×' }, { value: '1.5', label: '1.5×' }]} onChange={changeSpeed} />
+          </div>
         </div>
       )}
     </section>

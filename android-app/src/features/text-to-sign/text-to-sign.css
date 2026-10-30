@@ -14,14 +14,14 @@
 .text-to-sign-header h1 {
   margin: 0;
   color: #102321;
-  font-size: 20px;
-  font-weight: 750;
+  font-size: var(--sb-text-title);
+  font-weight: 700;
   line-height: 1.3;
 }
 
 .text-to-sign-back {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,8 +42,8 @@
 .text-to-sign-form > label {
   margin-bottom: 10px;
   color: #102321;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--sb-text-body);
+  font-weight: 600;
 }
 
 .text-area-shell {
@@ -63,7 +63,7 @@
   color: #243a37;
   background: #ffffff;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--sb-text-control);
   line-height: 1.5;
 }
 
@@ -81,7 +81,7 @@
   right: 14px;
   bottom: 12px;
   color: #657a77;
-  font-size: 10px;
+  font-size: var(--sb-text-caption);
 }
 
 .quick-suggestions {
@@ -91,7 +91,7 @@
 .quick-suggestions h2 {
   margin: 0 0 10px;
   color: #657a77;
-  font-size: 11px;
+  font-size: var(--sb-text-control);
   font-weight: 600;
 }
 
@@ -102,15 +102,15 @@
 }
 
 .suggestion-list button {
-  min-height: 31px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
   color: #0c6b61;
   background: #ffffff;
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--sb-text-body);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -124,7 +124,7 @@
   color: #ffffff;
   background: #0c756b;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
   cursor: pointer;
 }
@@ -150,14 +150,14 @@
 
 .sign-preview-card h2 {
   margin: 0;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--sb-text-control);
+  font-weight: 700;
 }
 
 .sign-preview-card p {
   margin: 8px 0 0;
   color: #8c7650;
-  font-size: 10px;
+  font-size: var(--sb-text-body);
   line-height: 1.5;
 }
 

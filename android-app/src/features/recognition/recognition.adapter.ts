@@ -60,6 +60,7 @@ export interface RecognitionStartOptions {
 }
 
 export interface RecognitionAdapter {
+  readonly processingMode?: 'on_device' | 'server'
   /**
    * Đây là giao diện nội bộ FE, không phải schema API BE.
    *

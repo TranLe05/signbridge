@@ -1,3 +1,4 @@
+import { SelectControl } from '../../../components/forms/SelectControl'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import * as THREE from 'three'
@@ -498,24 +499,15 @@ export function MotionSamplePage() {
             Phát lại
           </button>
 
-          <label className="motion-sample-speed">
+          <div className="motion-sample-speed">
             <span>Tốc độ</span>
-
-            <select
-              value={speed}
-              disabled={status !== 'ready'}
-              onChange={(event) => {
-                const nextSpeed = Number(event.target.value)
-
+            <SelectControl label="Tốc độ chuyển động" value={String(speed)} disabled={status !== 'ready'}
+              options={[{ value: '0.5', label: '0.5×' }, { value: '1', label: '1×' }, { value: '1.5', label: '1.5×' }]} onChange={value => {
+                const nextSpeed = Number(value)
                 clockRef.current.speed = nextSpeed
                 setSpeed(nextSpeed)
-              }}
-            >
-              <option value={0.5}>0.5×</option>
-              <option value={1}>1×</option>
-              <option value={1.5}>1.5×</option>
-            </select>
-          </label>
+              }} />
+          </div>
         </div>
       )}
     </main>

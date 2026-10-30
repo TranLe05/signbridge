@@ -129,6 +129,7 @@ export function predictionToSnapshot(
 }
 
 export const onDeviceRecognitionAdapter: RecognitionAdapter = {
+  processingMode: 'on_device',
   async start(video, options): Promise<RecognitionSession> {
     const { signal, onUpdate, onError } = options
 

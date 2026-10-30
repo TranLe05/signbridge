@@ -11,8 +11,8 @@
 .settings-header h1 {
   margin: 0;
   color: #102321;
-  font-size: 24px;
-  font-weight: 750;
+  font-size: var(--sb-text-title);
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -39,7 +39,7 @@
   color: #d1f5eb;
   background: rgba(255, 255, 255, 0.12);
   font-size: 19px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .profile-information {
@@ -63,7 +63,7 @@
 
 .profile-information span {
   color: #b9d8d3;
-  font-size: 10px;
+  font-size: var(--sb-text-caption);
 }
 
 .settings-section {
@@ -73,8 +73,8 @@
 .settings-section > h2 {
   margin: 0 0 12px;
   color: #102321;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--sb-text-control);
+  font-weight: 700;
 }
 
 .settings-list {
@@ -131,19 +131,19 @@
 
 .setting-item__content strong {
   color: #102321;
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
 }
 
 .setting-item__content small {
   color: #657a77;
-  font-size: 9px;
+  font-size: var(--sb-text-caption);
 }
 
 .setting-item__value {
   flex: 0 0 auto;
   color: #0c756b;
-  font-size: 10px;
+  font-size: var(--sb-text-caption);
   font-weight: 700;
 }
 
@@ -187,15 +187,15 @@
 
 .contribution-entry__content strong {
   color: #0a4a44;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--sb-text-body);
+  font-weight: 700;
 }
 
 .contribution-entry__content small {
   margin-top: 4px;
   color: #657a77;
-  font-size: 9px;
-  line-height: 1.4;
+  font-size: var(--sb-text-caption);
+  line-height: 1.5;
 }
 
 .contribution-entry__points {
@@ -204,7 +204,7 @@
   gap: 4px;
   margin-top: 8px;
   color: #0c756b;
-  font-size: 10px;
+  font-size: var(--sb-text-caption);
   font-weight: 700;
 }
 
@@ -227,7 +227,7 @@
   color: #0c756b;
   background: #ffffff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
   cursor: pointer;
 }
@@ -251,4 +251,21 @@
   .contribution-entry {
     min-height: 96px;
   }
+}
+
+/* Let larger labels use their full text instead of truncating. */
+.setting-item__content strong, .setting-item__content small,
+.contribution-entry__content small, .profile-information span {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.setting-item__value { max-width: 40%; text-align: right; overflow-wrap: anywhere; }
+.setting-item select { flex: 0 1 auto; min-width: 0; font: inherit; font-size: var(--sb-text-control); }
+.settings-section { margin-top: 24px; }
+@media (max-width: 360px) {
+  .setting-item { flex-wrap: wrap; }
+  .setting-item__content { flex-basis: calc(100% - 50px); }
+  .setting-item__value, .setting-item select { margin-left: 50px; max-width: calc(100% - 50px); }
 }

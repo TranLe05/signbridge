@@ -1,3 +1,5 @@
+import { entitlementBackendAdapter } from './features/settings/entitlement.api'
+import { configureEntitlementAdapter } from './features/settings/entitlement.service'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -43,6 +45,8 @@ import {
 } from './features/text-to-sign/text-to-sign.service'
 
 import './index.css'
+
+configureEntitlementAdapter(entitlementBackendAdapter)
 
 configureLearningAdapter(learningBackendAdapter)
 
