@@ -6,6 +6,8 @@ export interface EntitlementGrant {
 export interface EntitlementSummary {
   // Quyền hiện tại do máy chủ xác định.
   accessLevel: 'free' | 'pro' | null
+  planLabel: 'Free' | 'Reward Pro' | 'Pro'
+  paidProSupported: boolean
 
   // Giữ riêng hai nguồn quyền, không tự tính stacking.
   paidPro: EntitlementGrant | null
@@ -68,6 +70,8 @@ function isSummary(value: unknown): value is EntitlementSummary {
       value.accessLevel === 'free' ||
       value.accessLevel === 'pro'
     ) &&
+    (value.planLabel === 'Free' || value.planLabel === 'Reward Pro' || value.planLabel === 'Pro') &&
+    typeof value.paidProSupported === 'boolean' &&
     (value.paidPro === null || isGrant(value.paidPro)) &&
     (value.rewardPro === null || isGrant(value.rewardPro)) &&
     (
@@ -100,14 +104,19 @@ export async function getEntitlementSummary(
     throw new DOMException('Request aborted', 'AbortError')
   }
 
-  if (!isSummary(result)) {
+  return parseEntitlementSummary(result)
+}
+
+export function parseEntitlementSummary(value: unknown): EntitlementSummary {
+  if (!isSummary(value)) {
     throw new Error('Dữ liệu quyền sử dụng không hợp lệ.')
   }
-
   return {
-    accessLevel: result.accessLevel,
-    paidPro: result.paidPro ? { ...result.paidPro } : null,
-    rewardPro: result.rewardPro ? { ...result.rewardPro } : null,
-    contributionPoints: result.contributionPoints,
+    accessLevel: value.accessLevel,
+    planLabel: value.planLabel,
+    paidProSupported: value.paidProSupported,
+    paidPro: value.paidPro ? { ...value.paidPro } : null,
+    rewardPro: value.rewardPro ? { ...value.rewardPro } : null,
+    contributionPoints: value.contributionPoints,
   }
 }

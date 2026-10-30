@@ -352,7 +352,7 @@ export function DictionaryPage() {
           {pagination &&
             (pagination.totalPages > 1 || page > 1) && (
               <nav
-                className="dictionary-filters"
+                className="catalog-pagination"
                 aria-label="Phân trang từ điển"
               >
                 <button
@@ -365,7 +365,7 @@ export function DictionaryPage() {
                   Trang trước
                 </button>
 
-                <span aria-live="polite">
+                <span className="catalog-pagination__status" aria-live="polite">
                   Trang {pagination.page}
                   {pagination.totalPages > 0
                     ? ` / ${pagination.totalPages}`

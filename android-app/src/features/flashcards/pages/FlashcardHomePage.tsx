@@ -1,3 +1,4 @@
+import { SelectControl } from '../../../components/forms/SelectControl'
 
 import {
   BookOpenCheck,
@@ -219,40 +220,22 @@ export function FlashcardHomePage() {
                   style={{
                     display: 'block',
                     margin: '14px 0 8px',
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: 600,
                   }}
                 >
                   Bộ thẻ
                 </label>
 
-                <select
+                <SelectControl
                   id="learning-deck"
+                  label="Bộ thẻ"
                   value={selectedDeck?.id ?? ''}
-                  onChange={(event) =>
-                    setSelectedDeckId(event.target.value)
-                  }
-                  style={{
-                    boxSizing: 'border-box',
-                    width: '100%',
-                    minHeight: 44,
-                    padding: '8px 12px',
-                    border: '1px solid #d7e3e0',
-                    borderRadius: 10,
-                    color: '#102321',
-                    background: '#ffffff',
-                    font: 'inherit',
-                  }}
-                >
-                  {overview.decks.map((deck) => (
-                    <option
-                      key={deck.id}
-                      value={deck.id}
-                    >
-                      {deck.title}
-                    </option>
-                  ))}
-                </select>
+                  options={overview.decks.map(deck => ({ value: deck.id, label: deck.title }))}
+                  onChange={setSelectedDeckId}
+                  fullWidth
+                  readOnlyWhenSingle
+                />
 
                 {selectedDeck && (
                   <p
@@ -356,7 +339,7 @@ export function FlashcardHomePage() {
               ) : (
                 <p
                   style={{
-                    fontSize: 13,
+                    fontSize: 14,
                     lineHeight: 1.7,
                   }}
                 >

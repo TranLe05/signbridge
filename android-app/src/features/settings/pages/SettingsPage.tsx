@@ -1,3 +1,6 @@
+import { SelectControl } from '../../../components/forms/SelectControl'
+import { getRecognitionAdapter } from '../../recognition/recognition.adapter'
+import { useCameraPermission } from '../use-camera-permission'
 import { useEffect, useRef, useState } from 'react'
 import {
   Camera,
@@ -71,6 +74,8 @@ const APP_VERSION = readAppVersion()
 
 export function SettingsPage() {
   const navigate = useNavigate()
+  const cameraPermission = useCameraPermission()
+  const processingMode = getRecognitionAdapter()?.processingMode
 
   const [user, setUser] = useState<AuthUser | null>(null)
   const [profileLoading, setProfileLoading] = useState(true)
@@ -257,10 +262,10 @@ export function SettingsPage() {
               </span>
               <span className="setting-item__content">
                 <strong>Quyền camera</strong>
-                <small>Được hỏi khi bạn mở camera</small>
+                <small>Trạng thái quyền của trình duyệt hiện tại</small>
               </span>
               <span className="setting-item__value">
-                Chưa kiểm tra
+                {cameraPermission}
               </span>
             </div>
 
@@ -269,11 +274,11 @@ export function SettingsPage() {
                 <Cpu size={19} />
               </span>
               <span className="setting-item__content">
-                <strong>Chế độ xử lý nhận diện</strong>
-                <small>Phụ thuộc mô hình được tích hợp</small>
+                <strong>Xử lý nhận diện</strong>
+                <small>{processingMode === 'on_device' ? 'Mô hình chạy trong trình duyệt trên thiết bị.' : processingMode === 'server' ? 'Mô hình xử lý trên máy chủ.' : 'Mở Camera để kiểm tra khả năng nhận diện.'}</small>
               </span>
               <span className="setting-item__value">
-                Chưa xác định
+                {processingMode === 'on_device' ? 'Trên thiết bị' : processingMode === 'server' ? 'Máy chủ' : 'Chưa cấu hình'}
               </span>
             </div>
           </div>
@@ -320,36 +325,21 @@ export function SettingsPage() {
                 <strong>Cỡ chữ</strong>
                 <small>Cỡ chữ nội dung và phụ đề</small>
               </label>
-              <select
+              <SelectControl
                 id="settings-text-size"
+                label="Cỡ chữ"
                 value={preferences.textSize}
-                onChange={(event) => {
-                  const value = event.target.value
-
-                  if (
-                    value === 'default' ||
-                    value === 'large' ||
-                    value === 'extra-large'
-                  ) {
-                    updatePreferences({
-                      ...preferences,
-                      textSize: value,
-                    })
+                options={[
+                  { value: 'default', label: 'Mặc định' },
+                  { value: 'large', label: 'Lớn' },
+                  { value: 'extra-large', label: 'Rất lớn' },
+                ]}
+                onChange={value => {
+                  if (value === 'default' || value === 'large' || value === 'extra-large') {
+                    updatePreferences({ ...preferences, textSize: value })
                   }
                 }}
-                style={{
-                  maxWidth: 110,
-                  minHeight: 36,
-                  border: '1px solid #d7e3e0',
-                  borderRadius: 8,
-                  background: '#fff',
-                  color: '#0c756b',
-                }}
-              >
-                <option value="default">Mặc định</option>
-                <option value="large">Lớn</option>
-                <option value="extra-large">Rất lớn</option>
-              </select>
+              />
             </div>
 
             <div className="setting-item">
@@ -363,32 +353,22 @@ export function SettingsPage() {
                 <strong>Tốc độ avatar</strong>
                 <small>Tốc độ phát mặc định</small>
               </label>
-              <select
+              <SelectControl
                 id="settings-avatar-speed"
-                value={preferences.avatarSpeed}
-                onChange={(event) => {
-                  const value = Number(event.target.value)
-
-                  if (value === 0.5 || value === 1 || value === 1.5) {
-                    updatePreferences({
-                      ...preferences,
-                      avatarSpeed: value,
-                    })
+                label="Tốc độ avatar"
+                value={String(preferences.avatarSpeed)}
+                options={[
+                  { value: '0.5', label: '0.5×' },
+                  { value: '1', label: '1×' },
+                  { value: '1.5', label: '1.5×' },
+                ]}
+                onChange={value => {
+                  const speed = Number(value)
+                  if (speed === 0.5 || speed === 1 || speed === 1.5) {
+                    updatePreferences({ ...preferences, avatarSpeed: speed })
                   }
                 }}
-                style={{
-                  minWidth: 76,
-                  minHeight: 36,
-                  border: '1px solid #d7e3e0',
-                  borderRadius: 8,
-                  background: '#fff',
-                  color: '#0c756b',
-                }}
-              >
-                <option value={0.5}>0.5×</option>
-                <option value={1}>1×</option>
-                <option value={1.5}>1.5×</option>
-              </select>
+              />
             </div>
           </div>
 
@@ -407,7 +387,7 @@ export function SettingsPage() {
           </p>
 
           {preferencesError && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 12 }}>
+            <p role="alert" style={{ color: '#b91c1c', fontSize: 14 }}>
               {preferencesError}
             </p>
           )}
@@ -462,7 +442,7 @@ export function SettingsPage() {
               background: '#ffffff',
             }}
           >
-            <summary style={{ cursor: 'pointer', fontSize: 13 }}>
+            <summary style={{ cursor: 'pointer', fontSize: 14 }}>
               <ShieldCheck
                 size={17}
                 aria-hidden="true"
@@ -471,7 +451,7 @@ export function SettingsPage() {
               Video đóng góp được sử dụng như thế nào?
             </summary>
 
-            <div style={{ fontSize: 12, lineHeight: 1.8 }}>
+            <div style={{ fontSize: 14, lineHeight: 1.8 }}>
               <p>
                 Các mục đích sử dụng video được trình bày riêng:
                 lưu trữ, kiểm định chất lượng, huấn luyện mô hình
@@ -518,7 +498,7 @@ export function SettingsPage() {
         </section>
 
         {logoutError && (
-          <p role="alert" style={{ color: '#b91c1c', fontSize: 12 }}>
+          <p role="alert" style={{ color: '#b91c1c', fontSize: 14 }}>
             {logoutError}
           </p>
         )}

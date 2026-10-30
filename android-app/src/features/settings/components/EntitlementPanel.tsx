@@ -42,7 +42,7 @@ function GrantRow({
             ? 'Chưa có dữ liệu'
             : grant.expiresAt
               ? `Thời hạn: ${new Date(grant.expiresAt).toLocaleString('vi-VN')}`
-              : 'Chưa có dữ liệu thời hạn'}
+              : grant.status === 'inactive' ? 'Chưa kích hoạt' : 'Không giới hạn thời hạn'}
         </small>
       </span>
 
@@ -87,7 +87,7 @@ export function EntitlementPanel() {
         if (error instanceof EntitlementUnavailableError) {
           setState('unavailable')
           setMessage(
-            'Chưa có dữ liệu quyền sử dụng. ' +
+            'Chức năng hiển thị gói sử dụng chưa được kết nối. ' +
               'Hiện chưa xác định được gói của bạn.',
           )
           return
@@ -129,10 +129,12 @@ export function EntitlementPanel() {
               : 'Thông tin gói chưa sẵn sàng'
           }
           description={message}
-          action={{
-            label: 'Thử tải lại',
-            onClick: () => setRetry((value) => value + 1),
-          }}
+          action={state === 'error'
+            ? {
+                label: 'Thử tải lại',
+                onClick: () => setRetry((value) => value + 1),
+              }
+            : undefined}
         />
       )}
 
@@ -149,15 +151,11 @@ export function EntitlementPanel() {
             </span>
 
             <span className="setting-item__value">
-              {data.accessLevel === 'free'
-                ? 'Free'
-                : data.accessLevel === 'pro'
-                  ? 'Pro'
-                  : 'Chưa xác định'}
+              {data.planLabel}
             </span>
           </div>
 
-          <GrantRow title="Paid Pro" grant={data.paidPro} />
+          {data.paidProSupported && <GrantRow title="Paid Pro" grant={data.paidPro} />}
           <GrantRow title="Reward Pro" grant={data.rewardPro} />
 
           <div className="setting-item">
@@ -172,6 +170,9 @@ export function EntitlementPanel() {
                 : `${data.contributionPoints} điểm`}
             </span>
           </div>
+          <button className="catalog-button" type="button" onClick={() => setRetry(value => value + 1)}>
+            Cập nhật gói
+          </button>
         </div>
       )}
     </section>

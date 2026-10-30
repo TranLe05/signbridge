@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -7,6 +8,8 @@ from app.core.envelope import success
 from app.core.errors import AppError, ErrorCode
 from app.db.database import get_db
 from app.models.user import User
+from app.models.flywheel import PointLedger
+from app.services.entitlements import build_entitlement_summary
 from app.schemas.auth import UpdateProfileRequest
 from app.services import auth_service
 from app.services.eligibility import data_summary
@@ -14,6 +17,21 @@ from app.schemas.contribution import DataSummaryOut
 
 
 router = APIRouter(tags=["profile"])
+
+
+@router.get("/me/entitlements")
+def get_entitlements(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    points = db.scalar(
+        select(func.coalesce(func.sum(PointLedger.delta), 0)).where(
+            PointLedger.user_id == current_user.id
+        )
+    )
+    response = success(build_entitlement_summary(current_user.reward_pro_until, int(points or 0)))
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def build_me_payload(user: User) -> dict:

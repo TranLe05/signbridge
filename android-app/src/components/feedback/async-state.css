@@ -30,29 +30,29 @@
 
 .async-state__title {
   margin: 0;
-  font-size: 14px;
-  font-weight: 750;
+  font-size: var(--sb-text-body);
+  font-weight: 700;
   line-height: 1.5;
 }
 
 .async-state__description {
   margin: 0;
   color: #657a77;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
   line-height: 1.7;
 }
 
 .async-state__action {
   justify-self: start;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid #0c756b;
   border-radius: 10px;
   color: #0c756b;
   background: #ffffff;
   font: inherit;
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--sb-text-body);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -75,7 +75,7 @@
   border-radius: 12px;
   color: #72551a;
   background: #fff3d0;
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }

@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
+import './pwa-update.css'
 
 type UpdateState =
   | 'idle'
@@ -84,21 +85,7 @@ export function PwaUpdatePrompt() {
     <div
       role="status"
       aria-live="polite"
-      style={{
-        position: 'fixed',
-        left: 16,
-        right: 16,
-        bottom: 16,
-        zIndex: 9999,
-        maxWidth: 440,
-        margin: '0 auto',
-        padding: 20,
-        borderRadius: 16,
-        backgroundColor: '#ffffff',
-        color: '#1f2937',
-        boxShadow: '0 8px 32px #0003',
-        border: '1px solid #e5e7eb',
-      }}
+      className="pwa-update-prompt"
     >
       {state === 'error' ? (
         <>
@@ -162,7 +149,7 @@ export function PwaUpdatePrompt() {
                 padding: '10px 16px',
                 borderRadius: 10,
                 border: 'none',
-                backgroundColor: '#7c3aed',
+                backgroundColor: 'var(--primary)',
                 color: '#ffffff',
                 fontWeight: 600,
                 cursor:
@@ -183,9 +170,9 @@ export function PwaUpdatePrompt() {
               style={{
                 padding: '10px 16px',
                 borderRadius: 10,
-                border: '1px solid #d1d5db',
+                border: '1px solid var(--border)',
                 backgroundColor: '#ffffff',
-                color: '#374151',
+                color: 'var(--primary)',
                 cursor: 'pointer',
               }}
             >

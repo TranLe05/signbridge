@@ -1,3 +1,4 @@
+import { SelectControl } from '../../../components/forms/SelectControl'
 import { useEffect, useRef, useState } from 'react'
 
 import type { CatalogMotion } from '../catalog.type'
@@ -42,22 +43,12 @@ export function MotionPreview({
       <h3>Chuyển động ký hiệu</h3>
 
       {regions.length > 1 ? (
-        <label>
-          Vùng ký hiệu{' '}
-          <select
-            value={region}
-            onChange={(event) => {
-              onReadyChange?.(false)
-              setRegion(event.target.value)
-            }}
-          >
-            {regions.map((value) => (
-              <option key={value} value={value}>
-                {regionLabel(value)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="select-field">
+          <span>Vùng ký hiệu</span>
+          <SelectControl label="Vùng ký hiệu" value={region}
+            options={regions.map(value => ({ value, label: regionLabel(value) }))}
+            onChange={value => { onReadyChange?.(false); setRegion(value) }} />
+        </div>
       ) : regions.length === 1 ? (
         <p>{regionLabel(regions[0])}</p>
       ) : null}
@@ -259,32 +250,15 @@ function MotionStage({
             Phát lại
           </button>
 
-          <label>
-            Tốc độ{' '}
-            <select
-              value={speed}
-              onChange={(event) => {
-                const value = Number(event.target.value)
-
-                if (
-                  value !== 0.5 &&
-                  value !== 1 &&
-                  value !== 1.5
-                ) {
-                  return
-                }
-
-                control((playback) => {
-                  playback.setSpeed(value)
-                  setSpeed(value)
-                })
-              }}
-            >
-              <option value={0.5}>0.5×</option>
-              <option value={1}>1×</option>
-              <option value={1.5}>1.5×</option>
-            </select>
-          </label>
+          <div className="select-field">
+            <span>Tốc độ</span>
+            <SelectControl label="Tốc độ chuyển động" value={String(speed)} options={[{ value: '0.5', label: '0.5×' }, { value: '1', label: '1×' }, { value: '1.5', label: '1.5×' }]}
+              onChange={next => {
+                const value = Number(next)
+                if (value !== 0.5 && value !== 1 && value !== 1.5) return
+                control(playback => { playback.setSpeed(value); setSpeed(value) })
+              }} />
+          </div>
         </div>
       )}
     </div>

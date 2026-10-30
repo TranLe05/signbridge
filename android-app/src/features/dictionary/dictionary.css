@@ -11,8 +11,8 @@
 .dictionary-header h1 {
   margin: 0;
   color: #102321;
-  font-size: 24px;
-  font-weight: 750;
+  font-size: var(--sb-text-title);
+  font-weight: 700;
   line-height: 1.3;
 }
 
@@ -42,7 +42,7 @@
   color: #243a37;
   background: transparent;
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--sb-text-control);
 }
 
 .dictionary-search input::placeholder {
@@ -57,15 +57,15 @@
 }
 
 .dictionary-filters button {
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 13px;
   border: 0;
   border-radius: 999px;
   color: #0c6b61;
   background: #ffffff;
   font-family: inherit;
-  font-size: 10px;
-  font-weight: 650;
+  font-size: var(--sb-text-body);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -81,8 +81,8 @@
 .dictionary-results > h2 {
   margin: 0 0 12px;
   color: #102321;
-  font-size: 15px;
-  font-weight: 750;
+  font-size: var(--sb-text-control);
+  font-weight: 700;
 }
 
 .dictionary-list {
@@ -137,7 +137,7 @@
 .dictionary-item__content strong {
   overflow: hidden;
   color: #102321;
-  font-size: 14px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -146,7 +146,7 @@
 .dictionary-item__content small {
   overflow: hidden;
   color: #657a77;
-  font-size: 10px;
+  font-size: var(--sb-text-caption);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -167,12 +167,12 @@
 .dictionary-empty strong {
   margin-top: 10px;
   color: #243a37;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
 }
 
 .dictionary-empty p {
   margin: 5px 0 0;
-  font-size: 11px;
+  font-size: var(--sb-text-body);
 }
 
 .dictionary-filters button:focus-visible,
@@ -185,14 +185,14 @@
 }
 
 .catalog-button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 7px 12px;
   border: 1px solid #b9dcd6;
   border-radius: 9px;
   color: #0c6b61;
   background: #ffffff;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   cursor: pointer;
 }
 
@@ -210,7 +210,7 @@
 .catalog-feedback {
   margin-top: 12px;
   color: #657a77;
-  font-size: 13px;
+  font-size: var(--sb-text-caption);
   overflow-wrap: anywhere;
 }
 
@@ -229,7 +229,7 @@
   justify-content: center;
   gap: 12px;
   margin-top: 20px;
-  font-size: 12px;
+  font-size: var(--sb-text-body);
 }
 
 .dictionary-filters button {
@@ -239,3 +239,31 @@
   padding-bottom: 8px;
   overflow-wrap: anywhere;
 }
+/* Search submit uses the same visual language as the catalog controls. */
+.dictionary-search button[type="submit"] {
+  flex: 0 0 auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #0c6b61;
+  font: inherit;
+  font-size: var(--sb-text-body);
+  font-weight: 600;
+}
+.dictionary-search button[type="submit"]:hover { background: #09574f; }
+.dictionary-search button[type="submit"]:focus-visible {
+  outline: 3px solid #0c6b61;
+  outline-offset: 3px;
+}
+.dictionary-filters button { min-height: 44px; }
+.dictionary-filters button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.catalog-pagination { flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px; font-size: var(--sb-text-body); line-height: 1.5; }
+.catalog-pagination button { min-height: 44px; min-width: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--primary); font: inherit; font-weight: 600; }
+.catalog-pagination button:disabled { opacity: 0.5; cursor: not-allowed; }
+.catalog-pagination button:focus-visible { outline: 3px solid #0c6b6140; outline-offset: 2px; }
+.catalog-pagination__status { min-width: 0; text-align: center; color: var(--muted); font: inherit; white-space: nowrap; }
+@media (max-width: 360px) { .catalog-pagination button { padding-inline: 8px; } .catalog-pagination { font-size: var(--sb-text-caption); } }

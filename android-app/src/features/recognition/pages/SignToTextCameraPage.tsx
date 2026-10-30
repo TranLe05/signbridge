@@ -1,3 +1,4 @@
+import { SelectControl } from '../../../components/forms/SelectControl'
 import { ChevronLeft, SwitchCamera } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -516,35 +517,10 @@ export function SignToTextCameraPage() {
                   Chọn camera
                 </label>
 
-                <select
-                  id="recognition-camera-device"
+                <SelectControl id="recognition-camera-device" label="Chọn camera"
                   value={selectedDeviceId}
-                  onChange={(event) => {
-                    if (event.target.value) {
-                      void openCamera(event.target.value)
-                    }
-                  }}
-                  style={{
-                    width: '100%',
-                    minHeight: 44,
-                    padding: '8px 12px',
-                    border: '1px solid #d7e3e0',
-                    borderRadius: 10,
-                    background: '#fff',
-                    color: '#102321',
-                    font: 'inherit',
-                  }}
-                >
-                  <option value="" disabled>
-                    Camera hiện tại
-                  </option>
-
-                  {devices.map((device) => (
-                    <option key={device.id} value={device.id}>
-                      {device.label}
-                    </option>
-                  ))}
-                </select>
+                  options={[{ value: '', label: 'Camera hiện tại', disabled: true }, ...devices.map(device => ({ value: device.id, label: device.label }))]}
+                  onChange={value => { if (value) void openCamera(value) }} fullWidth />
 
                 <button
                   className="camera-action-button"
