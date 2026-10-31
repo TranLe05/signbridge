@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run assets && vite",
-    "assets": "node scripts/fetch-recognition-assets.mjs",
+    "assets": "node scripts/sync-catalog-videos.mjs && node scripts/fetch-recognition-assets.mjs",
     "build": "npm run assets && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

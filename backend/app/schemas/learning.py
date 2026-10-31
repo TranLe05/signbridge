@@ -11,9 +11,17 @@ class LearningOption(CamelModel):
     word: str
 
 
+class LearningVideo(CamelModel):
+    sign_id: str
+    sign_key: str
+    region: str
+    video_url: str
+
+
 class LearningQuestion(CamelModel):
     sign_id: str                    
     motion: Optional[MotionOut] = None
+    video: Optional[LearningVideo] = None
     options: list[LearningOption]   
 
 

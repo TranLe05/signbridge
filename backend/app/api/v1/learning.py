@@ -16,6 +16,7 @@ from app.db.database import get_db
 from app.models.catalog import MotionAsset, Sign
 from app.models.learning import LearningProgress
 from app.models.user import User
+from app.services.catalog_media import catalog_video, catalog_motion
 from app.schemas.learning import (
     AnswerOut, AnswerReq, LearningOption, LearningQuestion,
     ProgressItem, ProgressSummary, ReviewOut, ReviewReq,
@@ -47,36 +48,37 @@ def _lock_progress(db: Session, user_id: uuid.UUID, sign_id: uuid.UUID) -> Learn
     return progress
 
 
+def _catalog_learning_media(db: Session, signs: list[Sign]) -> dict:
+    by_sign = defaultdict(list)
+    for motion in db.scalars(select(MotionAsset)).all():
+        by_sign[motion.sign_id].append(motion)
+    return {
+        sign.id: (catalog_motion(by_sign[sign.id], sign.region), catalog_video(sign))
+        for sign in signs
+    }
+
+
 @router.get("/deck")
 def get_deck(
     limit: int = Query(default=10, ge=1, le=50),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    user_id, region = current_user.id, current_user.preferred_region
+    user_id = current_user.id
 
-    pool = db.execute(select(Sign.id, Sign.word, Sign.category_id)).all()  # nguồn đáp án nhiễu
-    with_motion = set(db.scalars(select(MotionAsset.sign_id).distinct()).all())
+    pool = db.scalars(select(Sign)).all()  # same catalog as Dictionary
+    media = _catalog_learning_media(db, pool)
     remembered = set(db.scalars(
         select(LearningProgress.sign_id).where(
             LearningProgress.user_id == user_id, LearningProgress.remembered.is_(True)
         )
     ).all())
 
-    # Chỉ hỏi những sign có động tác; sign chưa nhớ lên trước, trong cùng nhóm thì xáo ngẫu nhiên.
-    targets = [s for s in pool if s.id in with_motion]
+    # Both avatar and real-person Dictionary videos can be studied.
+    targets = [s for s in pool if media[s.id][0] or media[s.id][1]]
     random.shuffle(targets)
     targets.sort(key=lambda s: s.id in remembered)  # sort ổn định
     targets = targets[:limit]
-
-    motions_by_sign: dict = defaultdict(list)
-    if targets:
-        rows = db.scalars(
-            select(MotionAsset).where(MotionAsset.sign_id.in_([t.id for t in targets]))
-            .order_by(MotionAsset.region)
-        ).all()
-        for m in rows:
-            motions_by_sign[m.sign_id].append(m)
 
     questions: list[LearningQuestion] = []
     for t in targets:
@@ -93,13 +95,12 @@ def get_deck(
         ]
         random.shuffle(options)
 
-        motions = motions_by_sign.get(t.id, [])
-        preferred = next((m for m in motions if region and m.region == region), None)
-        motion = preferred or (motions[0] if motions else None)
+        motion, video = media[t.id]
 
         questions.append(LearningQuestion(
             sign_id=str(t.id),
             motion=_to_motion_out(motion) if motion else None,
+            video=video,
             options=options,
         ))
     return success(questions)
@@ -167,7 +168,11 @@ def get_progress(
             func.coalesce(func.sum(LearningProgress.incorrect_count), 0),
         ).where(mine)
     ).one()
-    total_signs = db.scalar(select(func.count(func.distinct(MotionAsset.sign_id)))) or 0
+    pool = db.scalars(select(Sign)).all()
+    media = _catalog_learning_media(db, pool)
+    # The same eligibility as deck, including enough distinct answer labels.
+    labels = {s.word.strip().casefold() for s in pool}
+    total_signs = sum(bool(motion or video) for motion, video in media.values()) if len(labels) > 1 else 0
 
     rows = db.execute(
         select(LearningProgress, Sign.word)
