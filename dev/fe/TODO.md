@@ -70,6 +70,7 @@ Tài khoản: tài khoản thử nghiệm hiện có. Không tạo giao dịch t
 | Chức năng | Kết quả và phạm vi |
 | --- | --- |
 | Đăng nhập email/mật khẩu | Thành công, vào /home và thấy tài khoản thử |
+| Đăng xuất và trang bảo vệ | Đăng xuất trở về /login; mở lại /settings bị chuyển về đăng nhập |
 | Từ điển | Tải 215 ký hiệu, 11 trang; chuyển sang trang 2 được |
 | Lọc chủ đề | Số đếm trả 11 ký hiệu |
 | Tìm kiếm không có kết quả | Có thông báo rỗng và cách xóa bộ lọc; xóa từ khóa phục hồi danh sách |
