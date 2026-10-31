@@ -28,14 +28,22 @@ Tài khoản: tài khoản thử nghiệm hiện có. Không tạo giao dịch t
 - [ ] **FE-04 — P1, phối hợp BE/AI: Dữ liệu cho văn bản thành ký hiệu.**
   Tái hiện trên app: “Xin chào” = 0/1 thành phần sẵn sàng; “Cảm ơn” = 0/1; “Tôi cần giúp đỡ” = 1/4, chỉ “tôi” có motion, “cần/giúp/đỡ” chưa xác định token.
   Trình phát đúng khi chặn chuỗi thiếu, nhưng các câu gợi ý hiện không dùng được trọn vẹn.
-  Bổ sung ánh xạ từ/cụm từ và motion; chọn câu gợi ý có dữ liệu thật; chỉ dẫn rõ thành phần thiếu trước khi mở player.
+  Đã thu thập 10 pose kỹ thuật hợp lệ từ Drive (9 asset mới và 1 asset Tôi đã có), xem docs/motion-library-20261031.json. Cần đăng ký đủ vào catalog BE theo key chuẩn để Dictionary, text-to-sign và Flashcard cùng thấy. Bổ sung ánh xạ từ/cụm từ; chỉ dẫn thành phần thiếu trước khi mở player.
   “Tôi” có 1/1 motion nhưng chưa xác minh phát 3D trên máy có WebGL.
 
 - [ ] **FE-05 — P1: Hoàn thiện dữ liệu Flashcard và thông tin lịch ôn.**
   App hiện chỉ có 1 thẻ/câu dù từ điển có 215 ký hiệu; BE deck lấy ký hiệu có MotionAsset.
   learning.adapter.ts luôn trả dueCards=null và lastSession=null. Do đó “Chưa có lịch ôn đến hạn” và “Chưa có dữ liệu lần ôn gần nhất” chưa phản ánh một luồng lịch sử hoàn chỉnh.
   Nối dữ liệu lịch ôn/lần học gần nhất nếu BE hỗ trợ; nếu chưa có, hiển thị đúng trạng thái chưa hỗ trợ thay vì suy luận là không có lịch.
-  Bổ sung nội dung/motion rồi nghiệm thu trả lời đúng/sai, tự đánh giá nhớ, kết quả, tiến độ sau tải lại.
+  **Yêu cầu đã chốt 31/10: Flashcard dùng chung nguồn Dictionary.**
+  - BE /learning/deck bỏ điều kiện bắt buộc có MotionAsset; chọn ký hiệu có media dùng được trong catalog/media registry chung với Dictionary.
+  - Giữ sign ID/key/region của Dictionary; không tạo bộ danh sách, ID hoặc dữ liệu thẻ độc lập. Nội dung chưa có motion vẫn được học bằng video người thật của Dictionary.
+  - FE mở rộng question/adapter và media component để hỗ trợ motion hoặc video. Ưu tiên motion hợp lệ theo vùng; thiếu motion thì video; nếu WebGL/motion lỗi và có video phù hợp thì chuyển sang video.
+  - Video dùng đúng mapping sign ID + key + region hiện có; không ghép bằng tên bỏ dấu vì có thể nhầm Bạn/Bàn/Bán.
+  - Media đã tải và phát được mới mở đáp án; video lỗi/404 có thử lại hoặc bỏ qua rõ ràng, không tự chấm và không tính hoàn thành.
+  - Trong bài trắc nghiệm, tên/aria-label của video không được để lộ đáp án; vẫn có controls, hỗ trợ bàn phím và trạng thái tải/lỗi.
+  - Không hứa 215 thẻ chỉ từ tổng số mục: đếm ký hiệu có media thực sự hợp lệ. Danh sách đủ dữ liệu phải có khả năng tham gia vòng học, không chỉ một thẻ “Tôi”.
+  - Nghiệm thu trả lời đúng/sai, tự đánh giá nhớ, kết quả, tiến độ sau reload; thẻ có motion, chỉ có video, không có media, và lỗi WebGL/mạng.
 
 - [ ] **FE-06 — P1: Kết nối phản hồi nhận diện và ánh xạ ID AI/catalog.**
   Xác nhận bằng source: recognition.feedback.ts feedbackAdapter=null, không có nơi gọi configureRecognitionFeedbackAdapter.
@@ -98,3 +106,10 @@ Tài khoản: tài khoản thử nghiệm hiện có. Không tạo giao dịch t
 - Tài khoản có 0 điểm và chưa có đóng góp: chưa thực hiện đổi Reward Pro thật hoặc luồng QA/cộng điểm; chưa xác minh hết hạn/gia hạn trên production.
 - Chưa nghiệm thu thanh toán thực, PWA offline/cài đặt/cập nhật service worker, Android APK, iOS, mọi kích thước màn hình hoặc toàn bộ 215 video.
 - Các mục chưa kiểm chứng phải được nghiệm thu riêng; không đánh dấu PASS toàn bộ dự án chỉ từ build hoặc bộ test cục bộ.
+
+## Thứ tự thực hiện theo nguồn Drive mới
+
+1. [x] **Thu thập và kiểm tra kỹ thuật motion:** 16 bản pose -> 10 chuyển động riêng biệt. Đã áp toàn bộ frame qua engine lên rig Harry 50/50 bones; giữ đủ 10 file trong repo (Tôi đã có sẵn, thêm 9 file). Nguồn và kết quả ở docs/motion-library-20261031.json.
+2. [ ] **Đăng ký 10 motion với catalog BE:** dùng key đã đối chiếu trong manifest, đăng ký/idempotent upsert MotionAsset và metadata đúng; kiểm tra không sinh ký hiệu hoặc motion trùng. Xác định vùng từ nguồn/QA, không tự gán miền Nam vì video Dictionary là miền Nam.
+3. [ ] **Thực hiện FE-05 dùng chung Dictionary:** cập nhật contract BE và FE để mọi ký hiệu có media phù hợp có thể thành Flashcard, ưu tiên motion, fallback video người thật. Triển khai theo mô tả FE-05, không chỉ thay số lượng thẻ trên UI.
+4. [ ] **Nghiệm thu nội dung và triển khai:** so 10 motion với video nguồn, xem trên máy có WebGL; kiểm tra tay/ngón, nhãn, phương ngữ, chuyển cảnh và fallback video. Kỹ thuật PASS chưa xác nhận đúng ngôn ngữ ký hiệu. Build/test, đóng gói assets và seed/import; sao lưu trước khi áp dụng lên hosting.
