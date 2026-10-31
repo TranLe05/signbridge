@@ -24,14 +24,18 @@ export function Footer() {
               <strong>Khám phá</strong>
               <a href="#home">Trang chủ</a>
               <a href="#features">Chức năng</a>
-              <a href="#experience">Trải nghiệm</a>
+              <a href="#download">Tải ứng dụng</a>
             </div>
 
             <div>
               <strong>Kết nối</strong>
               <a href="#feedback">Gửi phản hồi</a>
               <a href="#contact">Liên hệ</a>
-              <a href="https://app.signbridge.id.vn/login">
+              <a
+                href="https://app.signbridge.id.vn/login"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Mở ứng dụng
               </a>
             </div>

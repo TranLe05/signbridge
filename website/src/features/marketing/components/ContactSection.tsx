@@ -74,14 +74,18 @@ export function ContactSection() {
             </span>
 
             <div>
-              <h3>Nền tảng trải nghiệm</h3>
+              <h3>Nền tảng SignBridge</h3>
               <p>
-                Giao diện được cung cấp trên trình duyệt web và ứng dụng
-                Android.
+                Sử dụng SignBridge trên Web App hoặc cài đặt ứng dụng
+                Android để truy cập các chức năng của nền tảng.
               </p>
             </div>
 
-            <a href="https://app.signbridge.id.vn/login">
+            <a
+              href="https://app.signbridge.id.vn/login"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Mở SignBridge
               <ArrowRight size={17} />
             </a>

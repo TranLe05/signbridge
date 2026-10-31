@@ -1,3 +1,4 @@
+
 import {
   ArrowRight,
   BookOpen,
@@ -33,8 +34,10 @@ export function HeroSection() {
             <a
               className="hero-section__primary-button"
               href="https://app.signbridge.id.vn/login"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              Trải nghiệm giao diện
+              Trải nghiệm App
               <ArrowRight size={19} />
             </a>
 
@@ -47,8 +50,9 @@ export function HeroSection() {
           </div>
 
           <p className="hero-section__notice">
-            Bản hiện tại dùng để trải nghiệm luồng giao diện. Một số chức năng
-            nhận diện và avatar đang được tiếp tục phát triển.
+            SignBridge đang trong giai đoạn MVP, với ứng dụng đã được kết nối
+            Backend. Một số chức năng nhận diện AI và biểu diễn ký hiệu qua
+            avatar đang tiếp tục được hoàn thiện.
           </p>
         </div>
 
@@ -82,7 +86,9 @@ export function HeroSection() {
                     <p>Mở camera và thực hiện ký hiệu.</p>
                   </div>
 
-                  <span className="phone-option__action">Mở Camera</span>
+                  <span className="phone-option__action">
+                    Mở Camera
+                  </span>
                 </article>
 
                 <article className="phone-option">
@@ -150,8 +156,8 @@ export function HeroSection() {
             <span className="hero-section__floating-dot" />
 
             <div>
-              <strong>Sẵn sàng trải nghiệm</strong>
-              <small>Web và Android</small>
+              <strong>Ứng dụng SignBridge</strong>
+              <small>Web App và Android</small>
             </div>
           </div>
         </div>
