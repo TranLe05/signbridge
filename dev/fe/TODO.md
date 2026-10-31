@@ -32,8 +32,8 @@ Tài khoản: tài khoản thử nghiệm hiện có. Không tạo giao dịch t
   “Tôi” có 1/1 motion nhưng chưa xác minh phát 3D trên máy có WebGL.
 
 - [ ] **FE-05 — P1: Hoàn thiện dữ liệu Flashcard và thông tin lịch ôn.**
-  **Đã có code dùng chung Dictionary + video fallback; đã kiểm thử cục bộ, chờ deploy/nghiệm thu hosting.** Lịch ôn theo thời gian và lịch sử từng phiên vẫn còn thiếu API.
-  App hiện chỉ có 1 thẻ/câu dù từ điển có 215 ký hiệu; BE deck lấy ký hiệu có MotionAsset.
+  **BE/FE Flashcard đã deploy và người dùng xác nhận PASS.** Lịch ôn theo thời gian và lịch sử từng phiên vẫn còn thiếu API.
+  Lỗi ban đầu chỉ có 1 thẻ đã sửa: deck chọn ký hiệu có motion hoặc video trong registry chung, 215 mục hiện tại và 10 câu mỗi phiên.
   learning.adapter.ts luôn trả dueCards=null và lastSession=null. Do đó “Chưa có lịch ôn đến hạn” và “Chưa có dữ liệu lần ôn gần nhất” chưa phản ánh một luồng lịch sử hoàn chỉnh.
   Nối dữ liệu lịch ôn/lần học gần nhất nếu BE hỗ trợ; nếu chưa có, hiển thị đúng trạng thái chưa hỗ trợ thay vì suy luận là không có lịch.
   **Yêu cầu đã chốt 31/10: Flashcard dùng chung nguồn Dictionary.**
@@ -111,6 +111,14 @@ Tài khoản: tài khoản thử nghiệm hiện có. Không tạo giao dịch t
 ## Thứ tự thực hiện theo nguồn Drive mới
 
 1. [x] **Thu thập và kiểm tra kỹ thuật motion:** 16 bản pose -> 10 chuyển động riêng biệt. Đã áp toàn bộ frame qua engine lên rig Harry 50/50 bones; giữ đủ 10 file trong repo (Tôi đã có sẵn, thêm 9 file). Nguồn và kết quả ở docs/motion-library-20261031.json.
-2. [ ] **Đăng ký 10 motion với catalog BE:** dùng key đã đối chiếu trong manifest, đăng ký/idempotent upsert MotionAsset và metadata đúng; kiểm tra không sinh ký hiệu hoặc motion trùng. Xác định vùng từ nguồn/QA, không tự gán miền Nam vì video Dictionary là miền Nam.
-3. [x] **Code FE-05 dùng chung Dictionary:** BE chọn ký hiệu có motion hoặc video trong registry dùng chung, FE ưu tiên motion và fallback video khi thiếu/lỗi 3D. Registry 215 mục được đồng bộ vào manifest Dictionary khi build. 210 tests BE + 5 tests FE + kiểm tra tương tác media, TypeScript/build PASS. [ ] Cài BE trước, FE sau và nghiệm thu trên hosting theo docs/flashcards-shared-catalog.md.
-4. [ ] **Nghiệm thu nội dung và triển khai:** so 10 motion với video nguồn, xem trên máy có WebGL; kiểm tra tay/ngón, nhãn, phương ngữ, chuyển cảnh và fallback video. Kỹ thuật PASS chưa xác nhận đúng ngôn ngữ ký hiệu. Build/test, đóng gói assets và seed/import; sao lưu trước khi áp dụng lên hosting.
+2. [ ] **Đăng ký 9 motion còn thiếu, giữ nguyên bản Tôi mới hơn (code/gói local đã chuẩn bị, chưa ghi DB thật):** dùng key đã đối chiếu trong manifest, đăng ký/idempotent upsert MotionAsset và metadata đúng; kiểm tra không sinh ký hiệu hoặc motion trùng. Người dùng đã xác nhận rõ Miền Nam; importer khớp UUID/key/nhãn/vùng và checksum, preview mặc định, backup/transaction/idempotency. 227 tests BE PASS gồm 17 tests mới; áp dụng theo docs/register-reviewed-motions.md sau khi người dùng kiểm tra local và tự commit/push.
+3. [x] **Code FE-05 dùng chung Dictionary:** BE chọn ký hiệu có motion hoặc video trong registry dùng chung, FE ưu tiên motion và fallback video khi thiếu/lỗi 3D. Registry 215 mục được đồng bộ vào manifest Dictionary khi build. 210 tests BE + 5 tests FE + kiểm tra tương tác media, TypeScript/build PASS. [x] BE/FE đã deploy và người dùng xác nhận PASS.
+4. [ ] **Nghiệm thu tích hợp sau import:** so 10 motion với video nguồn, xem trên máy có WebGL; kiểm tra tay/ngón, nhãn, phương ngữ, chuyển cảnh và fallback video. Trân đã xác nhận cả 10 dùng được theo thông tin người dùng; vùng Miền Nam được người dùng xác nhận riêng. Chưa nghiệm thu sau khi đăng ký DB. Build/test, đóng gói assets và seed/import; sao lưu trước khi áp dụng lên hosting.
+
+## Quy trình làm việc đã chốt
+
+- Chuẩn bị bản sửa → người dùng áp dụng/kiểm tra local → người dùng tự commit/push → triển khai cPanel.
+- Không tự cập nhật nhánh remote thay người dùng.
+- ZIP mới tạo trên Windows lưu trực tiếp ở `D:\`, không lưu trong `D:\signbridge`.
+
+- Sửa scope theo xác nhận mới: Tôi đang dùng là bản mới hơn. Chỉ đăng ký 9 motion khác; importer/installer không thay bản ghi hoặc file Tôi. Preview dự kiến 9 insert + 1 preserve; chạy lại 9 unchanged + 1 preserve.

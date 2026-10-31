@@ -21,8 +21,12 @@ Toàn bộ file qua parser parsePoseData hiện có, đúng số frame/thời gi
 
 Đã giữ nguyên dữ liệu nguồn. File Tôi đã có trong repo; chín file còn lại được thêm cùng thư mục android-app/public/motion/retargeting. Manifest JSON cạnh báo cáo ghi nguồn, catalog key, chất lượng và trạng thái tích hợp.
 
-Các nhãn khớp duy nhất với catalog Dictionary hiện có. Phương ngữ motion chưa được xác nhận; không lấy phương ngữ của video Dictionary để suy ra phương ngữ motion.
+Các nhãn khớp duy nhất với catalog Dictionary hiện có. Người dùng đã xác nhận cả 10 motion dùng được sau khi đối chiếu với Trân, và xác nhận rõ vùng Miền Nam ngày 31/10/2026.
 
-**Chưa áp dụng lên hosting hoặc DB đang chạy.** Cần đăng ký MotionAsset trong BE, nối media chung cho Flashcard, kiểm thử và triển khai theo dev/fe/TODO.md. Không sửa schema/ENV hay entitlement khi thu thập asset.
+**Chưa đăng ký 10 motion vào DB đang chạy.** Importer an toàn và gói áp dụng local đã chuẩn bị; xem docs/register-reviewed-motions.md. Flashcard dùng chung Dictionary/video đã deploy và người dùng xác nhận PASS. Không sửa schema/ENV hay entitlement khi thu thập asset.
 
-Flashcard đã được chốt yêu cầu: dùng chung catalog Dictionary; ưu tiên motion, chưa có motion thì video người thật; lỗi WebGL/motion có video phù hợp thì fallback video. Phải sửa cả bộ chọn deck BE đang lọc theo MotionAsset và trình phát/điều kiện mở đáp án FE.
+Flashcard đã được chốt yêu cầu: dùng chung catalog Dictionary; ưu tiên motion, chưa có motion thì video người thật; lỗi WebGL/motion có video phù hợp thì fallback video. Bộ chọn deck và media fallback đã được sửa trong commit 3fb51ed; phần đăng ký 10 motion dùng importer mới sau khi kiểm tra local.
+
+## Lựa chọn bản Tôi
+
+Người dùng xác nhận bản Tôi đang dùng mới hơn bản trong batch. Gói đăng ký chỉ bổ sung 9 motion; giữ nguyên mọi bản ghi/file Tôi hiện có, không đổi ID/URI/phiên bản/metadata. Thông tin file Tôi ở bảng trên là lịch sử kiểm kê, không phải lệnh triển khai lại file đó.
