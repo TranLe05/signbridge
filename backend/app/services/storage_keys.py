@@ -38,3 +38,14 @@ def contribution_id_from_key(object_key: str) -> uuid.UUID | None:
         except ValueError:
             return None
     return None
+
+
+def pose_key(skeleton_version: str, motion_version: str, sign_key: str, region: str = "") -> str:
+    return (
+        f"motions/{_clean(skeleton_version)}/{_clean(sign_key)}/"
+        f"{_clean(region or 'default')}/{_clean(motion_version)}.json"
+    )
+
+
+def avatar_key(name: str, version: str, filename: str) -> str:
+    return f"avatars/{_clean(name)}/{_clean(version)}/{_clean(filename)}"

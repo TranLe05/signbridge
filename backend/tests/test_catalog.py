@@ -132,3 +132,10 @@ def test_list_motions_filtered_by_sign_id(client, db):
     items = r.json()["data"]
     assert len(items) == 1
     assert items[0]["signId"] == str(sign_a.id)
+
+def test_motion_exposes_asset_url(client, db):
+    category = make_category(db)
+    sign = make_sign(db, category)
+    make_motion(db, sign)   # asset_uri = "mock://x.glb"
+    motion = client.get(f"/api/v1/signs/{sign.id}").json()["data"]["motions"][0]
+    assert motion["assetUrl"] == "mock://x.glb"

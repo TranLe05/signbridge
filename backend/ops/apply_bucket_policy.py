@@ -8,10 +8,10 @@ from app.core.config import settings
 def build():
     cors = {"CORSRules": [{
         "AllowedOrigins": settings.cors_origins,
-        "AllowedMethods": ["PUT"],
         "AllowedHeaders": ["Content-Type"],
         "ExposeHeaders": ["ETag"],
         "MaxAgeSeconds": 3000,
+        "AllowedMethods": ["PUT", "GET", "HEAD"],
     }]}
     rules = [{
         "ID": "abort-incomplete-multipart", "Status": "Enabled", "Filter": {"Prefix": ""},

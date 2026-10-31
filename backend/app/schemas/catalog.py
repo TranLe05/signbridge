@@ -25,7 +25,8 @@ class MotionOut(CamelModel):
     exit_pose_key: str | None
     face_track: bool
     validation_status: str
-    format_meta: dict | None = None   
+    format_meta: dict | None = None
+    asset_url: str | None = None   # URL tải trực tiếp pose JSON / glb   
 
 
 class SignListItem(CamelModel):
