@@ -1,0 +1,181 @@
+
+/* SignBridge - Shared Device Installation Guide */
+
+.device-guide {
+  padding-top: 56px;
+  padding-bottom: 80px;
+}
+
+.device-guide__navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.device-guide__navigation > a:last-child {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.device-guide .guide-heading {
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+/* Instruction image */
+
+.device-guide__figure {
+  width: min(100%, 650px);
+  margin: 0 auto 42px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 12px 35px rgba(6, 78, 70, 0.07);
+}
+
+.device-guide__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.device-guide__figure figcaption {
+  margin-top: 14px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* Steps */
+
+.device-guide__instructions {
+  max-width: 750px;
+  margin: 0 auto 28px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #ffffff;
+}
+
+.device-guide__instructions h2,
+.device-guide__notice h2 {
+  margin: 0 0 20px;
+  color: var(--dark);
+  font-size: 1.4rem;
+}
+
+.device-guide__instructions ol {
+  margin: 0 0 28px;
+  padding-left: 24px;
+}
+
+.device-guide__instructions li {
+  margin-bottom: 13px;
+  line-height: 1.8;
+}
+
+.device-guide__primary {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.device-guide__primary:hover {
+  background: var(--primary-hover);
+}
+
+/* Notes */
+
+.device-guide__notice {
+  max-width: 750px;
+  margin: 0 auto 32px;
+  padding: 28px 32px;
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  background: #edf8f5;
+}
+
+.device-guide__notice p {
+  margin: 0 0 12px;
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+.device-guide__notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* Bottom navigation */
+
+.device-guide__bottom-navigation {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.device-guide__bottom-navigation a {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.device-guide__bottom-navigation a:hover,
+.device-guide__navigation > a:last-child:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+  .device-guide {
+    padding-top: 36px;
+    padding-bottom: 56px;
+  }
+
+  .device-guide__navigation {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .device-guide__figure {
+    padding: 10px;
+    margin-bottom: 28px;
+    border-radius: 16px;
+  }
+
+  .device-guide__instructions {
+    padding: 22px;
+  }
+
+  .device-guide__notice {
+    padding: 22px;
+  }
+
+  .device-guide__primary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .device-guide__bottom-navigation {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+}

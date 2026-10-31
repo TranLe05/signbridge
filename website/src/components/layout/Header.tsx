@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { ChevronDown, Menu, X } from 'lucide-react'
 
@@ -56,15 +57,15 @@ export function Header() {
                 Chức năng
               </a>
 
-              <a href="#experience" onClick={closeMenu}>
-                Trải nghiệm giao diện
-              </a>
-
               <a href="#feedback" onClick={closeMenu}>
                 Gửi phản hồi
               </a>
             </div>
           </details>
+
+          <a href="#download" onClick={closeMenu}>
+            Tải ứng dụng
+          </a>
 
           <a href="#contact" onClick={closeMenu}>
             Liên hệ
@@ -73,8 +74,11 @@ export function Header() {
           <a
             className="site-header__cta"
             href="https://app.signbridge.id.vn/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeMenu}
           >
-            Trải nghiệm ngay
+            Trải nghiệm sản phẩm
           </a>
         </nav>
       </div>
