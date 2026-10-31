@@ -1,4 +1,4 @@
-interface CatalogVideo {
+export interface CatalogVideo {
   signId: string
   signKey: string
   region: string
@@ -11,12 +11,9 @@ function isRecord(
   return typeof value === 'object' && value !== null
 }
 
-export async function getCatalogVideo(
-  signId: string,
-  signKey: string,
-  region: string,
+export async function loadCatalogVideos(
   signal: AbortSignal,
-): Promise<CatalogVideo | null> {
+): Promise<CatalogVideo[]> {
   const response = await fetch(
     `${import.meta.env.BASE_URL}videos/sol/south/catalog-videos.json`,
     {
@@ -47,14 +44,7 @@ export async function getCatalogVideo(
   const keys = new Set<string>()
 
   for (const item of body.items) {
-    if (
-      !isRecord(item) ||
-      typeof item.signId !== 'string' ||
-      typeof item.signKey !== 'string' ||
-      item.region !== 'south' ||
-      typeof item.videoUrl !== 'string' ||
-      !/^[a-z0-9_-]+$/.test(item.signKey)
-    ) {
+    if (!isCatalogVideo(item)) {
       throw new Error('Thông tin video ký hiệu không hợp lệ.')
     }
 
@@ -64,14 +54,6 @@ export async function getCatalogVideo(
 
     keys.add(item.signKey)
 
-    const expectedUrl =
-      'https://app.signbridge.id.vn/videos/sol/south/' +
-      `${item.signKey}.mp4`
-
-    if (item.videoUrl !== expectedUrl) {
-      throw new Error('Đường dẫn video ký hiệu không hợp lệ.')
-    }
-
     videos.push({
       signId: item.signId,
       signKey: item.signKey,
@@ -80,6 +62,15 @@ export async function getCatalogVideo(
     })
   }
 
+  return videos
+}
+
+export function findCatalogVideo(
+  videos: readonly CatalogVideo[],
+  signId: string,
+  signKey: string,
+  region: string,
+): CatalogVideo | null {
   const match = videos.find(
     (video) =>
       video.signKey === signKey &&
@@ -95,4 +86,21 @@ export async function getCatalogVideo(
   }
 
   return match
+}
+
+export async function getCatalogVideo(
+  signId: string,
+  signKey: string,
+  region: string,
+  signal: AbortSignal,
+): Promise<CatalogVideo | null> {
+  return findCatalogVideo(await loadCatalogVideos(signal), signId, signKey, region)
+}
+
+export function isCatalogVideo(value: unknown): value is CatalogVideo {
+  return isRecord(value)
+    && typeof value.signId === 'string' && value.signId.length > 0
+    && typeof value.signKey === 'string' && /^[a-z0-9_-]+$/.test(value.signKey)
+    && value.region === 'south'
+    && value.videoUrl === 'https://app.signbridge.id.vn/videos/sol/south/' + value.signKey + '.mp4'
 }

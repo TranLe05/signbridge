@@ -18,6 +18,7 @@ import './catalog-motion-player.css'
 interface CatalogMotionPlayerProps {
   motions: readonly CatalogMotion[]
   onReadyChange?: (ready: boolean) => void
+  onUnavailable?: () => void
 }
 
 interface ActivePlayer {
@@ -75,6 +76,7 @@ function regionLabel(region: string): string {
 export function CatalogMotionPlayer({
   motions,
   onReadyChange,
+  onUnavailable,
 }: CatalogMotionPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<ActivePlayer | null>(null)
@@ -95,8 +97,11 @@ export function CatalogMotionPlayer({
 
 
   useEffect(() => {
-        onReadyChange?.(phase === 'ready')
-    }, [phase, onReadyChange])
+    onReadyChange?.(phase === 'ready')
+    if (phase === 'error' || phase === 'missing' || phase === 'unavailable') {
+      onUnavailable?.()
+    }
+  }, [phase, onReadyChange, onUnavailable])
 
   useEffect(() => {
     setSnapshot(null)

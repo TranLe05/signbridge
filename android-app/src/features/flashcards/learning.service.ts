@@ -1,3 +1,4 @@
+import { isCatalogVideo } from '../dictionary/catalog-video.service'
 import type {
   LearningOverview,
   LearningPractice,
@@ -103,6 +104,7 @@ export async function getLearningPractice(
       typeof question.prompt !== 'string' ||
       !question.prompt.trim() ||
       !Array.isArray(question.motions) ||
+      (question.video !== null && (!isCatalogVideo(question.video) || question.video.signId !== question.signId)) ||
       !Array.isArray(question.options) ||
       question.options.length !== 2
     ) {

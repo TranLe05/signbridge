@@ -89,7 +89,7 @@ export function FlashcardSessionComplete({
     <section className="learning-feedback">
       <h2>Đã kết thúc phiên ôn tập</h2>
       <p role="status">Bạn đã ôn {result.answers.length} thẻ.</p>
-      <p>Kết quả phiên này chưa được đồng bộ.</p>
+      <p>Đáp án và trạng thái ghi nhớ của từng thẻ đã được lưu vào tài khoản.</p>
 
       <button
         className="flashcard-primary-action"
@@ -203,7 +203,7 @@ export function FlashcardResultPage() {
         </section>
 
         <p className="learning-feedback">
-          Kết quả phiên này chưa được đồng bộ lên tài khoản.
+          Đáp án và trạng thái ghi nhớ của từng thẻ đã được lưu vào tài khoản.
         </p>
 
         <div className="flashcard-result-actions">

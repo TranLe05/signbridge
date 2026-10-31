@@ -683,3 +683,9 @@
 .flashcard-overview-item small { white-space: normal; overflow-wrap: anywhere; }
 .flashcard-section-heading { flex-wrap: wrap; gap: 12px; }
 .flashcard-today-card__content { flex-wrap: wrap; }
+
+.learning-media { margin: 16px 0; overflow-wrap: anywhere; }
+.learning-media h3 { font-size: var(--sb-text-section); }
+.learning-media > p { color: var(--sb-muted, #657b7a); font-size: var(--sb-text-body); }
+.learning-media video { display: block; width: 100%; max-height: 360px; border-radius: 16px; background: #102321; object-fit: contain; }
+.learning-media video[hidden] { display: none; }

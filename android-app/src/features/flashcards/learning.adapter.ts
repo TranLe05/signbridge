@@ -1,3 +1,4 @@
+import { loadCatalogVideos, findCatalogVideo } from '../dictionary/catalog-video.service'
 
 import {
   fetchLearningDeck,
@@ -57,12 +58,23 @@ export const learningBackendAdapter: LearningAdapter = {
 
     const data = await fetchLearningDeck(10, signal)
 
+    const videos = data.some(item => item.video) ? await loadCatalogVideos(signal) : []
+    for (const item of data) {
+      if (item.video) {
+        const match = findCatalogVideo(videos, item.signId, item.video.signKey, item.video.region)
+        if (!match || match.videoUrl !== item.video.videoUrl) {
+          throw new Error('Video ôn tập không khớp nguồn dữ liệu từ điển.')
+        }
+      }
+    }
+
     const questions: LearningQuestion[] = data.map(
       (item): LearningQuestion => ({
         id: item.signId,
         signId: item.signId,
-        prompt: 'Chuyển động này có nghĩa là gì?',
+        prompt: 'Ký hiệu này có nghĩa là gì?',
         motions: item.motion ? [item.motion] : [],
+        video: item.video ?? null,
         options: [
           {
             id: item.options[0].signId,

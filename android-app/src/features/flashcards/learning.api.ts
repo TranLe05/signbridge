@@ -1,3 +1,4 @@
+import { isCatalogVideo, type CatalogVideo } from '../dictionary/catalog-video.service'
 import {
   AuthExpiredError,
   ensureAuthSession,
@@ -13,6 +14,7 @@ export interface ApiLearningOption {
 export interface ApiLearningQuestion {
   signId: string
   motion: CatalogMotion | null
+  video?: CatalogVideo | null
   options: ApiLearningOption[]
 }
 
@@ -111,6 +113,7 @@ function isQuestion(
     isRecord(value) &&
     hasString(value.signId) &&
     (value.motion === null || isMotion(value.motion)) &&
+    (value.video == null || (isCatalogVideo(value.video) && value.video.signId === value.signId)) &&
     Array.isArray(value.options) &&
     value.options.length === 2 &&
     value.options.every(isOption) &&

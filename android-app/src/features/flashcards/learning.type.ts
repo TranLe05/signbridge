@@ -1,3 +1,4 @@
+import type { CatalogVideo } from '../dictionary/catalog-video.service'
 
 import type { CatalogMotion } from '../dictionary/catalog.type'
 
@@ -39,6 +40,7 @@ export interface LearningQuestion {
   signId: string
   prompt: string
   motions: CatalogMotion[]
+  video: CatalogVideo | null
   options: [LearningOption, LearningOption]
 }
 

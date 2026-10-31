@@ -199,7 +199,7 @@ export function FlashcardHomePage() {
                   <div>
                     <h2 id="flashcard-today-title">
                       {dueCards === null
-                        ? 'Chưa có lịch ôn đến hạn'
+                        ? 'Sẵn sàng ôn tập'
                         : `${dueCards} thẻ cần ôn`}
                     </h2>
 
@@ -381,7 +381,7 @@ export function FlashcardHomePage() {
                       </>
                     ) : (
                       <small>
-                        Chưa có dữ liệu lần ôn gần nhất
+                        Lịch sử phiên ôn tập chưa được hỗ trợ
                       </small>
                     )}
                   </span>

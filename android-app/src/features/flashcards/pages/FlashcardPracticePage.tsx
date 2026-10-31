@@ -8,9 +8,7 @@ import {
 } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
-import {
-  CatalogMotionPlayer,
-} from '../../motion/CatalogMotionPlayer'
+import { LearningMedia } from '../components/LearningMedia'
 import { AuthExpiredError } from '../../auth/auth.service'
 import {
   submitLearningAnswer,
@@ -258,7 +256,7 @@ function PracticeQuestion({
 }: PracticeQuestionProps) {
   const navigate = useNavigate()
 
-  const [motionReady, setMotionReady] = useState(false)
+  const [mediaReady, setMediaReady] = useState(false)
   const [answerPending, setAnswerPending] = useState(false)
   const [reviewPending, setReviewPending] = useState(false)
   const [feedback, setFeedback] =
@@ -281,7 +279,7 @@ function PracticeQuestion({
 
   async function chooseAnswer(optionId: string) {
     if (
-      !motionReady ||
+      !mediaReady ||
       submittedRef.current ||
       completedRef.current
     ) {
@@ -407,18 +405,18 @@ function PracticeQuestion({
 
   return (
     <>
-      <CatalogMotionPlayer
+      <LearningMedia
         key={question.id}
-        motions={question.motions}
-        onReadyChange={setMotionReady}
+        question={question}
+        onReadyChange={setMediaReady}
       />
 
       <section className="flashcard-question">
         <h2>{question.prompt}</h2>
 
-        {!motionReady && !feedback && !answerPending && (
+        {!mediaReady && !feedback && !answerPending && (
           <p role="status">
-            Cần tải được chuyển động trước khi chọn đáp án.
+            Cần tải được nội dung hướng dẫn trước khi chọn đáp án.
           </p>
         )}
 
@@ -433,7 +431,7 @@ function PracticeQuestion({
               }`}
               type="button"
               disabled={
-                !motionReady ||
+                !mediaReady ||
                 submittedRef.current ||
                 answerPending
               }
