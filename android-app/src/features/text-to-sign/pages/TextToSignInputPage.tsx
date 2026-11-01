@@ -9,6 +9,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { ExperimentalNotice } from '../components/ExperimentalNotice'
+import { getAvailableTextToSignWords } from '../suggestions.service'
+import { translateWithHistory, type TranslationEntry, proposeTranslation } from '../translation.api'
 import {
   resolveTextToSign,
   TEXT_TO_SIGN_MAX_LENGTH,
@@ -18,6 +20,7 @@ import {
 } from '../text-to-sign.service'
 
 import '../text-to-sign.css'
+import '../translation-correction.css'
 
 type RequestState =
   | 'idle'
@@ -25,12 +28,6 @@ type RequestState =
   | 'ready'
   | 'unavailable'
   | 'error'
-
-const SUGGESTIONS = [
-  'Xin chào',
-  'Cảm ơn',
-  'Tôi cần giúp đỡ',
-]
 
 const TOKEN_STATUS_LABELS: Record<TextToSignTokenStatus, string> = {
   resolved: 'Có ký hiệu và motion',
@@ -75,6 +72,19 @@ function TextToSignContent({
   const [message, setMessage] = useState('')
   const [result, setResult] = useState<TextToSignResult | null>(null)
   const [playerError, setPlayerError] = useState('')
+  const [vslPreview, setVslPreview] = useState<string | null>(null)
+  const [translationHistoryId, setTranslationHistoryId] = useState<string | null>(null)
+  const [correctionDraft, setCorrectionDraft] = useState('')
+  const [correctionSending, setCorrectionSending] = useState(false)
+  const [correctionNotice, setCorrectionNotice] = useState('')
+  const [translationMatch, setTranslationMatch] = useState<TranslationEntry['matchKind'] | null>(null)
+  const [suggestions, setSuggestions] = useState<string[]>([])
+  const [suggestionStatus, setSuggestionStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [suggestionSearch, setSuggestionSearch] = useState('')
+  const [suggestionAttempt, setSuggestionAttempt] = useState(0)
+  const visibleSuggestions = suggestions.filter((word) =>
+    word.toLocaleLowerCase('vi-VN').includes(suggestionSearch.trim().toLocaleLowerCase('vi-VN')),
+  )
 
   const controllerRef = useRef<AbortController | null>(null)
 
@@ -89,12 +99,31 @@ function TextToSignContent({
     }
   }, [])
 
+  useEffect(() => {
+    const controller = new AbortController()
+    getAvailableTextToSignWords(controller.signal)
+      .then((words) => {
+        if (controller.signal.aborted) return
+        setSuggestions(words)
+        setSuggestionStatus('ready')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSuggestionStatus('error')
+      })
+    return () => controller.abort()
+  }, [suggestionAttempt])
+
   function updateText(value: string) {
     const controller = controllerRef.current
     controllerRef.current = null
     controller?.abort()
 
     setText(value)
+    setVslPreview(null)
+    setTranslationHistoryId(null)
+    setCorrectionDraft('')
+    setCorrectionNotice('')
+    setTranslationMatch(null)
     setState('idle')
     setMessage('')
     setPlayerError('')
@@ -127,16 +156,32 @@ function TextToSignContent({
     setMessage('')
     setPlayerError('')
     setResult(null)
+    setVslPreview(null)
+    setTranslationHistoryId(null)
+    setCorrectionNotice('')
 
     const timeout = window.setTimeout(() => {
       controller.abort()
     }, 30_000)
 
     try {
-      const response = await resolveTextToSign(
-        submittedText,
-        controller.signal,
-      )
+      // Pipeline: ordinary Vietnamese -> dataset VSL sample -> catalog/motion.
+      // Unknown sentences never bypass this step to create extra signs.
+      const translation = await translateWithHistory(submittedText, controller.signal)
+      if (controllerRef.current === controller) {
+        setTranslationHistoryId(translation.id)
+        // Keep a correction typed after a failed attempt; never discard it on retry.
+        setCorrectionDraft(current => current || translation.gloss || '')
+      }
+      if (controllerRef.current !== controller) return
+      if (!translation.gloss) {
+        setState('error')
+        setMessage('Chưa có câu mẫu tương ứng trong bộ quy tắc. Hãy chọn một từ ở mục Từ/cụm từ có thể thử, hoặc nhập đúng câu đã được hỗ trợ. SignBridge không tự sắp xếp ký hiệu cho câu chưa có dữ liệu.')
+        return
+      }
+      setVslPreview(translation.gloss)
+      setTranslationMatch(translation.matchKind)
+      const response = await resolveTextToSign(translation.gloss, controller.signal)
 
       if (controllerRef.current !== controller) return
 
@@ -157,7 +202,9 @@ function TextToSignContent({
       setMessage(
         controller.signal.aborted
           ? 'Xử lý quá lâu. Vui lòng thử lại.'
-          : 'Không chuyển được văn bản. Vui lòng thử lại.',
+          : error instanceof Error && error.message.trim()
+            ? error.message
+            : 'Không chuyển được văn bản. Vui lòng thử lại.',
       )
     } finally {
       window.clearTimeout(timeout)
@@ -165,6 +212,30 @@ function TextToSignContent({
       if (controllerRef.current === controller) {
         controllerRef.current = null
       }
+    }
+  }
+
+  async function sendUserCorrection() {
+    if (!translationHistoryId || !correctionDraft.trim() || correctionSending) return
+    setCorrectionSending(true)
+    setCorrectionNotice('')
+    try {
+      await proposeTranslation(translationHistoryId, correctionDraft.trim())
+      setCorrectionNotice('Đã gửi đề xuất. Chờ kiểm tra trước khi cập nhật quy tắc.')
+    } catch (error) {
+      setCorrectionNotice(error instanceof Error ? error.message : 'Chưa gửi được bản chỉnh sửa.')
+    } finally {
+      setCorrectionSending(false)
+    }
+  }
+
+  async function copyUserCorrection() {
+    if (!correctionDraft.trim()) return
+    try {
+      await navigator.clipboard.writeText(correctionDraft.trim())
+      setCorrectionNotice('Đã sao chép bản chỉnh sửa. Đây chưa phải bản dịch được xác nhận.')
+    } catch {
+      setCorrectionNotice('Chưa sao chép tự động được. Hãy chọn và sao chép nội dung trong ô.')
     }
   }
 
@@ -264,24 +335,37 @@ function TextToSignContent({
             {state === 'loading' ? 'Hủy và xóa nội dung' : 'Xóa nội dung'}
           </button>
 
-          <section
-            className="quick-suggestions"
-            aria-labelledby="suggestion-title"
-          >
-            <h2 id="suggestion-title">Gợi ý nhập nhanh</h2>
-
-            <div className="suggestion-list">
-              {SUGGESTIONS.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  onClick={() => updateText(suggestion)}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          </section>
+          <details className="quick-suggestions quick-suggestions--collapsible">
+            <summary id="suggestion-title">Từ/cụm từ có thể thử ({suggestions.length})</summary>
+            <p className="suggestion-explainer">
+              Danh sách chỉ lấy từ Từ điển SignBridge và các ký hiệu đã có dữ liệu chuyển động cho avatar.
+              Không lấy gợi ý từ nguồn ngoài. Kết quả vẫn đang thử nghiệm.
+            </p>
+            {suggestionStatus === 'loading' && <p className="suggestion-feedback" role="status">Đang tải từ có sẵn…</p>}
+            {suggestionStatus === 'error' && <div>
+              <p className="suggestion-feedback" role="alert">Chưa tải được danh sách từ SignBridge, không dùng gợi ý thay thế.</p>
+              <button className="suggestion-retry" type="button" onClick={() => { setSuggestionStatus('loading'); setSuggestionAttempt(value => value + 1) }}>Tải lại gợi ý</button>
+            </div>}
+            {suggestionStatus === 'ready' && <>
+              <label className="suggestion-search" htmlFor="sign-suggestion-search">
+                Tìm trong danh sách từ có sẵn
+                <input id="sign-suggestion-search" type="search" value={suggestionSearch}
+                  placeholder="Tìm từ muốn xem" onChange={event => setSuggestionSearch(event.target.value)} />
+              </label>
+              <p className="suggestion-feedback" role="status">
+                {visibleSuggestions.length} / {suggestions.length} từ/cụm từ đang hiển thị
+              </p>
+              {visibleSuggestions.length === 0
+                ? <p className="suggestion-feedback">Chưa có từ phù hợp trong các ký hiệu đã có chuyển động.</p>
+                : <div className="suggestion-list">
+                    {visibleSuggestions.map((suggestion) => (
+                      <button key={suggestion} type="button" onClick={() => updateText(suggestion)}>
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>}
+            </>}
+          </details>
 
           <button
             className="convert-button"
@@ -293,6 +377,20 @@ function TextToSignContent({
               : 'Chuyển thành ký hiệu'}
           </button>
         </form>
+
+        {vslPreview && (
+          <section className="vsl-preview" aria-labelledby="vsl-preview-title">
+            <h2 id="vsl-preview-title">Bản cú pháp ký hiệu theo mẫu</h2>
+            <p className="vsl-preview__source"><strong>Tiếng Việt:</strong> {text.trim()}</p>
+            <p className="vsl-preview__output"><strong>Cú pháp dùng để tra ký hiệu:</strong> {vslPreview}</p>
+            {translationMatch === 'draft-pattern' && (
+              <p role="status" className="translation-warning">
+                Cú pháp ghép thử nghiệm: đã lược bỏ từ nối nhưng giữ người đồng hành. Chưa được chuyên gia VSL thẩm định.
+              </p>
+            )}
+            <p className="suggestion-feedback">Chuyển theo cặp câu trong bộ dữ liệu hoặc theo đúng một mục ký hiệu đã có motion. Chưa bảo đảm đúng ngữ pháp VSL ngoài bộ mẫu.</p>
+          </section>
+        )}
 
         {state === 'loading' && (
           <p role="status" style={{ fontSize: 13, marginTop: 16 }}>
@@ -351,6 +449,8 @@ function TextToSignContent({
                   phần sẵn sàng.
                 </p>
 
+                <details className="sequence-details">
+                  <summary>Hiện/ẩn chi tiết {result.sequence.length} thành phần</summary>
                 <ol
                   style={{
                     display: 'grid',
@@ -407,11 +507,19 @@ function TextToSignContent({
                     </li>
                   ))}
                 </ol>
+                </details>
+
+<p role="status" className="translation-warning">Nội dung có thể sai sót. Hãy kiểm tra kỹ trước khi sử dụng.</p>
+
+                {resolvedCount !== result.sequence.length && (
+                  <p role="status" className="suggestion-feedback">Một số ký hiệu chưa có chuyển động; không phát chuỗi thiếu thành phần để tránh hiểu sai.</p>
+                )}
 
                 <button
                   className="convert-button"
                   type="button"
                   onClick={openAvatar}
+                  disabled={resolvedCount !== result.sequence.length}
                 >
                   Mở trình phát avatar
                 </button>
@@ -423,6 +531,38 @@ function TextToSignContent({
                 )}
               </>
             )}
+          </section>
+        )}
+        {(state === 'error' || state === 'unavailable' || state === 'ready') && (
+          <section className="translation-correction-editor" aria-labelledby="translation-correction-heading">
+            <h2 id="translation-correction-heading">Đề xuất bản chỉnh sửa</h2>
+            <p>Bạn có thể tự sửa cú pháp ký hiệu nếu bản chuyển đổi chưa đúng hoặc chưa xử lý được. Bản sửa là đề xuất, chưa được xác nhận và không tự động phát avatar.</p>
+            <label htmlFor="translation-correction-draft">Cú pháp ký hiệu bạn đề xuất</label>
+            <textarea
+              id="translation-correction-draft"
+              maxLength={200}
+              value={correctionDraft}
+              placeholder="Nhập bản chuyển đổi bạn cho là phù hợp…"
+              onChange={(event) => { setCorrectionDraft(event.target.value); setCorrectionNotice('') }}
+            />
+            <div className="translation-correction-editor__actions">
+              <button
+                type="button"
+                disabled={!correctionDraft.trim() || !translationHistoryId || correctionSending}
+                onClick={() => void sendUserCorrection()}
+              >
+                {correctionSending ? 'Đang gửi…' : 'Gửi đề xuất chỉnh sửa'}
+              </button>
+              <button type="button" disabled={!correctionDraft.trim()} onClick={() => void copyUserCorrection()}>
+                Sao chép
+              </button>
+            </div>
+            {!translationHistoryId && (
+              <p className="translation-correction-editor__hint" role="status">
+                Backend hiện chưa ghi nhận được lượt dịch này nên chưa thể gửi đề xuất. Bạn vẫn có thể nhập và sao chép bản sửa. Khi API được cập nhật, hãy thử chuyển đổi lại để gửi.
+              </p>
+            )}
+            {correctionNotice && <p className="translation-correction-editor__notice" role="status">{correctionNotice}</p>}
           </section>
         )}
       </div>

@@ -1,0 +1,14 @@
+.translation-history { margin-top: 18px; padding: 14px; background: #fff; border: 1px solid #d7e3e0; border-radius: 13px; }
+.translation-history > summary { color: #0c6b61; font-weight: 700; cursor: pointer; min-height: 44px; align-content: center; }
+.translation-history__explain { color: #526a67; font-size: var(--sb-text-body); line-height: 1.65; }
+.translation-history__list { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+.translation-history__list li { border: 1px solid #dde9e6; border-radius: 10px; padding: 14px; }
+.translation-history__list p { margin: 8px 0; line-height: 1.55; overflow-wrap: anywhere; }
+.translation-history__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.translation-history button { cursor: pointer; border: 1px solid #badbd4; border-radius: 9px; padding: 10px 12px; color: #0c6b61; background: #fff; min-height: 44px; font: inherit; }
+.translation-history button:disabled { cursor: not-allowed; opacity: 0.5; }
+.translation-history__editor { margin-top: 16px; border-top: 1px solid #d7e3e0; padding-top: 16px; }
+.translation-history__editor label { display: block; font-weight: 600; margin-bottom: 8px; }
+.translation-history__editor textarea { display: block; width: 100%; min-height: 100px; box-sizing: border-box; padding: 10px; border: 1px solid #baccc7; border-radius: 9px; font: inherit; margin-bottom: 10px; }
+.translation-history__error { color: #b91c1c; }
+.translation-history button:focus-visible, .translation-history summary:focus-visible { outline: 3px solid #0c756b; outline-offset: 2px; }

@@ -12,6 +12,7 @@ from app.models.learning import LearningProgress
 from app.models.recognition import RecognitionFeedback
 from app.models.usage import UsageDaily
 from app.models.user import AuthSession, User, UserToken
+from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote
 
 __all__ = [
     "Base",
@@ -21,4 +22,5 @@ __all__ = [
     "PointLedger", "RewardRedemption", "PreprocessingVersion",
     "DatasetVersion", "DatasetItem", "ModelVersion",
     "LearningProgress", "RecognitionFeedback", "UsageDaily",
+    "TranslationHistory", "TranslationProposal", "TranslationVote",
 ]

@@ -23,15 +23,18 @@ import {
   type RecognitionFeedbackSubmission,
 } from '../recognition.feedback'
 
+import { convertVslToVietnamese } from '../../text-to-sign/vsl-simplifier'
+
 import '../recognition.css'
 
-type TextMode = 'standard' | 'simplified'
+type TextMode = 'gloss' | 'standard' | 'simplified'
 type FeedbackChoice = 'correct' | 'incorrect' | null
 type FeedbackPhase = 'idle' | 'sending' | 'failed' | 'blocked' | 'expired'
 
 const TEXT_MODE_LABELS: Record<TextMode, string> = {
-  standard: 'Bản chuẩn',
-  simplified: 'Bản đơn giản',
+  gloss: 'Chuỗi ký hiệu gốc',
+  standard: 'Tiếng Việt chuẩn',
+  simplified: 'Tiếng Việt dễ hiểu',
 }
 
 const STATE_LABELS: Record<RecognitionRuntimeState, string> = {
@@ -140,147 +143,82 @@ function RecognitionTextOutput({
   result: RecognitionResult
   fontSize: number
 }) {
-  const [mode, setMode] = useState<TextMode>('standard')
+  const [mode, setMode] = useState<TextMode>('gloss')
+  const [datasetStandard, setDatasetStandard] = useState<string | null>(null)
+  const [lookupFinished, setLookupFinished] = useState(false)
 
-  const standardText =
-    result.normalization === 'available' ? result.textStandard : null
+  const rawText = result.rawTokens.length > 0
+    ? result.rawTokens.join(' ')
+    : result.signName ?? ''
 
-  const simplifiedText =
-    result.normalization === 'available' ? result.textSimplified : null
+  // No inferred sentence generation: only exact, unambiguous dataset pairs.
+  useEffect(() => {
+    if (!rawText || result.textStandard) return
+    const controller = new AbortController()
+    void convertVslToVietnamese(rawText, controller.signal)
+      .then(value => {
+        if (controller.signal.aborted) return
+        setDatasetStandard(value)
+        setLookupFinished(true)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLookupFinished(true)
+      })
+    return () => controller.abort()
+  }, [rawText, result.textStandard])
 
-  const selectedText =
-    mode === 'standard' ? standardText : simplifiedText
-
-  const otherMode: TextMode =
-    mode === 'standard' ? 'simplified' : 'standard'
-
-  const otherText =
-    mode === 'standard' ? simplifiedText : standardText
-
-  const displayedText = selectedText ?? otherText
-  const displayedMode = selectedText ? mode : otherMode
-  const hasNormalizedText = Boolean(standardText || simplifiedText)
-
-  const normalizationMessage =
-    result.normalization === 'failed'
-      ? 'Chưa chuẩn hóa được văn bản. Hiển thị token gốc nếu có.'
-      : result.normalization === 'unavailable'
-        ? 'Chức năng chuẩn hóa chưa sẵn sàng. Hiển thị token gốc nếu có.'
-        : !hasNormalizedText
-          ? 'Chưa có dữ liệu văn bản đã chuẩn hóa.'
-          : null
+  const singleLabel = result.rawTokens.length <= 1 ? result.signName : null
+  const texts: Record<TextMode, string | null> = {
+    gloss: rawText || null,
+    standard: result.textStandard || datasetStandard || singleLabel,
+    simplified: result.textSimplified,
+  }
+  const options: Array<{ value: TextMode; label: string }> = [
+    { value: 'gloss', label: 'Ký hiệu gốc' },
+    { value: 'standard', label: 'Tiếng Việt chuẩn' },
+    { value: 'simplified', label: 'Tiếng Việt dễ hiểu' },
+  ]
+  const selected = texts[mode]
 
   return (
-    <section
-      className="result-feedback"
-      aria-labelledby="recognition-text-title"
-    >
-      <h3 id="recognition-text-title">Văn bản</h3>
-
-      <div
-        role="group"
-        aria-label="Chọn cách hiển thị văn bản"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-          gap: 10,
-        }}
-      >
-        {(['standard', 'simplified'] as const).map((option) => (
-          <button
-            key={option}
-            className="result-retry-button"
-            type="button"
-            aria-pressed={mode === option}
-            disabled={!hasNormalizedText}
-            onClick={() => setMode(option)}
-            style={{
-              marginTop: 0,
-              minHeight: 42,
-              background: mode === option ? '#0c756b' : '#ffffff',
-              color: mode === option ? '#ffffff' : '#0c756b',
-              opacity: hasNormalizedText ? 1 : 0.5,
-              cursor: hasNormalizedText ? 'pointer' : 'not-allowed',
-            }}
-          >
-            {TEXT_MODE_LABELS[option]}
+    <section className="result-feedback" aria-labelledby="recognition-text-title">
+      <h3 id="recognition-text-title">Chọn loại văn bản</h3>
+      <p className="feedback-message" style={{ fontSize, lineHeight: 1.7 }}>
+        Kết quả ký hiệu gốc luôn có thể xem. Tiếng Việt chuẩn dùng nhãn của một ký hiệu hoặc
+        cặp câu có trong bộ dữ liệu đã đối chiếu; bản dễ hiểu chỉ hiện khi có bộ chuẩn hóa hỗ trợ.
+        Không suy diễn câu hoàn chỉnh từ một ký hiệu nhận diện đơn lẻ.
+      </p>
+      <div role="group" aria-label="Chọn loại văn bản" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {options.map(option => (
+          <button key={option.value} className="result-retry-button" type="button"
+            aria-pressed={mode === option.value} onClick={() => setMode(option.value)}
+            style={{ marginTop: 0, minHeight: 44, width: 'auto', flex: '1 1 130px',
+              background: mode === option.value ? '#0c756b' : '#ffffff',
+              color: mode === option.value ? '#ffffff' : '#0c756b' }}>
+            {option.label}
           </button>
         ))}
       </div>
-
-      {normalizationMessage && (
-        <p
-          className="feedback-message"
-          role="status"
-          style={{ fontSize, lineHeight: 1.7 }}
-        >
-          {normalizationMessage}
-        </p>
-      )}
-
-      {displayedText ? (
-        <>
-          {!selectedText && (
-            <p
-              className="feedback-message"
-              role="status"
-              style={{ fontSize, lineHeight: 1.7 }}
-            >
-              Chưa có {TEXT_MODE_LABELS[mode].toLowerCase()}.
-              {' '}Đang hiển thị{' '}
-              {TEXT_MODE_LABELS[displayedMode].toLowerCase()}.
-            </p>
-          )}
-
-          <div
-            style={{
-              marginTop: 12,
-              padding: 14,
-              border: '1px solid #d7e3e0',
-              borderRadius: 12,
-              background: '#ffffff',
-            }}
-          >
-            <span style={{ color: '#657a77', fontSize }}>
-              {TEXT_MODE_LABELS[displayedMode]}
-            </span>
-
-            <p
-              style={{
-                margin: '8px 0 0',
-                color: '#102321',
-                fontSize,
-                lineHeight: 1.7,
-                whiteSpace: 'pre-wrap',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {displayedText}
-            </p>
-          </div>
-
-          {result.rawTokens.length > 0 && (
-            <details style={{ marginTop: 12, fontSize }}>
-              <summary>Xem token gốc</summary>
-
-              <RawTokens
-                tokens={result.rawTokens}
-                fontSize={fontSize}
-              />
-            </details>
-          )}
-        </>
-      ) : (
-        <div style={{ marginTop: 14 }}>
-          <strong style={{ fontSize }}>
-            Token gốc — chưa chuẩn hóa
-          </strong>
-
-          <RawTokens
-            tokens={result.rawTokens}
-            fontSize={fontSize}
-          />
-        </div>
+      <div style={{ marginTop: 12, padding: 14, border: '1px solid #d7e3e0', borderRadius: 12, background: '#ffffff' }}>
+        <span style={{ color: '#657a77', fontSize }}>{TEXT_MODE_LABELS[mode]}</span>
+        {selected ? (
+          <p style={{ margin: '8px 0 0', color: '#102321', fontSize, lineHeight: 1.7,
+            whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{selected}</p>
+        ) : (
+          <p role="status" style={{ fontSize, lineHeight: 1.7, margin: '8px 0 0' }}>
+            {mode === 'simplified'
+              ? 'Chưa có bản tiếng Việt dễ hiểu đã được chuẩn hóa cho kết quả này.'
+              : mode === 'standard' && !lookupFinished && !result.textStandard
+                ? 'Đang kiểm tra cặp câu chuẩn trong bộ dữ liệu…'
+                : 'Chưa có bản tiếng Việt chuẩn được xác nhận cho kết quả này.'}
+          </p>
+        )}
+      </div>
+      {result.rawTokens.length > 0 && (
+        <details style={{ marginTop: 12, fontSize }}>
+          <summary>Xem từng token nhận diện</summary>
+          <RawTokens tokens={result.rawTokens} fontSize={fontSize} />
+        </details>
       )}
     </section>
   )
