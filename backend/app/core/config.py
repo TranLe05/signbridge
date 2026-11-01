@@ -73,6 +73,20 @@ class Settings(BaseSettings):
     LOG_REDACT: bool = True
     USAGE_API_FLUSH_EVERY: int = 100       # 0 = tắt đếm request API
 
+    # Asset động tác (pose JSON) và avatar
+    ASSET_PUBLIC_BASE_URL: str = ""          # CDN/bucket công khai CHỈ chứa motions/ và avatars/. Trống = URL ký có hạn
+    ASSET_URL_TTL_SECONDS: int = Field(default=3600, ge=60, le=86400)
+    AVATAR_GLB_KEY: str = ""                 # vd avatars/harry/v1/harry.glb
+    AVATAR_VERSION: str = ""
+
+
+    VNPAY_TMN_CODE: str = ""
+    VNPAY_HASH_SECRET: str = ""
+    VNPAY_PAYMENT_URL: str = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+    VNPAY_RETURN_URL: str = "http://localhost:5173/payment-result"
+
+
+
     @staticmethod
     def _csv(value: str) -> List[str]:
         return [item.strip() for item in value.split(",") if item.strip()]

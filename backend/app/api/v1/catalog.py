@@ -9,6 +9,7 @@ from app.core.errors import NotFoundError
 from app.db.database import get_db
 from app.models.catalog import MotionAsset, Sign, SignCategory
 from app.schemas.catalog import CategoryOut, MotionOut, SignDetail, SignListItem
+from app.services import storage_service
 
 router = APIRouter(tags=["dictionary"])
 
@@ -53,6 +54,7 @@ def _to_motion_out(motion: MotionAsset) -> MotionOut:
         face_track=motion.face_track,
         validation_status=motion.validation_status,
         format_meta=motion.format_meta,
+        asset_url=storage_service.asset_url(motion.asset_uri),
     )
 
 

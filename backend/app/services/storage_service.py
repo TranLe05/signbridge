@@ -65,3 +65,51 @@ def head_object(key: str) -> dict | None:
     except BotoCoreError as exc:
         logger.error("head_object failed: %s", type(exc).__name__)
         raise AppError(503, ErrorCode.SERVICE_UNAVAILABLE, "Storage service is not available") from exc
+
+
+def put_object(
+    key: str,
+    body: bytes,
+    content_type: str,
+    cache_control: str | None = None,
+    content_encoding: str | None = None,
+) -> None:
+    extra: dict = {}
+    if cache_control:
+        extra["CacheControl"] = cache_control
+    if content_encoding:
+        extra["ContentEncoding"] = content_encoding
+    try:
+        _internal_client().put_object(
+            Bucket=settings.S3_BUCKET, Key=key, Body=body, ContentType=content_type, **extra
+        )
+    except (BotoCoreError, ClientError) as exc:
+        logger.error("put_object failed: %s", type(exc).__name__)
+        raise AppError(503, ErrorCode.SERVICE_UNAVAILABLE, "Storage service is not available") from exc
+
+
+def presign_get(key: str, ttl_seconds: int) -> str:
+    return _signing_client().generate_presigned_url(
+        "get_object", Params={"Bucket": settings.S3_BUCKET, "Key": key}, ExpiresIn=ttl_seconds
+    )
+
+
+def asset_url(key: str | None) -> str | None:
+    """URL để trình duyệt tải asset (pose JSON, avatar).
+
+    Không bao giờ ném lỗi: ký URL thất bại thì trả None, để một lỗi storage
+    không làm hỏng cả API danh mục từ vựng."""
+    if not key:
+        return None
+    if "://" in key:  # mock://... hoặc URL tuyệt đối: giữ nguyên
+        return key
+    base = settings.ASSET_PUBLIC_BASE_URL.strip().rstrip("/")
+    if base:
+        return f"{base}/{key}"
+    try:
+        return presign_get(key, settings.ASSET_URL_TTL_SECONDS)
+    except Exception:
+        logger.warning("could not build asset url")
+        return None
+
+    
