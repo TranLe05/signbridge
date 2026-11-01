@@ -19,6 +19,9 @@ interface LoginErrors {
 const PROTECTED_PATHS = [
   '/home',
   '/settings',
+  '/plans',
+  '/profile',
+  '/learning/progress',
   '/flashcards',
   '/contribute',
   '/camera',
@@ -43,7 +46,10 @@ function getSafeReturnPath(state: unknown): string {
     !path.startsWith('/') ||
     path.startsWith('//') ||
     path.includes('\\') ||
-    /[\u0000-\u001F\u007F]/.test(path)
+    Array.from(path).some((character) => {
+      const code = character.charCodeAt(0)
+      return code <= 31 || code === 127
+    })
   ) {
     return '/home'
   }

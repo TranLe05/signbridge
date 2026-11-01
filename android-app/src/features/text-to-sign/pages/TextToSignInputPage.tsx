@@ -8,6 +8,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import { ExperimentalNotice } from '../components/ExperimentalNotice'
 import {
   resolveTextToSign,
   TEXT_TO_SIGN_MAX_LENGTH,
@@ -207,6 +208,8 @@ function TextToSignContent({
 
           <h1>Văn bản → Ký hiệu</h1>
         </header>
+
+        <ExperimentalNotice />
 
         <form
           className="text-to-sign-form"

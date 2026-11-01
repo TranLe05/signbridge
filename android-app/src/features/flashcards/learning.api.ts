@@ -64,7 +64,7 @@ function hasString(value: unknown): value is string {
 function isNonnegativeNumber(value: unknown): value is number {
   return (
     typeof value === 'number' &&
-    Number.isInteger(value) &&
+    Number.isSafeInteger(value) &&
     value >= 0
   )
 }
@@ -160,7 +160,7 @@ function isProgressItem(
     typeof value.remembered === 'boolean' &&
     (
       value.lastReviewedAt === null ||
-      typeof value.lastReviewedAt === 'string'
+      (hasString(value.lastReviewedAt) && Number.isFinite(Date.parse(value.lastReviewedAt)))
     )
   )
 }
@@ -180,8 +180,10 @@ function isProgress(
     isNonnegativeNumber(summary.rememberedSigns) &&
     isNonnegativeNumber(summary.correctAnswers) &&
     isNonnegativeNumber(summary.incorrectAnswers) &&
+    summary.rememberedSigns <= summary.studiedSigns &&
     Array.isArray(value.items) &&
-    value.items.every(isProgressItem)
+    value.items.every(isProgressItem) &&
+    new Set(value.items.map(item => item.signId)).size === value.items.length
   )
 }
 
@@ -268,7 +270,8 @@ async function requestLearning<T>(
     )
 
     if (response.status === 401) {
-      throw new AuthExpiredError()
+      // Không tự gửi lại POST: tránh ghi đáp án/đánh giá trùng.
+      if (method !== 'GET') throw new AuthExpiredError()
       const renewed = await recoverAuthSessionAfter401(
         session.accessToken,
       )
@@ -306,7 +309,7 @@ async function requestLearning<T>(
 
     if (!response.ok) {
       throw new Error(
-        `Learning API gặp lỗi (${response.status}).`,
+        `Không tải được dữ liệu ôn tập (${response.status}).`,
       )
     }
 
@@ -330,18 +333,21 @@ async function requestLearning<T>(
     if (timedOut) {
       throw new Error(
         'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+        { cause: error },
       )
     }
 
     if (error instanceof TypeError) {
       throw new Error(
-        'Không kết nối được Learning API. Kiểm tra mạng.',
+        'Không kết nối được máy chủ. Kiểm tra mạng.',
+        { cause: error },
       )
     }
 
     if (error instanceof SyntaxError) {
       throw new Error(
         'Máy chủ trả về dữ liệu JSON không hợp lệ.',
+        { cause: error },
       )
     }
 

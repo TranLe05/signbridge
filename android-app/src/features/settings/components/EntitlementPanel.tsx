@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Star } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { AsyncState } from '../../../components/feedback/AsyncState'
 import { AuthExpiredError } from '../../auth/auth.service'
@@ -53,7 +53,7 @@ function GrantRow({
   )
 }
 
-export function EntitlementPanel() {
+export function EntitlementPanel({ showPlansLink = true }: { showPlansLink?: boolean }) {
   const navigate = useNavigate()
 
   const [state, setState] = useState<LoadState>('loading')
@@ -63,10 +63,6 @@ export function EntitlementPanel() {
 
   useEffect(() => {
     const controller = new AbortController()
-
-    setState('loading')
-    setData(null)
-    setMessage('')
 
     async function load() {
       try {
@@ -132,7 +128,12 @@ export function EntitlementPanel() {
           action={state === 'error'
             ? {
                 label: 'Thử tải lại',
-                onClick: () => setRetry((value) => value + 1),
+                onClick: () => {
+                  setState('loading')
+                  setData(null)
+                  setMessage('')
+                  setRetry((value) => value + 1)
+                },
               }
             : undefined}
         />
@@ -170,10 +171,15 @@ export function EntitlementPanel() {
                 : `${data.contributionPoints} điểm`}
             </span>
           </div>
-          <button className="catalog-button" type="button" onClick={() => setRetry(value => value + 1)}>
-            Cập nhật gói
+          <button className="catalog-button" type="button" onClick={() => { setState('loading'); setData(null); setMessage(''); setRetry(value => value + 1) }}>
+            Tải lại quyền sử dụng
           </button>
         </div>
+      )}
+      {showPlansLink && (
+        <Link className="catalog-button" to="/plans" style={{ display: 'flex', justifyContent: 'center', marginTop: 12 }}>
+          Xem các gói sử dụng
+        </Link>
       )}
     </section>
   )

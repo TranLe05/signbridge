@@ -75,11 +75,6 @@ export function ReviewContributionPage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    setResult({
-      key: requestKey,
-      status: 'loading',
-    })
-
     async function loadTask() {
       try {
         const task = await getNextContributionReview(

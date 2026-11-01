@@ -59,15 +59,14 @@ export function DictionaryPage() {
     message: '',
   })
 
-  useEffect(() => {
+  const [previousQuery, setPreviousQuery] = useState(query)
+  if (previousQuery !== query) {
+    setPreviousQuery(query)
     setSearchText(query)
-  }, [query])
+  }
 
   useEffect(() => {
     const controller = new AbortController()
-
-    setCategoryStatus('loading')
-    setCategories([])
 
     async function loadCategories() {
       try {
@@ -91,13 +90,6 @@ export function DictionaryPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-
-    setSignsState({
-      key: requestKey,
-      status: 'loading',
-      result: null,
-      message: '',
-    })
 
     async function loadSigns() {
       try {
@@ -258,7 +250,11 @@ export function DictionaryPage() {
             description="Bạn vẫn có thể tìm kiếm ký hiệu."
             action={{
               label: 'Tải lại chủ đề',
-              onClick: () => setCategoryRetry((value) => value + 1),
+              onClick: () => {
+                setCategoryStatus('loading')
+                setCategories([])
+                setCategoryRetry((value) => value + 1)
+              },
             }}
           />
         )}

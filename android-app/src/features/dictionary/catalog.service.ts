@@ -158,16 +158,18 @@ async function requestCatalog(
     if (controller.signal.aborted) {
       throw new Error(
         'Máy chủ phản hồi quá lâu. Vui lòng thử lại.',
+        { cause: error },
       )
     }
 
     if (error instanceof SyntaxError) {
-      throw new Error('Dữ liệu từ điển trả về không hợp lệ.')
+      throw new Error('Dữ liệu từ điển trả về không hợp lệ.', { cause: error })
     }
 
     if (error instanceof TypeError) {
       throw new Error(
         'Không kết nối được máy chủ. Vui lòng kiểm tra mạng.',
+        { cause: error },
       )
     }
 

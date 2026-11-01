@@ -46,7 +46,7 @@ export function SelectControl({
   useEffect(() => {
     if (open) optionRefs.current[active]?.scrollIntoView?.({ block: 'nearest' })
   }, [open, active])
-  useEffect(() => { if (blocked) setOpen(false) }, [blocked])
+  if ((blocked || readOnly) && open) setOpen(false)
 
   function show() {
     setActive(selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : enabled[0] ?? 0)

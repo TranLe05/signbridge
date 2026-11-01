@@ -32,8 +32,6 @@ export function ProtectedRoute() {
   useEffect(() => {
     let active = true
 
-    setState({ status: 'loading' })
-
     async function restoreSession() {
       try {
         const session = await ensureAuthSession()
@@ -82,6 +80,7 @@ export function ProtectedRoute() {
     )
 
     const timer = window.setTimeout(() => {
+      setState({ status: 'loading' })
       setAttempt((current) => current + 1)
     }, delay)
 
@@ -101,6 +100,7 @@ export function ProtectedRoute() {
         return
       }
 
+      setState({ status: 'loading' })
       setAttempt((current) => current + 1)
     }
 
@@ -115,6 +115,7 @@ export function ProtectedRoute() {
   useEffect(() => {
     function handleVisibilityChange() {
       if (document.visibilityState === 'visible') {
+        setState({ status: 'loading' })
         setAttempt((current) => current + 1)
       }
     }

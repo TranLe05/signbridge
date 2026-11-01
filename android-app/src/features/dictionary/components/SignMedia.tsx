@@ -11,6 +11,15 @@ interface SignMediaProps {
 }
 
 export function SignMedia({ sign }: SignMediaProps) {
+  return (
+    <SignMediaContent
+      key={JSON.stringify([sign.id, sign.key, sign.region])}
+      sign={sign}
+    />
+  )
+}
+
+function SignMediaContent({ sign }: SignMediaProps) {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [mappingError, setMappingError] = useState('')
@@ -39,11 +48,6 @@ export function SignMedia({ sign }: SignMediaProps) {
   useEffect(() => {
     const controller = new AbortController()
     let active = true
-
-    setLoading(true)
-    setVideoUrl(null)
-    setMappingError('')
-    setVideoError(false)
 
     async function load() {
       try {
@@ -111,6 +115,10 @@ export function SignMedia({ sign }: SignMediaProps) {
                 className="catalog-button"
                 type="button"
                 onClick={() => {
+                  setLoading(true)
+                  setVideoUrl(null)
+                  setMappingError('')
+                  setVideoError(false)
                   setMappingAttempt((current) => current + 1)
                 }}
               >

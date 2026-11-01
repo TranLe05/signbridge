@@ -59,8 +59,6 @@ function PracticeLoader({ deckId }: { deckId: string }) {
     const controller = new AbortController()
     let active = true
 
-    setState({ status: 'loading' })
-
     async function loadPractice() {
       try {
         const data = await getLearningPractice(
@@ -259,6 +257,8 @@ function PracticeQuestion({
   const [mediaReady, setMediaReady] = useState(false)
   const [answerPending, setAnswerPending] = useState(false)
   const [reviewPending, setReviewPending] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [completed, setCompleted] = useState(false)
   const [feedback, setFeedback] =
     useState<AnswerFeedback | null>(null)
   const [answerError, setAnswerError] = useState('')
@@ -293,6 +293,7 @@ function PracticeQuestion({
     if (!selectedOption) return
 
     submittedRef.current = true
+    setSubmitted(true)
     setAnswerPending(true)
     setAnswerError('')
 
@@ -367,6 +368,7 @@ function PracticeQuestion({
       }
 
       completedRef.current = true
+      setCompleted(true)
 
       // Chỉ ghi nhận hoàn thành sau khi BE đã lưu review.
       onComplete({
@@ -432,7 +434,7 @@ function PracticeQuestion({
               type="button"
               disabled={
                 !mediaReady ||
-                submittedRef.current ||
+                submitted ||
                 answerPending
               }
               aria-pressed={
@@ -511,7 +513,7 @@ function PracticeQuestion({
                 type="button"
                 disabled={
                   reviewPending ||
-                  completedRef.current
+                  completed
                 }
                 onClick={() => {
                   void finishQuestion(false)
@@ -525,7 +527,7 @@ function PracticeQuestion({
                 type="button"
                 disabled={
                   reviewPending ||
-                  completedRef.current
+                  completed
                 }
                 onClick={() => {
                   void finishQuestion(true)

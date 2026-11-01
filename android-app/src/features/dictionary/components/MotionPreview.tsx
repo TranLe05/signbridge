@@ -54,7 +54,7 @@ export function MotionPreview({
       ) : null}
 
       <MotionStage
-        key={region}
+        key={JSON.stringify([region, motions])}
         motions={motions}
         region={region}
         createDriver={createDriver}
@@ -84,6 +84,18 @@ function MotionStage({
   const [isPlaying, setIsPlaying] = useState(false)
   const [speed, setSpeed] = useState<MotionSpeed>(1)
 
+  function releasePlayback() {
+    const playback = playbackRef.current
+    playbackRef.current = null
+
+    try {
+      playback?.dispose()
+    } catch {
+      // Không để lỗi giải phóng player làm hỏng màn hình.
+    }
+  }
+
+
   useEffect(() => {
     onReadyChange?.(state.status === 'available')
   }, [state.status, onReadyChange])
@@ -91,10 +103,6 @@ function MotionStage({
   useEffect(() => {
     const controller = new AbortController()
     let active = true
-
-    setState({ status: 'loading' })
-    setIsPlaying(false)
-    setSpeed(1)
 
     async function prepareMotion() {
       try {
@@ -145,16 +153,6 @@ function MotionStage({
     }
   }, [motions, region, createDriver, attempt])
 
-  function releasePlayback() {
-    const playback = playbackRef.current
-    playbackRef.current = null
-
-    try {
-      playback?.dispose()
-    } catch {
-      // Không để lỗi giải phóng player làm hỏng màn hình.
-    }
-  }
 
   function control(action: (playback: MotionPlayback) => void) {
     const playback = playbackRef.current
@@ -209,6 +207,8 @@ function MotionStage({
             type="button"
             onClick={() => {
               setState({ status: 'loading' })
+              setIsPlaying(false)
+              setSpeed(1)
               setAttempt((current) => current + 1)
             }}
           >

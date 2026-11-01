@@ -1,0 +1,21 @@
+.settings-overview { gap: 24px; }
+.settings-overview .settings-header { margin-bottom: 0; }
+.settings-overview > .logout-button { margin-top: 0; }
+.settings-detail { gap: 20px; }
+.settings-detail > .settings-section { margin-top: 0; }
+.settings-menu { overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.settings-menu__link { display: grid; grid-template-columns: 20px minmax(0, 1fr) 19px; align-items: center; gap: 14px; min-height: 60px; padding: 16px; color: var(--primary); font-size: var(--sb-text-control); }
+.settings-menu__link + .settings-menu__link { border-top: 1px solid var(--border); }
+.settings-menu__link span { color: #102321; font-weight: 500; overflow-wrap: anywhere; }
+.settings-menu__link:hover { background: #edf6f3; }
+.settings-menu__link:focus-visible { outline: 3px solid var(--primary); outline-offset: -4px; border-radius: 10px; }
+.settings-detail__header { display: flex; align-items: center; gap: 8px; }
+.settings-detail__header h1 { margin: 0; min-width: 0; font-size: var(--sb-text-title); overflow-wrap: anywhere; }
+.settings-detail__header h1:focus { outline: none; }
+.settings-detail__back { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 50%; color: var(--primary); }
+.settings-detail-card { padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); font-size: var(--sb-text-body); line-height: 1.7; }
+.settings-detail-card h2 { margin: 0 0 12px; font-size: var(--sb-text-section); }
+.settings-detail-card p { color: var(--muted); overflow-wrap: anywhere; }
+.settings-detail-card summary { cursor: pointer; min-height: 44px; align-content: center; font-size: var(--sb-text-control); }
+.settings-detail__link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.settings-detail__back:focus-visible, .settings-detail__link:focus-visible, .settings-detail-card summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }

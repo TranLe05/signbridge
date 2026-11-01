@@ -1,59 +1,22 @@
-import { SelectControl } from '../../../components/forms/SelectControl'
-import { getRecognitionAdapter } from '../../recognition/recognition.adapter'
-import { useCameraPermission } from '../use-camera-permission'
 import { useEffect, useRef, useState } from 'react'
-import {
-  Camera,
-  Captions,
-  ChevronRight,
-  Cpu,
-  Gauge,
-  HandHeart,
-  Info,
-  LogOut,
-  ShieldCheck,
-  Type,
-} from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { ChevronRight, HandHeart, Info, LogOut, ShieldCheck, SlidersHorizontal, Star } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 
-import packageManifest from '../../../../package.json?raw'
 import { AppScreen } from '../../../components/layout/AppScreen'
-import {
-  AuthExpiredError,
-  getCurrentUser,
-  logout,
-} from '../../auth/auth.service'
+import { AuthExpiredError, getCurrentUser, logout } from '../../auth/auth.service'
 import type { AuthUser } from '../../auth/auth.type'
-import {
-  ACCESSIBILITY_STORAGE_KEY,
-  getAccessibilityFontSize,
-  loadAccessibilityPreferences,
-  saveAccessibilityPreferences,
-  type AccessibilityPreferences,
-} from '../accessibility.preferences'
-import { EntitlementPanel } from '../components/EntitlementPanel'
 
 import '../settings.css'
+import '../settings-navigation.css'
+import '../../profile/profile.css'
 
-function readAppVersion(): string {
-  try {
-    const metadata: unknown = JSON.parse(packageManifest)
-
-    if (
-      typeof metadata === 'object' &&
-      metadata !== null &&
-      'version' in metadata &&
-      typeof metadata.version === 'string' &&
-      metadata.version.trim()
-    ) {
-      return metadata.version
-    }
-  } catch {
-    // Dùng trạng thái chưa xác định nếu metadata không hợp lệ.
-  }
-
-  return 'Chưa xác định'
-}
+const settingsLinks = [
+  { to: '/settings/display', label: 'Hiển thị và phát lại', icon: SlidersHorizontal },
+  { to: '/plans', label: 'Gói sử dụng', icon: Star },
+  { to: '/contribute', label: 'Đóng góp cộng đồng', icon: HandHeart },
+  { to: '/settings/privacy', label: 'Quyền riêng tư', icon: ShieldCheck },
+  { to: '/settings/about', label: 'Thông tin ứng dụng', icon: Info },
+]
 
 function getInitials(user: AuthUser): string {
   const name = user.displayName?.trim()
@@ -70,21 +33,13 @@ function getInitials(user: AuthUser): string {
     .toLocaleUpperCase('vi-VN')
 }
 
-const APP_VERSION = readAppVersion()
-
 export function SettingsPage() {
   const navigate = useNavigate()
-  const cameraPermission = useCameraPermission()
-  const processingMode = getRecognitionAdapter()?.processingMode
 
   const [user, setUser] = useState<AuthUser | null>(null)
   const [profileLoading, setProfileLoading] = useState(true)
   const [profileError, setProfileError] = useState('')
   const [profileRetry, setProfileRetry] = useState(0)
-
-  const [preferences, setPreferences] =
-    useState(loadAccessibilityPreferences)
-  const [preferencesError, setPreferencesError] = useState('')
 
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
@@ -102,10 +57,6 @@ export function SettingsPage() {
 
   useEffect(() => {
     let active = true
-
-    setProfileLoading(true)
-    setProfileError('')
-    setUser(null)
 
     async function loadProfile() {
       try {
@@ -136,37 +87,6 @@ export function SettingsPage() {
       active = false
     }
   }, [profileRetry, navigate])
-
-  useEffect(() => {
-    function handleStorage(event: StorageEvent) {
-      if (
-        event.key === ACCESSIBILITY_STORAGE_KEY ||
-        event.key === null
-      ) {
-        setPreferences(loadAccessibilityPreferences())
-        setPreferencesError('')
-      }
-    }
-
-    window.addEventListener('storage', handleStorage)
-
-    return () => {
-      window.removeEventListener('storage', handleStorage)
-    }
-  }, [])
-
-  function updatePreferences(next: AccessibilityPreferences) {
-    try {
-      saveAccessibilityPreferences(next)
-      setPreferences(next)
-      setPreferencesError('')
-    } catch {
-      setPreferencesError(
-        'Trình duyệt không lưu được cài đặt. ' +
-          'Vui lòng kiểm tra quyền lưu trữ rồi thử lại.',
-      )
-    }
-  }
 
   async function handleLogout() {
     if (logoutBusyRef.current) return
@@ -201,10 +121,8 @@ export function SettingsPage() {
 
   return (
     <AppScreen activeNavigation="profile">
-      <div className="settings-page">
-        <header className="settings-header">
-          <h1>Tài khoản &amp; Cài đặt</h1>
-        </header>
+      <div className="settings-page settings-overview">
+        <header className="settings-header"><h1>Tài khoản</h1></header>
 
         <section
           className="profile-card"
@@ -221,13 +139,18 @@ export function SettingsPage() {
                 className="logout-button"
                 type="button"
                 disabled={loggingOut}
-                onClick={() => setProfileRetry((value) => value + 1)}
+                onClick={() => {
+                  setProfileLoading(true)
+                  setProfileError('')
+                  setUser(null)
+                  setProfileRetry(value => value + 1)
+                }}
               >
                 Thử tải lại
               </button>
             </div>
           ) : user ? (
-            <>
+            <Link className="profile-card__edit" to="/profile" aria-label="Sửa hồ sơ">
               <div className="profile-avatar" aria-hidden="true">
                 {getInitials(user)}
               </div>
@@ -238,264 +161,25 @@ export function SettingsPage() {
                 </strong>
                 <span>{user.email}</span>
                 <span>
-                  {user.emailVerified
-                    ? 'Email đã xác thực'
-                    : 'Email chưa xác thực'}
+                  Sửa hồ sơ
                 </span>
               </div>
-            </>
+              <ChevronRight size={20} aria-hidden="true" />
+            </Link>
           ) : (
             <p>Chưa có thông tin tài khoản.</p>
           )}
         </section>
 
-        <section
-          className="settings-section"
-          aria-labelledby="experience-title"
-        >
-          <h2 id="experience-title">Quyền và trải nghiệm</h2>
-
-          <div className="settings-list">
-            <div className="setting-item">
-              <span className="setting-item__icon" aria-hidden="true">
-                <Camera size={19} />
-              </span>
-              <span className="setting-item__content">
-                <strong>Quyền camera</strong>
-                <small>Trạng thái quyền của trình duyệt hiện tại</small>
-              </span>
-              <span className="setting-item__value">
-                {cameraPermission}
-              </span>
-            </div>
-
-            <div className="setting-item">
-              <span className="setting-item__icon" aria-hidden="true">
-                <Cpu size={19} />
-              </span>
-              <span className="setting-item__content">
-                <strong>Xử lý nhận diện</strong>
-                <small>{processingMode === 'on_device' ? 'Mô hình chạy trong trình duyệt trên thiết bị.' : processingMode === 'server' ? 'Mô hình xử lý trên máy chủ.' : 'Mở Camera để kiểm tra khả năng nhận diện.'}</small>
-              </span>
-              <span className="setting-item__value">
-                {processingMode === 'on_device' ? 'Trên thiết bị' : processingMode === 'server' ? 'Máy chủ' : 'Chưa cấu hình'}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="settings-section"
-          aria-labelledby="accessibility-title"
-        >
-          <h2 id="accessibility-title">Hiển thị và khả năng đọc</h2>
-
-          <div className="settings-list">
-            <button
-              className="setting-item setting-item--button"
-              type="button"
-              aria-pressed={preferences.showCaptions}
-              onClick={() =>
-                updatePreferences({
-                  ...preferences,
-                  showCaptions: !preferences.showCaptions,
-                })
-              }
-            >
-              <span className="setting-item__icon" aria-hidden="true">
-                <Captions size={19} />
-              </span>
-              <span className="setting-item__content">
-                <strong>Hiển thị phụ đề</strong>
-                <small>Lưu trên thiết bị đang dùng</small>
-              </span>
-              <span className="setting-item__value">
-                {preferences.showCaptions ? 'Bật' : 'Tắt'}
-              </span>
-            </button>
-
-            <div className="setting-item">
-              <span className="setting-item__icon" aria-hidden="true">
-                <Type size={19} />
-              </span>
-              <label
-                className="setting-item__content"
-                htmlFor="settings-text-size"
-              >
-                <strong>Cỡ chữ</strong>
-                <small>Cỡ chữ nội dung và phụ đề</small>
-              </label>
-              <SelectControl
-                id="settings-text-size"
-                label="Cỡ chữ"
-                value={preferences.textSize}
-                options={[
-                  { value: 'default', label: 'Mặc định' },
-                  { value: 'large', label: 'Lớn' },
-                  { value: 'extra-large', label: 'Rất lớn' },
-                ]}
-                onChange={value => {
-                  if (value === 'default' || value === 'large' || value === 'extra-large') {
-                    updatePreferences({ ...preferences, textSize: value })
-                  }
-                }}
-              />
-            </div>
-
-            <div className="setting-item">
-              <span className="setting-item__icon" aria-hidden="true">
-                <Gauge size={19} />
-              </span>
-              <label
-                className="setting-item__content"
-                htmlFor="settings-avatar-speed"
-              >
-                <strong>Tốc độ avatar</strong>
-                <small>Tốc độ phát mặc định</small>
-              </label>
-              <SelectControl
-                id="settings-avatar-speed"
-                label="Tốc độ avatar"
-                value={String(preferences.avatarSpeed)}
-                options={[
-                  { value: '0.5', label: '0.5×' },
-                  { value: '1', label: '1×' },
-                  { value: '1.5', label: '1.5×' },
-                ]}
-                onChange={value => {
-                  const speed = Number(value)
-                  if (speed === 0.5 || speed === 1 || speed === 1.5) {
-                    updatePreferences({ ...preferences, avatarSpeed: speed })
-                  }
-                }}
-              />
-            </div>
-          </div>
-
-          <p
-            aria-label="Xem trước cỡ chữ"
-            style={{
-              padding: 12,
-              borderRadius: 10,
-              background: '#edf3f1',
-              color: '#102321',
-              fontSize: getAccessibilityFontSize(preferences.textSize),
-              lineHeight: 1.6,
-            }}
-          >
-            Xem trước cỡ chữ
-          </p>
-
-          {preferencesError && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 14 }}>
-              {preferencesError}
-            </p>
-          )}
-        </section>
-
-        <EntitlementPanel />
-
-        <section
-          className="settings-section"
-          aria-labelledby="contribution-title"
-        >
-          <h2 id="contribution-title">Đóng góp cộng đồng</h2>
-
-          <button
-            className="contribution-entry"
-            type="button"
-            onClick={() => navigate('/contribute')}
-          >
-            <span className="contribution-entry__icon" aria-hidden="true">
-              <HandHeart size={21} />
-            </span>
-
-            <span className="contribution-entry__content">
-              <strong>Đóng góp dữ liệu</strong>
-              <small>
-                Xem hướng dẫn quay, lịch sử và quy tắc đóng góp.
-              </small>
-              <span className="contribution-entry__points">
-                Xem lịch sử kiểm định và điểm
-              </span>
-            </span>
-
-            <ChevronRight
-              className="contribution-entry__arrow"
-              size={19}
-              aria-hidden="true"
-            />
-          </button>
-        </section>
-
-        <section
-          className="settings-section"
-          aria-labelledby="privacy-title"
-        >
-          <h2 id="privacy-title">Quyền riêng tư và dữ liệu</h2>
-
-          <details
-            style={{
-              padding: 14,
-              border: '1px solid #d7e3e0',
-              borderRadius: 13,
-              background: '#ffffff',
-            }}
-          >
-            <summary style={{ cursor: 'pointer', fontSize: 14 }}>
-              <ShieldCheck
-                size={17}
-                aria-hidden="true"
-                style={{ verticalAlign: 'middle', marginRight: 6 }}
-              />
-              Video đóng góp được sử dụng như thế nào?
-            </summary>
-
-            <div style={{ fontSize: 14, lineHeight: 1.8 }}>
-              <p>
-                Các mục đích sử dụng video được trình bày riêng:
-                lưu trữ, kiểm định chất lượng, huấn luyện mô hình
-                và sử dụng thương mại.
-              </p>
-              <p>
-                Chọn một mục đích không tự động đồng ý với
-                những mục đích khác. Chính sách chi tiết được
-                cung cấp tại bước xác nhận trước khi bật gửi.
-              </p>
-              <p>
-                Các cài đặt phụ đề, cỡ chữ và tốc độ trên màn
-                này được lưu trong trình duyệt của thiết bị.
-              </p>
-              <button
-                className="logout-button"
-                type="button"
-                onClick={() => navigate('/contribute')}
-              >
-                Xem phần đóng góp
-              </button>
-            </div>
-          </details>
-        </section>
-
-        <section
-          className="settings-section"
-          aria-labelledby="app-information-title"
-        >
-          <h2 id="app-information-title">Thông tin ứng dụng</h2>
-
-          <div className="setting-item">
-            <span className="setting-item__icon" aria-hidden="true">
-              <Info size={19} />
-            </span>
-            <span className="setting-item__content">
-              <strong>SignBridge</strong>
-              <small>Phiên bản ứng dụng</small>
-            </span>
-            <span className="setting-item__value">
-              {APP_VERSION}
-            </span>
-          </div>
-        </section>
+        <nav className="settings-menu" aria-label="Cài đặt và tiện ích">
+          {settingsLinks.map(({ to, label, icon: Icon }) => (
+            <Link className="settings-menu__link" to={to} key={to}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+              <ChevronRight size={19} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
 
         {logoutError && (
           <p role="alert" style={{ color: '#b91c1c', fontSize: 14 }}>

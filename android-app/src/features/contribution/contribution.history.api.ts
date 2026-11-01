@@ -208,12 +208,13 @@ export async function fetchContributionHistory(
     }
 
     if (timedOut) {
-      throw new Error('Máy chủ phản hồi quá lâu.')
+      throw new Error('Máy chủ phản hồi quá lâu.', { cause: error })
     }
 
     if (error instanceof TypeError) {
       throw new Error(
         'Không kết nối được máy chủ. Kiểm tra mạng.',
+        { cause: error },
       )
     }
 
