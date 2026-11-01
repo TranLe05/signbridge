@@ -1,5 +1,7 @@
 import { entitlementBackendAdapter } from './features/settings/entitlement.api'
 import { configureEntitlementAdapter } from './features/settings/entitlement.service'
+import { configureRecognitionFeedbackAdapter } from './features/recognition/recognition.feedback'
+import { recognitionFeedbackBackendAdapter } from './features/recognition/recognition.feedback.api'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -47,6 +49,7 @@ import {
 import './index.css'
 
 configureEntitlementAdapter(entitlementBackendAdapter)
+configureRecognitionFeedbackAdapter(recognitionFeedbackBackendAdapter)
 
 configureLearningAdapter(learningBackendAdapter)
 

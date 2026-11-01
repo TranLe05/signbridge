@@ -178,7 +178,7 @@ function AvatarSequencePlayer({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<ActivePlayer | null>(null)
 
-  const [phase, setPhase] = useState<PlayerPhase>('loading')
+  const [loadPhase, setPhase] = useState<PlayerPhase>('loading')
   const [snapshot, setSnapshot] =
     useState<SequencePlaybackSnapshot | null>(null)
   const [error, setError] = useState('')
@@ -202,6 +202,9 @@ function AvatarSequencePlayer({
     }
   }, [sequence])
 
+  const phase: PlayerPhase = !clips || clips.length === 0
+    ? 'missing' : !getSequencePlaybackAdapter() ? 'unavailable' : loadPhase
+
   const failPlayer = useCallback(
     (player: ActivePlayer, message: string) => {
       if (playerRef.current !== player) return
@@ -218,28 +221,19 @@ function AvatarSequencePlayer({
   )
 
   useEffect(() => {
-    setSnapshot(null)
-    setCommandBusy(false)
-    setError('')
-    setFullscreenError('')
-
     if (!clips || clips.length === 0) {
-      setPhase('missing')
       return
     }
 
     const adapter = getSequencePlaybackAdapter()
 
     if (!adapter) {
-      setPhase('unavailable')
       return
     }
 
     const container = containerRef.current
 
     if (!container) {
-      setPhase('error')
-      setError('Không khởi tạo được vùng hiển thị avatar.')
       return
     }
 
@@ -252,7 +246,6 @@ function AvatarSequencePlayer({
     }
 
     playerRef.current = player
-    setPhase('loading')
 
     let receivedSnapshot = false
 
@@ -652,7 +645,14 @@ function AvatarSequencePlayer({
           <button
             className="avatar-edit-button"
             type="button"
-            onClick={() => setRetry((value) => value + 1)}
+            onClick={() => {
+              setSnapshot(null)
+              setCommandBusy(false)
+              setError('')
+              setFullscreenError('')
+              setPhase('loading')
+              setRetry((value) => value + 1)
+            }}
           >
             Thử tải lại
           </button>

@@ -24,13 +24,19 @@ import { SignDetailPage } from './features/dictionary/pages/SignDetailPage'
 import { FlashcardHomePage } from './features/flashcards/pages/FlashcardHomePage'
 import { FlashcardPracticePage } from './features/flashcards/pages/FlashcardPracticePage'
 import { FlashcardResultPage } from './features/flashcards/pages/FlashcardResultPage'
+import { LearningProgressPage } from './features/flashcards/pages/LearningProgressPage'
 
 import { HomePage } from './features/home/pages/HomePage'
+import { ProfilePage } from './features/profile/ProfilePage'
 
 import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
 
 import { SettingsPage } from './features/settings/pages/SettingsPage'
+import { PlansPage } from './features/settings/pages/PlansPage'
+import { DisplaySettingsPage } from './features/settings/pages/DisplaySettingsPage'
+import { PrivacySettingsPage } from './features/settings/pages/PrivacySettingsPage'
+import { AboutSettingsPage } from './features/settings/pages/AboutSettingsPage'
 
 import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
@@ -94,8 +100,38 @@ export default function App() {
           />
 
           <Route
+            path="/profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
             path="/settings"
             element={<SettingsPage />}
+          />
+
+          <Route
+            path="/settings/display"
+            element={<DisplaySettingsPage />}
+          />
+
+          <Route
+            path="/settings/privacy"
+            element={<PrivacySettingsPage />}
+          />
+
+          <Route
+            path="/settings/about"
+            element={<AboutSettingsPage />}
+          />
+
+          <Route
+            path="/plans"
+            element={<PlansPage />}
+          />
+
+          <Route
+            path="/learning/progress"
+            element={<LearningProgressPage />}
           />
 
           <Route

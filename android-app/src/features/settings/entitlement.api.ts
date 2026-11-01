@@ -104,16 +104,17 @@ export async function fetchEntitlementSummary(
     }
 
     if (timedOut) {
-      throw new Error('Máy chủ phản hồi quá lâu.')
+      throw new Error('Máy chủ phản hồi quá lâu.', { cause: error })
     }
 
     if (error instanceof SyntaxError) {
-      throw new Error('Phản hồi JSON không hợp lệ.')
+      throw new Error('Phản hồi JSON không hợp lệ.', { cause: error })
     }
 
     if (error instanceof TypeError) {
       throw new Error(
         'Không kết nối được máy chủ. Kiểm tra mạng.',
+        { cause: error },
       )
     }
 

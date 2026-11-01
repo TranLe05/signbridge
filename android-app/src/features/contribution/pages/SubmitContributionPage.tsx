@@ -119,7 +119,8 @@ function ContributionSubmitForm({
   const navigate = useNavigate()
 
   const [config] = useState(getContributionUploadConfiguration)
-  const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [videoReady, setVideoReady] = useState(false)
   const [videoError, setVideoError] = useState('')
 
   const [meaning, setMeaning] = useState('')
@@ -163,7 +164,7 @@ function ContributionSubmitForm({
   const canSubmit = Boolean(
     config &&
     draft &&
-    videoUrl &&
+    videoReady &&
     !videoError &&
     selectedSign &&
     meaning.trim() &&
@@ -174,9 +175,17 @@ function ContributionSubmitForm({
     if (!draft || receipt) return
 
     const url = URL.createObjectURL(draft.video)
-    setVideoUrl(url)
+    const element = videoRef.current
+    if (!element) {
+      URL.revokeObjectURL(url)
+      return
+    }
+    element.src = url
 
-    return () => URL.revokeObjectURL(url)
+    return () => {
+      element.removeAttribute('src')
+      URL.revokeObjectURL(url)
+    }
   }, [draft, receipt])
 
   useEffect(() => {
@@ -463,28 +472,28 @@ function ContributionSubmitForm({
             <section className="contribution-video-preview">
               <span>VIDEO CỦA BẠN</span>
 
-              {videoUrl ? (
-                <video
-                  src={videoUrl}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label="Xem lại video đóng góp"
-                  onError={() =>
-                    setVideoError(
-                      'Không phát được video. Vui lòng quay lại.',
-                    )
-                  }
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    maxHeight: 360,
-                    margin: '12px 0',
-                    borderRadius: 10,
-                    background: '#111827',
-                  }}
-                />
-              ) : (
+              <video
+                ref={videoRef}
+                onLoadedData={() => setVideoReady(true)}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Xem lại video đóng góp"
+                onError={() =>
+                  setVideoError(
+                    'Không phát được video. Vui lòng quay lại.',
+                  )
+                }
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  maxHeight: 360,
+                  margin: '12px 0',
+                  borderRadius: 10,
+                  background: '#111827',
+                }}
+              />
+              {!videoReady && !videoError && (
                 <p role="status">Đang chuẩn bị video…</p>
               )}
 

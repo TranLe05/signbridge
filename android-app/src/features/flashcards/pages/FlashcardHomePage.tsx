@@ -44,10 +44,6 @@ export function FlashcardHomePage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    setState('loading')
-    setOverview(null)
-    setMessage('')
-
     async function loadOverview() {
       try {
         const data = await getLearningOverview(controller.signal)
@@ -152,8 +148,12 @@ export function FlashcardHomePage() {
               description={message}
               action={{
                 label: 'Thử lại',
-                onClick: () =>
-                  setRetry((value) => value + 1),
+                onClick: () => {
+                  setState('loading')
+                  setOverview(null)
+                  setMessage('')
+                  setRetry((value) => value + 1)
+                },
               }}
             />
 
@@ -302,16 +302,6 @@ export function FlashcardHomePage() {
                     Tiến độ học tập
                   </h2>
 
-                  <button
-                    className="catalog-button"
-                    type="button"
-                    onClick={() =>
-                      setRetry((value) => value + 1)
-                    }
-                    style={{ marginTop: 10 }}
-                  >
-                    Cập nhật tiến độ
-                  </button>
                 </div>
 
                 <Trophy
@@ -347,6 +337,11 @@ export function FlashcardHomePage() {
                 </p>
               )}
             </section>
+
+            <Link className="flashcard-overview-item" to="/learning/progress">
+              <span><strong>Xem tiến độ chi tiết</strong></span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
 
             <section
               className="flashcard-overview"

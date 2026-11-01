@@ -50,11 +50,6 @@ function SignDetailContent({ signId }: { signId: string }) {
     const controller = new AbortController()
     let active = true
 
-    setIsLoading(true)
-    setDetail(null)
-    setError('')
-    setNotFound(false)
-
     async function loadDetail() {
       try {
         const data = await getSignDetail(
@@ -149,6 +144,9 @@ function SignDetailContent({ signId }: { signId: string }) {
               type="button"
               onClick={() => {
                 setIsLoading(true)
+                setDetail(null)
+                setError('')
+                setNotFound(false)
                 setAttempt((current) => current + 1)
               }}
             >

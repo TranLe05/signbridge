@@ -25,6 +25,9 @@ export interface RecognitionResult {
   signId: string | null
   signName: string | null
 
+  modelVersion?: string | null
+  preprocessingVersion?: string | null
+
   // Giá trị 0..1 từ nguồn nhận diện, không tự tính trong UI.
   confidence: number | null
 

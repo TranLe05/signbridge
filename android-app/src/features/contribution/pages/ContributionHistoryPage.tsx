@@ -154,11 +154,6 @@ export function ContributionHistoryPage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    setResult({
-      key: requestKey,
-      status: 'loading',
-    })
-
     async function loadHistory() {
       try {
         const data = await getContributionHistory(

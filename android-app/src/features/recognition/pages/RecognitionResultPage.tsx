@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import { AuthExpiredError } from '../../auth/auth.service'
+import { FeedbackHttpError } from '../recognition.feedback.api'
 import {
   getAccessibilityFontSize,
   loadAccessibilityPreferences,
@@ -15,6 +17,7 @@ import {
 } from '../recognition.adapter'
 import {
   getRecognitionFeedbackAdapter,
+  makeRecognitionFeedbackSubmission,
   submitRecognitionFeedback,
   type RecognitionFeedbackReceipt,
   type RecognitionFeedbackSubmission,
@@ -24,7 +27,7 @@ import '../recognition.css'
 
 type TextMode = 'standard' | 'simplified'
 type FeedbackChoice = 'correct' | 'incorrect' | null
-type FeedbackPhase = 'idle' | 'sending' | 'failed'
+type FeedbackPhase = 'idle' | 'sending' | 'failed' | 'blocked' | 'expired'
 
 const TEXT_MODE_LABELS: Record<TextMode, string> = {
   standard: 'Bản chuẩn',
@@ -291,6 +294,7 @@ function RecognitionFeedbackForm({
   fontSize: number
 }) {
   const [adapter] = useState(getRecognitionFeedbackAdapter)
+  const navigate = useNavigate()
   const [choice, setChoice] = useState<FeedbackChoice>(null)
   const [correctedLabel, setCorrectedLabel] = useState('')
   const [phase, setPhase] = useState<FeedbackPhase>('idle')
@@ -303,7 +307,7 @@ function RecognitionFeedbackForm({
     useRef<RecognitionFeedbackSubmission | null>(null)
   const confirmedRef = useRef(false)
 
-  const available = Boolean(adapter && result.resultId)
+  const available = Boolean(adapter && result.resultId && result.signName)
   const locked = phase !== 'idle'
 
   const canSubmit =
@@ -328,6 +332,7 @@ function RecognitionFeedbackForm({
     if (
       !adapter ||
       !resultId ||
+      phase === 'blocked' || phase === 'expired' ||
       controllerRef.current ||
       confirmedRef.current
     ) {
@@ -338,15 +343,12 @@ function RecognitionFeedbackForm({
 
     if (!attemptRef.current) {
       try {
-        attemptRef.current = Object.freeze({
-          clientRequestId: crypto.randomUUID(),
-          resultId,
-          isCorrect: choice === 'correct',
-          correctedLabel:
-            choice === 'incorrect' ? correctedLabel.trim() : null,
-        })
-      } catch {
-        setError('Không chuẩn bị được phản hồi. Vui lòng thử lại.')
+        attemptRef.current = makeRecognitionFeedbackSubmission(
+          result, crypto.randomUUID(), choice === 'correct',
+          choice === 'incorrect' ? correctedLabel : null,
+        )
+      } catch (error) {
+        setError(error instanceof Error ? error.message : 'Không chuẩn bị được phản hồi. Vui lòng thử lại.')
         return
       }
     }
@@ -373,13 +375,22 @@ function RecognitionFeedbackForm({
 
       confirmedRef.current = true
       setReceipt(response)
-    } catch {
+    } catch (error) {
       if (controllerRef.current !== controller) return
 
-      setPhase('failed')
+      if (error instanceof AuthExpiredError) {
+        setPhase('expired')
+        setError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại và nhận diện lại để gửi phản hồi.')
+        return
+      }
+      if (error instanceof FeedbackHttpError && error.status === 422) {
+        attemptRef.current = null
+        setPhase('idle')
+      } else {
+        setPhase(error instanceof FeedbackHttpError && error.status === 403 ? 'blocked' : 'failed')
+      }
       setError(
-        'Chưa xác nhận được kết quả gửi phản hồi. ' +
-          'Thử lại sẽ sử dụng cùng mã yêu cầu.',
+        error instanceof Error ? error.message : 'Chưa xác nhận được kết quả gửi phản hồi. Vui lòng thử lại.',
       )
     } finally {
       window.clearTimeout(timeout)
@@ -402,12 +413,15 @@ function RecognitionFeedbackForm({
           Máy chủ đã xác nhận nhận phản hồi của bạn.
         </p>
 
-        <p
+        <details>
+          <summary>Xem mã phản hồi</summary>
+          <p
           className="feedback-message"
           style={{ fontSize, overflowWrap: 'anywhere' }}
         >
           Mã phản hồi: {receipt.id}
         </p>
+        </details>
       </section>
     )
   }
@@ -475,6 +489,7 @@ function RecognitionFeedbackForm({
             value={correctedLabel}
             disabled={locked}
             placeholder="Nhập từ hoặc cụm từ đúng"
+            aria-describedby="recognition-correction-hint"
             onChange={(event) =>
               setCorrectedLabel(event.target.value)
             }
@@ -489,6 +504,7 @@ function RecognitionFeedbackForm({
               fontSize,
             }}
           />
+          <small id="recognition-correction-hint">Tối đa 150 ký tự.</small>
         </div>
       )}
 
@@ -523,7 +539,9 @@ function RecognitionFeedbackForm({
         </p>
       )}
 
-      {available && (
+      {phase === 'expired' && <button type="button" className="result-retry-button" onClick={() => navigate('/login')}>Đăng nhập lại</button>}
+
+      {available && phase !== 'blocked' && phase !== 'expired' && (
         <button
           className="result-retry-button"
           type="button"

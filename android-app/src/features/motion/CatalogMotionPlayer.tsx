@@ -1,5 +1,5 @@
 import { SelectControl } from '../../components/forms/SelectControl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import type {
   CatalogMotion,
@@ -78,6 +78,24 @@ export function CatalogMotionPlayer({
   onReadyChange,
   onUnavailable,
 }: CatalogMotionPlayerProps) {
+  const source = JSON.stringify(motions)
+  return (
+    <CatalogMotionContent
+      key={source}
+      source={source}
+      onReadyChange={onReadyChange}
+      onUnavailable={onUnavailable}
+    />
+  )
+}
+
+function CatalogMotionContent({
+  source,
+  onReadyChange,
+  onUnavailable,
+}: Omit<CatalogMotionPlayerProps, 'motions'> & { source: string }) {
+  // Keep equivalent parent arrays from restarting the renderer.
+  const motions = useMemo(() => JSON.parse(source) as CatalogMotion[], [source])
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<ActivePlayer | null>(null)
 
@@ -88,7 +106,14 @@ export function CatalogMotionPlayer({
   const [region, setRegion] = useState(
     regions.includes('') ? '' : regions[0] || '',
   )
-  const [phase, setPhase] = useState<Phase>('loading')
+  const [loadPhase, setPhase] = useState<Phase>('loading')
+  const configured = getSequencePlaybackAdapter() !== null
+  const hasMotion = motions.some(
+    motion => motion.region === region || motion.region === '',
+  )
+  const phase: Phase = !hasMotion
+    ? 'missing'
+    : !configured ? 'unavailable' : loadPhase
   const [snapshot, setSnapshot] =
     useState<SequencePlaybackSnapshot | null>(null)
   const [message, setMessage] = useState('')
@@ -104,10 +129,6 @@ export function CatalogMotionPlayer({
   }, [phase, onReadyChange, onUnavailable])
 
   useEffect(() => {
-    setSnapshot(null)
-    setBusy(false)
-    setMessage('')
-
     const candidates = motions
       .filter(
         (motion) =>
@@ -123,14 +144,12 @@ export function CatalogMotionPlayer({
     const motion = candidates[0]
 
     if (!motion) {
-      setPhase('missing')
       return
     }
 
     const configuredAdapter = getSequencePlaybackAdapter()
 
     if (!configuredAdapter) {
-        setPhase('unavailable')
         return
     }
 
@@ -139,8 +158,6 @@ export function CatalogMotionPlayer({
     const element = containerRef.current
 
     if (!element) {
-      setPhase('error')
-      setMessage('Không khởi tạo được vùng hiển thị chuyển động.')
       return
     }
 
@@ -154,7 +171,6 @@ export function CatalogMotionPlayer({
     }
 
     playerRef.current = player
-    setPhase('loading')
 
     let receivedSnapshot = false
 
@@ -350,6 +366,8 @@ export function CatalogMotionPlayer({
               playerRef.current = null
               if (player) closePlayer(player)
               setSnapshot(null)
+              setBusy(false)
+              setMessage('')
               setPhase('loading')
               setRegion(value)
             }} />
@@ -389,7 +407,13 @@ export function CatalogMotionPlayer({
           <button
             className="catalog-button"
             type="button"
-            onClick={() => setAttempt((value) => value + 1)}
+            onClick={() => {
+              setSnapshot(null)
+              setBusy(false)
+              setMessage('')
+              setPhase('loading')
+              setAttempt((value) => value + 1)
+            }}
           >
             Thử lại
           </button>
