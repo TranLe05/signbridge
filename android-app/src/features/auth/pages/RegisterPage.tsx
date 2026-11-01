@@ -1,9 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 
-import { register } from '../auth.service'
+import { useRef, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { register, loginWithGoogle } from '../auth.service'
 import { AuthLayout } from '../components/AuthLayout'
-import { GoogleButton } from '../components/GoogleButton'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { PasswordField } from '../components/PasswordField'
 
 interface RegisterErrors {
@@ -13,13 +14,21 @@ interface RegisterErrors {
 }
 
 export function RegisterPage() {
+  const navigate = useNavigate()
+
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+
   const [errors, setErrors] = useState<RegisterErrors>({})
   const [formError, setFormError] = useState('')
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+
+  const [registerMethod, setRegisterMethod] = useState<
+    'password' | 'google' | null
+  >(null)
 
   const submittingRef = useRef(false)
 
@@ -28,9 +37,11 @@ export function RegisterPage() {
       ...current,
       [field]: undefined,
     }))
+
     setFormError('')
   }
 
+  // Dang ky bang email va mat khau
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -73,8 +84,10 @@ export function RegisterPage() {
 
     setFullName(normalizedName)
     setEmail(normalizedEmail)
+
     submittingRef.current = true
     setIsSubmitting(true)
+    setRegisterMethod('password')
 
     try {
       await register({
@@ -94,14 +107,50 @@ export function RegisterPage() {
     } finally {
       submittingRef.current = false
       setIsSubmitting(false)
+      setRegisterMethod(null)
+    }
+  }
+
+  // Dang ky / dang nhap bang Google
+  async function handleGoogleCredential(idToken: string) {
+    if (submittingRef.current || isSuccess) return
+
+    submittingRef.current = true
+    setIsSubmitting(true)
+    setRegisterMethod('google')
+
+    setFormError('')
+    setErrors({})
+
+    try {
+      // Backend xac minh Google ID Token.
+      // Neu chua co tai khoan, Backend tao tai khoan moi.
+      // Neu da co tai khoan Google, Backend dang nhap.
+      await loginWithGoogle(idToken)
+
+      navigate('/home', { replace: true })
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Đăng ký bằng Google thất bại. Vui lòng thử lại.',
+      )
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
+      setRegisterMethod(null)
     }
   }
 
   return (
     <AuthLayout>
       <header className="auth-heading register-heading">
-        <span className="register-label">TẠO TÀI KHOẢN</span>
+        <span className="register-label">
+          TẠO TÀI KHOẢN
+        </span>
+
         <h1>Bắt đầu cùng SignBridge</h1>
+
         <p>
           Tạo tài khoản để lưu lịch sử, tiến độ học
           và phản hồi nhận diện.
@@ -115,7 +164,10 @@ export function RegisterPage() {
             bằng email vừa đăng ký.
           </p>
 
-          <Link className="primary-button" to="/login">
+          <Link
+            className="primary-button"
+            to="/login"
+          >
             Đến trang đăng nhập
           </Link>
         </div>
@@ -126,8 +178,11 @@ export function RegisterPage() {
           noValidate
           aria-busy={isSubmitting}
         >
+          {/* Ho va ten */}
           <div className="form-field">
-            <label htmlFor="register-name">Họ và tên</label>
+            <label htmlFor="register-name">
+              Họ và tên
+            </label>
 
             <div
               className={`input-shell ${
@@ -166,8 +221,11 @@ export function RegisterPage() {
             )}
           </div>
 
+          {/* Email */}
           <div className="form-field">
-            <label htmlFor="register-email">Email</label>
+            <label htmlFor="register-email">
+              Email
+            </label>
 
             <div
               className={`input-shell ${
@@ -209,6 +267,7 @@ export function RegisterPage() {
             )}
           </div>
 
+          {/* Mat khau */}
           <PasswordField
             id="register-password"
             label="Mật khẩu"
@@ -218,43 +277,63 @@ export function RegisterPage() {
             error={errors.password}
             onChange={(value) => {
               if (submittingRef.current) return
+
               setPassword(value)
               clearError('password')
             }}
           />
 
+          {/* Loi dang ky */}
           {formError && (
             <p className="field-error" role="alert">
               {formError}
             </p>
           )}
 
+          {/* Dang ky bang email */}
           <button
             className="primary-button"
             type="submit"
             disabled={isSubmitting}
+            aria-busy={
+              isSubmitting &&
+              registerMethod === 'password'
+            }
           >
-            {isSubmitting ? 'Đang đăng ký…' : 'Đăng ký'}
+            {isSubmitting &&
+            registerMethod === 'password'
+              ? 'Đang đăng ký…'
+              : 'Đăng ký'}
           </button>
 
+          {/* Phan cach */}
           <div className="auth-divider">
             <span>Hoặc</span>
           </div>
 
-          <GoogleButton
-            onClick={() => {
-              if (submittingRef.current) return
-              setFormError(
-                'Đăng ký Google chưa được kết nối.',
-              )
+          {/* Dang ky bang Google */}
+          <GoogleSignInButton
+            disabled={isSubmitting}
+            onCredential={(credential) => {
+              void handleGoogleCredential(credential)
             }}
+            onError={setFormError}
           />
+
+          {isSubmitting &&
+            registerMethod === 'google' && (
+              <p role="status" aria-live="polite">
+                Đang xác thực tài khoản Google…
+              </p>
+            )}
         </form>
       )}
 
       <p className="auth-switch">
         Đã có tài khoản?{' '}
-        <Link to="/login">Đăng nhập</Link>
+        <Link to="/login">
+          Đăng nhập
+        </Link>
       </p>
     </AuthLayout>
   )
