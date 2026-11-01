@@ -167,3 +167,27 @@
   outline: 3px solid rgba(12, 107, 97, 0.25);
   outline-offset: 2px;
 }
+
+/* Danh sách từ có motion được lấy trực tiếp từ catalog/motions API. */
+.suggestion-explainer { font-size: var(--sb-text-caption); color: #657a77; line-height: 1.6; margin: 4px 0 12px; }
+.suggestion-search { display: grid; gap: 6px; margin: 8px 0 12px; font-size: var(--sb-text-body); color: #243a37; }
+.suggestion-search input { width: 100%; min-height: 44px; border: 1px solid #d7e3e0; border-radius: 10px; padding: 8px 12px; font: inherit; background: white; }
+.suggestion-search input:focus-visible { outline: 3px solid rgba(12,107,97,.3); }
+.suggestion-feedback { font-size: var(--sb-text-caption); color: #657a77; line-height: 1.5; }
+.suggestion-retry { min-height: 44px; padding: 8px 12px; color: #0c6b61; background: white; border: 1px solid #d7e3e0; border-radius: 10px; cursor: pointer; }
+
+/* Thu gọn gợi ý và chuỗi token, không che khuất kết quả chính trên mobile. */
+.quick-suggestions--collapsible, .sequence-details { min-width: 0; border: 1px solid #d7e3e0; border-radius: 13px; padding: 12px 14px; background: #fff; }
+.quick-suggestions--collapsible > summary, .sequence-details > summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; color: #0c6b61; font-weight: 700; }
+.quick-suggestions--collapsible[open], .sequence-details[open] { padding-bottom: 16px; }
+.quick-suggestions--collapsible:focus-within, .sequence-details:focus-within { outline: 2px solid rgba(12,107,97,.25); outline-offset: 2px; }
+.sequence-details { margin-top: 12px; }
+.sequence-details ol { margin-top: 10px !important; }
+.vsl-preview { margin-top: 14px; padding: 16px; border-radius: 13px; border: 1px solid #c4e3dc; background: #f2fbf8; }
+.vsl-preview h2 { margin: 0 0 10px; font-size: var(--sb-text-section); }
+.vsl-preview p { line-height: 1.65; overflow-wrap: anywhere; }
+.vsl-preview__output { margin: 10px 0; color: #0c6b61; }
+
+.translation-warning { color: #b91c1c; font-weight: 600; line-height: 1.6; margin: 14px 0; }
+
+.translation-storage-notice { color: #546d68; line-height: 1.6; margin: 12px 0; font-size: var(--sb-text-caption); }

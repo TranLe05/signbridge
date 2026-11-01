@@ -11,3 +11,8 @@
 .plans-card .catalog-button:disabled { color: var(--muted); background: #eef2f1; cursor: not-allowed; }
 .plans-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-size: var(--sb-text-control); text-decoration: underline; text-underline-offset: 3px; }
 .plans-back:focus-visible, .plans-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+.plans-benefits { margin: 8px 0 16px; padding-left: 22px; display: grid; gap: 8px; line-height: 1.65; color: var(--muted); font-size: var(--sb-text-body); }
+.plans-card strong, .plans-policy strong { color: var(--foreground, #102321); }
+.plans-policy { border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.plans-policy h2 { margin: 0; font-size: var(--sb-text-section); }

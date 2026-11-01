@@ -60,8 +60,8 @@ export function ExperimentalNotice() {
         >
           <h2 id="experimental-title">Tính năng đang thử nghiệm</h2>
           <div id="experimental-description">
-            <p>Văn bản → Ký hiệu hiện tra cứu từ hoặc cụm từ trong thư viện. Kết quả chưa bảo đảm chuyển đổi đúng câu và ngữ pháp ngôn ngữ ký hiệu Việt Nam (VSL).</p>
-            <p>Hãy kiểm tra từng ký hiệu và ngữ cảnh trước khi sử dụng. Không dựa riêng vào kết quả này để giao tiếp trong tình huống y tế, khẩn cấp hoặc quan trọng.</p>
+            <p>Quy trình thử nghiệm gồm <strong>Tiếng Việt → cú pháp ký hiệu theo câu mẫu → ký hiệu có motion</strong>. Bộ dữ liệu chỉ chứa những cặp câu đã thu thập, chưa đủ để dịch tự động mọi câu hoặc bảo đảm ngữ pháp VSL.</p>
+            <p>Mở mục <strong>"Từ/cụm từ có thể thử"</strong> để xem từ SignBridge có dữ liệu chuyển động. Với câu dài hơn, chỉ những câu có cặp mẫu phù hợp mới được chuyển cú pháp; câu chưa hỗ trợ sẽ báo rõ thay vì tạo ký hiệu thừa.</p><p>Nhấn mở phần chi tiết chuỗi ký hiệu khi cần. Hãy kiểm tra từng ký hiệu và ngữ cảnh; không dùng bản thử nghiệm làm căn cứ duy nhất trong y tế hoặc tình huống quan trọng.</p>
             <p>Không giới hạn số lượt tra cứu. Mỗi lần nhập tối đa {TEXT_TO_SIGN_MAX_LENGTH} ký tự.</p>
           </div>
           <button ref={confirmRef} className="experimental-confirm" type="button" onClick={acknowledge}>Tôi đã hiểu</button>

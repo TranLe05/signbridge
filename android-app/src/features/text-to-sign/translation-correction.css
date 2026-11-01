@@ -1,0 +1,43 @@
+.translation-correction-editor {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #d4e6e0;
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  gap: 12px;
+}
+.translation-correction-editor h2 { font-size: var(--sb-text-section, 18px); margin: 0; color: #102321; }
+.translation-correction-editor p { margin: 0; line-height: 1.6; color: #4d625e; overflow-wrap: anywhere; }
+.translation-correction-editor label { font-weight: 650; }
+.translation-correction-editor textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  border: 1px solid #c9dcd7;
+  border-radius: 10px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.55;
+  background: #fff;
+  color: #102321;
+}
+.translation-correction-editor textarea:focus-visible,
+.translation-correction-editor button:focus-visible { outline: 3px solid #0c756b; outline-offset: 2px; }
+.translation-correction-editor__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.translation-correction-editor button {
+  background: #fff;
+  border: 1px solid #0c756b;
+  color: #0c756b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.translation-correction-editor button:disabled { opacity: 0.5; cursor: not-allowed; }
+.translation-correction-editor .translation-correction-editor__hint { color: #7c5d17; font-size: 14px; }
+.translation-correction-editor .translation-correction-editor__notice { color: #0c756b; font-size: 14px; }
