@@ -41,9 +41,14 @@ export interface SequencePlaybackLoadOptions {
   signal: AbortSignal
   onUpdate(snapshot: SequencePlaybackSnapshot): void
   onError(error: unknown): void
+  /** Preloaded playlist UI advances mixed video/avatar steps explicitly. */
+  stopAfterClip?: boolean
 }
 
 export interface SequencePlaybackAdapter {
+  /** Optional bounded, abortable preparation while the user reviews the converted text. */
+  preload?(clips: readonly SequenceClipReference[], signal: AbortSignal): Promise<void>
+
   /**
    * Giao diện nội bộ FE dành cho renderer avatar.
    *
@@ -215,6 +220,7 @@ export function buildSequenceClips(
 export function parseSequencePlaybackSnapshot(
   value: unknown,
   clipCount: number,
+  options: { stopAfterClip?: boolean } = {},
 ): SequencePlaybackSnapshot {
   if (
     !Number.isSafeInteger(clipCount) ||
@@ -237,6 +243,7 @@ export function parseSequencePlaybackSnapshot(
     ) ||
     (
       value.state === 'ended' &&
+      !options.stopAfterClip &&
       value.clipIndex !== clipCount - 1
     )
   ) {

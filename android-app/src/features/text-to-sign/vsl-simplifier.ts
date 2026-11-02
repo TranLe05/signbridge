@@ -1,8 +1,8 @@
 /**
- * TEXT_SIMPLIFIER_DATASET.xlsx: exact, reviewed-pair lookup only.
+ * TEXT_SIMPLIFIER_DATASET.xlsx: exact sample-pair lookup only.
  * The workbook is a sample dataset, not a general-purpose VSL grammar engine.
- * Unsupported sentences MUST NOT fall through to the sign resolver: doing so
- * could generate surplus or semantically wrong motion clips.
+ * A null sample result is not a failure of Dictionary word composition.
+ * Callers may compose catalog words explicitly, without claiming VSL grammar.
  */
 export interface SimplifierEntry {
   vi: string

@@ -19,6 +19,8 @@ interface CatalogMotionPlayerProps {
   motions: readonly CatalogMotion[]
   onReadyChange?: (ready: boolean) => void
   onUnavailable?: () => void
+  onEnded?: () => void
+  playRequested?: boolean
 }
 
 interface ActivePlayer {
@@ -77,6 +79,8 @@ export function CatalogMotionPlayer({
   motions,
   onReadyChange,
   onUnavailable,
+  onEnded,
+  playRequested,
 }: CatalogMotionPlayerProps) {
   const source = JSON.stringify(motions)
   return (
@@ -85,6 +89,8 @@ export function CatalogMotionPlayer({
       source={source}
       onReadyChange={onReadyChange}
       onUnavailable={onUnavailable}
+      onEnded={onEnded}
+      playRequested={playRequested}
     />
   )
 }
@@ -93,6 +99,8 @@ function CatalogMotionContent({
   source,
   onReadyChange,
   onUnavailable,
+  onEnded,
+  playRequested,
 }: Omit<CatalogMotionPlayerProps, 'motions'> & { source: string }) {
   // Keep equivalent parent arrays from restarting the renderer.
   const motions = useMemo(() => JSON.parse(source) as CatalogMotion[], [source])
@@ -127,6 +135,32 @@ function CatalogMotionContent({
       onUnavailable?.()
     }
   }, [phase, onReadyChange, onUnavailable])
+
+  useEffect(() => {
+    if (phase === 'ready' && snapshot?.state === 'ended') onEnded?.()
+  }, [phase, snapshot?.state, onEnded])
+
+  useEffect(() => {
+    if (phase !== 'ready' || playRequested === undefined) return
+    const player = playerRef.current
+    const playback = player?.playback
+    if (!player || !playback) return
+    let active = true
+    async function applyPlaybackIntent(activePlayer: ActivePlayer, renderer: SequencePlayback) {
+      try {
+        if (playRequested) await renderer.play()
+        else await renderer.pause()
+      } catch {
+        if (!active || playerRef.current !== activePlayer) return
+        playerRef.current = null
+        closePlayer(activePlayer)
+        setPhase('error')
+        setMessage('Không phát được avatar. Vui lòng thử lại hoặc xem video.')
+      }
+    }
+    void applyPlaybackIntent(player, playback)
+    return () => { active = false }
+  }, [phase, playRequested])
 
   useEffect(() => {
     const candidates = motions
@@ -420,7 +454,7 @@ function CatalogMotionContent({
         </div>
       )}
 
-      {phase === 'ready' && (
+      {phase === 'ready' && playRequested === undefined && (
         <div className="catalog-motion-controls">
           <button
             className="catalog-button"
