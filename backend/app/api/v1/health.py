@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.envelope import success
 from app.db.database import get_db
+from app.services import storage_service
 
 router = APIRouter(tags=["system"])
 
@@ -54,5 +55,16 @@ def config(request: Request):
             "supportedRegions": settings.supported_regions,
             "features": build_feature_flags(request),
             "policyVersion": settings.POLICY_VERSION,
+            "avatar": _avatar(),
         }
     )
+
+
+
+def _avatar() -> dict | None:
+    if not settings.AVATAR_GLB_KEY:
+        return None
+    return {
+        "version": settings.AVATAR_VERSION or None,
+        "url": storage_service.asset_url(settings.AVATAR_GLB_KEY),
+    }
