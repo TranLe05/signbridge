@@ -1,9 +1,20 @@
 from fastapi import APIRouter
 
-
-from app.api.v1 import auth, catalog, contributions, health, me, reviews, rewards,learning, recognition, text_to_sign
-
-from app.api.v1 import translations
+from app.api.v1 import (
+    auth,
+    catalog,
+    contributions,
+    health,
+    learning,
+    me,
+    payment,
+    policies,
+    recognition,
+    reviews,
+    rewards,
+    text_to_sign,
+    translations,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -16,5 +27,7 @@ api_router.include_router(reviews.router, prefix="/reviews", tags=["reviews"])
 api_router.include_router(rewards.router)
 api_router.include_router(learning.router)
 api_router.include_router(text_to_sign.router)
-api_router.include_router(recognition.router)   
+api_router.include_router(recognition.router)
 api_router.include_router(translations.router)
+api_router.include_router(payment.router)
+api_router.include_router(policies.router)

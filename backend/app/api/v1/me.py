@@ -29,7 +29,7 @@ def get_entitlements(
             PointLedger.user_id == current_user.id
         )
     )
-    response = success(build_entitlement_summary(current_user.reward_pro_until, int(points or 0)))
+    response = success(build_entitlement_summary(current_user.reward_pro_until, int(points or 0), paid_pro_until=current_user.paid_pro_until))
     response.headers["Cache-Control"] = "no-store"
     return response
 

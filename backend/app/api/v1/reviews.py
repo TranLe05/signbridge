@@ -15,6 +15,7 @@ from app.models.contribution import Contribution, ContributionReview
 from app.models.flywheel import PointLedger
 from app.models.user import User
 from app.schemas.contribution import ReviewCreateReq
+from app.services.eligibility import missing_required_consents
 
 router = APIRouter()          
 contrib_router = APIRouter()  
@@ -68,6 +69,16 @@ def _submit_review(contrib_id: uuid.UUID, req: ReviewCreateReq, db: Session, qa:
     if contrib.status not in REVIEWABLE:
         raise AppError(409, "INVALID_STATE", "Contribution is not waiting for review")
 
+    # Chỉ khi DUYỆT mới cần đủ đồng ý; từ chối thì vẫn cho phép.
+    if req.status == "accepted":
+        missing = missing_required_consents(db, contrib.id)
+        if missing:
+            raise AppError(
+                409, ErrorCode.CONSENT_REQUIRED,
+                "Contributor has not granted or has withdrawn the required consents",
+                {"missing": missing},
+            )
+
     # Tuần tự hóa mọi review của cùng một người đóng góp (giới hạn pilot đếm theo user)
     db.scalar(select(User.id).where(User.id == contrib.user_id).with_for_update())
     contrib.status = req.status
@@ -104,8 +115,6 @@ def _submit_review(contrib_id: uuid.UUID, req: ReviewCreateReq, db: Session, qa:
         raise AppError(409, "CONFLICT", "This contribution was already reviewed")
 
     return success({"message": "Review submitted successfully", "status": req.status, "pointsAwarded": points_awarded})
-
-
 @contrib_router.post("/{contrib_id}/reviews")
 def submit_review(    
     contrib_id: uuid.UUID,

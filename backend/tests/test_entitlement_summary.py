@@ -31,16 +31,25 @@ class EntitlementSummaryTests(unittest.TestCase):
         self.assertEqual(summary["rewardPro"]["status"], "active")
         self.assertEqual(summary["rewardPro"]["expiresAt"].tzinfo, timezone.utc)
 
-    def test_does_not_invent_paid_subscription(self):
-        summary = build_entitlement_summary(None, 0, now=self.now)
-        self.assertIsNone(summary["paidPro"])
-        self.assertFalse(summary["paidProSupported"])
 
     def test_rejects_invalid_balance(self):
         for points in (-1, True, 1.5):
             with self.subTest(points=points):
                 with self.assertRaises(ValueError):
                     build_entitlement_summary(None, points, now=self.now)
+
+    def test_paid_pro_is_inactive_when_user_never_paid(self):
+        summary = build_entitlement_summary(None, 0, now=self.now)
+        self.assertEqual(summary["paidPro"], {"status": "inactive", "expiresAt": None})
+        self.assertTrue(summary["paidProSupported"])
+        self.assertEqual(summary["accessLevel"], "free")
+
+    def test_active_paid_pro_makes_user_pro(self):
+        summary = build_entitlement_summary(
+            None, 0, paid_pro_until=self.now + timedelta(days=5), now=self.now)
+        self.assertEqual(summary["accessLevel"], "pro")
+        self.assertEqual(summary["planLabel"], "Pro")
+        self.assertEqual(summary["paidPro"]["status"], "active")
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ from app.core.errors import ErrorCode, UnauthorizedError
 from app.core.security import as_utc, decode_access_token, now_utc
 from app.db.database import get_db
 from app.models.user import AuthSession, User
+from app.core.errors import AppError, ErrorCode
+from app.services.entitlements import pro_status
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -54,4 +56,12 @@ def get_current_qa(current_user: User = Depends(get_current_user)) -> User:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="You do not have permission to perform this action. Role QA is required."
         )
+    return current_user
+
+
+
+def require_pro_status(current_user: User = Depends(get_current_user)) -> User:
+    status = pro_status(current_user.paid_pro_until, current_user.reward_pro_until)
+    if not status["isPro"]:
+        raise AppError(403, ErrorCode.FORBIDDEN, "This feature requires a Pro plan. Please upgrade.")
     return current_user

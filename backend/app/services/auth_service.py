@@ -19,6 +19,7 @@ from app.models.user import AuthSession, User, UserToken
 from app.schemas.auth import TokenPair, UserSummary
 from app.services.google_auth import GoogleIdentity
 from sqlalchemy.exc import IntegrityError
+from app.services.entitlements import pro_status
 
 # EMAIL_VERIFICATION = "email_verification"
 PASSWORD_RESET = "password_reset"
@@ -26,6 +27,7 @@ PASSWORD_RESET = "password_reset"
 
 # helpers
 def to_summary(user: User) -> UserSummary:
+    pro = pro_status(user.paid_pro_until, user.reward_pro_until)
     return UserSummary(
         id=str(user.id),
         email=user.email,
@@ -37,6 +39,9 @@ def to_summary(user: User) -> UserSummary:
         created_at=user.created_at,
         role=user.role,
         reward_pro_until=user.reward_pro_until,
+        paid_pro_until=user.paid_pro_until,
+        is_pro=pro["isPro"],
+        pro_source=pro["source"],
     )
 
 

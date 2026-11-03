@@ -8,6 +8,8 @@ from app.models.catalog import Sign, SignCategory
 from app.models.contribution import Contribution
 from app.models.flywheel import PointLedger, RewardRedemption
 from app.models.user import User
+from app.services.entitlements import _utc
+from tests.helpers import grant_required_in_db
 
 REGISTER, LOGIN = "/api/v1/auth/register", "/api/v1/auth/login"
 PASSWORD = "Signbridge123"
@@ -38,6 +40,8 @@ def make_contrib(db, user, sign, status="uploaded"):
     c = Contribution(user_id=user.id, sign_id=sign.id, status=status)
     db.add(c)
     db.commit()
+    if status != "draft":
+        grant_required_in_db(db, c)
     return c
 
 
@@ -176,19 +180,24 @@ def test_redeem_with_same_key_is_applied_once(client, db):
     user, h = make_user(client, db)
     db.add(PointLedger(user_id=user.id, delta=settings.REDEEM_COST * 3, reason="manual_bonus"))
     db.commit()
-    body = {"clientRequestId": "redeem-0001-abcd"}
 
+    body = {"clientRequestId": "redeem-0001-abcd"}
     first = client.post("/api/v1/rewards/redeem", json=body, headers=h)
     second = client.post("/api/v1/rewards/redeem", json=body, headers=h)
+
     assert first.status_code == second.status_code == 200
     a, b = first.json()["data"], second.json()["data"]
     assert a["replayed"] is False and b["replayed"] is True
-    assert a["rewardProUntil"] == b["rewardProUntil"] and a["remainingPoints"] == b["remainingPoints"]
+    
+    d1 = _utc(datetime.fromisoformat(a["rewardProUntil"]))
+    d2 = _utc(datetime.fromisoformat(b["rewardProUntil"]))
+    assert d1 == d2 and a["remainingPoints"] == b["remainingPoints"]
+    
     assert second.headers["Idempotent-Replayed"] == "true"
-
     assert db.scalar(select(func.count(RewardRedemption.id)).where(RewardRedemption.user_id == user.id)) == 1
+
     points = client.get("/api/v1/rewards/balance", headers=h).json()["data"]["points"]
-    assert points == settings.REDEEM_COST * 2          # chỉ bị trừ một lần
+    assert points == settings.REDEEM_COST * 2          # chỉ trừ 1 lần
 
 
 def test_redeem_with_different_keys_redeems_twice(client, db):

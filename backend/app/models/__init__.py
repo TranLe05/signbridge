@@ -1,4 +1,3 @@
-"""Import mọi model ở đây để Alembic autogenerate nhìn thấy."""
 from app.db.database import Base
 from app.models.catalog import MotionAsset, Sign, SignAlias, SignCategory
 from app.models.contribution import (
@@ -13,6 +12,7 @@ from app.models.recognition import RecognitionFeedback
 from app.models.usage import UsageDaily
 from app.models.user import AuthSession, User, UserToken
 from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote
+from app.models.payment import PaymentTransaction
 
 __all__ = [
     "Base",
@@ -23,4 +23,5 @@ __all__ = [
     "DatasetVersion", "DatasetItem", "ModelVersion",
     "LearningProgress", "RecognitionFeedback", "UsageDaily",
     "TranslationHistory", "TranslationProposal", "TranslationVote",
+    "PaymentTransaction"
 ]

@@ -10,6 +10,7 @@ from app.core.config import Settings, settings
 from app.core.logging import JsonFormatter, redact
 from app.models.usage import UsageDaily
 from app.services import usage
+from tests.helpers import grant_required
 
 
 # logging 
@@ -47,6 +48,7 @@ def test_complete_media_records_upload_usage_once(client, db, monkeypatch, make_
     monkeypatch.setattr("app.services.storage_service.head_object", lambda k: {"ContentLength": 1234, "ETag": '"e"'})
     _, h = make_user()
     c = client.post("/api/v1/contributions", json={"signId": str(make_sign().id)}, headers=h).json()["data"]
+    grant_required(client, h, c["id"])
     client.post(f"/api/v1/contributions/{c['id']}/media/presign", headers=h)
     for _ in range(2):  # gọi complete 2 lần, chỉ được đếm 1 lần
         assert client.post(f"/api/v1/contributions/{c['id']}/media/complete", headers=h).status_code == 200
@@ -90,5 +92,14 @@ def test_production_requires_strong_secret_and_storage_keys():
         Settings(**_kw(ENV="production", JWT_SECRET="short"))
     with pytest.raises(ValidationError):
         Settings(**_kw(ENV="production"))  
-    ok = Settings(**_kw(ENV="production", S3_ACCESS_KEY="a", S3_SECRET_KEY="b" ))
+    with pytest.raises(ValidationError):  
+        Settings(**_kw(ENV="production", S3_ACCESS_KEY="a", S3_SECRET_KEY="b"))
+    ok = Settings(**_kw(
+        ENV="production", 
+        S3_ACCESS_KEY="a", 
+        S3_SECRET_KEY="b",
+        VNPAY_TMN_CODE="TESTCODE", 
+        VNPAY_HASH_SECRET="x" * 32,
+        VNPAY_RETURN_URL="https://app.signbridge.id.vn/payment-result"
+    ))
     assert ok.is_production and ok.LOG_REDACT is True
