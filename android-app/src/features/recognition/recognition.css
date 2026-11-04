@@ -420,3 +420,48 @@
 .result-card .result-alternatives {
   margin-top: 8px;
 }
+
+/* Focused camera: one preview, icon actions, one recognition status. */
+.camera-page--focused .camera-preview {
+  flex-shrink: 0;
+}
+.camera-primary-controls,
+.recognition-primary-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0;
+}
+.camera-icon-button {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #a5d2c9;
+  border-radius: 50%;
+  background: #e9f7f3;
+  color: #126c5e;
+  cursor: pointer;
+}
+.camera-icon-button--primary {
+  width: 58px;
+  height: 58px;
+  background: #106b5e;
+  border-color: #106b5e;
+  color: #fff;
+}
+.camera-icon-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.camera-icon-button:focus-visible {
+  outline: 3px solid #238c80;
+  outline-offset: 3px;
+}
+.camera-privacy-note--compact {
+  margin: 8px 0 12px;
+  text-align: center;
+}
