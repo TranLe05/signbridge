@@ -11,8 +11,8 @@ from app.services.translation_rules import resolve_rule
 def test_known_sentence_ignores_safe_final_particle_without_losing_meaning():
     base = resolve_rule('Tôi không có quyển sách.')
     variant = resolve_rule('Tôi không có quyển sách nhé.')
-    assert base.gloss == variant.gloss == 'Tôi sách có không'
-    assert variant.match_kind == 'dataset-particle'
+    assert base.gloss == variant.gloss == 'Tôi quyển sách có không'
+    assert variant.match_kind == 'rule-table'
 
 
 def test_preposition_v_supported_only_in_narrow_context():

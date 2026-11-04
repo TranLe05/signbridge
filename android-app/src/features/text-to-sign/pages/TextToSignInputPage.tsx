@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { ExperimentalNotice } from '../components/ExperimentalNotice'
-import { applyVslRules } from '../vsl-rules'
 import { emptyTextFlow, useTextFlow } from '../flow-context'
 import { getAvailableTextToSignWords } from '../suggestions.service'
 import { proposeTranslation, translateWithHistory } from '../translation.api'
@@ -57,9 +56,8 @@ export function TextToSignInputPage() {
     try {
       const entry = await translateWithHistory(draft.text.trim(), controller.signal)
       if (controllerRef.current !== controller || controller.signal.aborted) return
-      // QT1–QT5 owner-supplied table takes priority over older sample mappings.
-      const local = applyVslRules(draft.text.trim())
-      setDraft(current => ({ ...current, translation: entry, gloss: local?.gloss ?? entry.gloss?.trim() ?? '', converted: !!(local?.gloss || entry.gloss?.trim()), edited: false }))
+      // The persisted backend result is the display baseline; edits remain proposals.
+      setDraft(current => ({ ...current, translation: entry, gloss: entry.gloss ?? '', converted: !!entry.gloss?.trim(), edited: false }))
       setState('idle')
     } catch (failure) {
       if (controllerRef.current !== controller) return

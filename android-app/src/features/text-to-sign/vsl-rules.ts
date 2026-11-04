@@ -23,6 +23,8 @@ export function applyVslRules(input: string): VslRuleResult | null {
   // Multiple clauses need syntactic analysis beyond the supplied simple-sentence rules.
   if (/(?:^|\s)(nhé|nha|nhá|ạ|nhỉ|hả|à)$/iu.test(text)) return null
   if (/[,;:!?。]|\s(?:nhưng|nếu|thì|bởi vì|và|hoặc|rồi)\s/iu.test(text)) return null
+  // Accompaniment uses the existing curated dataset/narrow backend pattern.
+  if (/(?:^|\s)(với|cùng)(?:\s|$)/iu.test(text)) return null
   let ask = ''
   const ending = text.match(tailQuestion)
   if (ending) { ask = ending[1]; text = text.slice(0, ending.index).trim() }

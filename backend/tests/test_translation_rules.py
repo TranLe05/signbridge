@@ -2,8 +2,8 @@ from app.services.translation_rules import normalize_key, resolve_rule, rank_pro
 
 
 def test_dataset_exact_lookup_and_fail_closed():
-    assert resolve_rule('Tôi không có quyển sách.').gloss == 'Tôi sách có không'
-    assert resolve_rule('  tôi không có quyển sách!  ').gloss == 'Tôi sách có không'
+    assert resolve_rule('Tôi không có quyển sách.').gloss == 'Tôi quyển sách có không'
+    assert resolve_rule('  tôi không có quyển sách!  ').gloss == 'Tôi quyển sách có không'
     assert resolve_rule('Hôm nay AI đã dịch toàn bộ ngữ pháp VSL chưa?').gloss is None
 
 
