@@ -191,3 +191,6 @@
 .translation-warning { color: #b91c1c; font-weight: 600; line-height: 1.6; margin: 14px 0; }
 
 .translation-storage-notice { color: #546d68; line-height: 1.6; margin: 12px 0; font-size: var(--sb-text-caption); }
+
+/* Keep the experimental notice after the input, result and correction editor. */
+.text-to-sign-page > .experimental-banner { margin-top: 24px; margin-bottom: 0; }

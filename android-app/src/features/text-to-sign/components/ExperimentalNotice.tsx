@@ -46,9 +46,8 @@ export function ExperimentalNotice() {
   return (
     <>
       <aside className="experimental-banner" aria-label="Thông tin tính năng thử nghiệm">
-        <strong>Đang thử nghiệm</strong>
-        <p>Tra cứu ký hiệu theo nội dung nhập; kết quả chưa bảo đảm đúng câu hoặc ngữ pháp VSL.</p>
-        <button type="button" onClick={() => setOpen(true)}>Xem lưu ý sử dụng</button>
+        <strong>Thử nghiệm</strong>
+        <button type="button" onClick={() => setOpen(true)}>Lưu ý sử dụng</button>
       </aside>
       {open && (
         <dialog
@@ -60,8 +59,8 @@ export function ExperimentalNotice() {
         >
           <h2 id="experimental-title">Tính năng đang thử nghiệm</h2>
           <div id="experimental-description">
-            <p>Quy trình thử nghiệm gồm <strong>Tiếng Việt → cú pháp ký hiệu theo câu mẫu → ký hiệu có motion</strong>. Bộ dữ liệu chỉ chứa những cặp câu đã thu thập, chưa đủ để dịch tự động mọi câu hoặc bảo đảm ngữ pháp VSL.</p>
-            <p>Mở mục <strong>"Từ/cụm từ có thể thử"</strong> để xem từ SignBridge có dữ liệu chuyển động. Với câu dài hơn, chỉ những câu có cặp mẫu phù hợp mới được chuyển cú pháp; câu chưa hỗ trợ sẽ báo rõ thay vì tạo ký hiệu thừa.</p><p>Nhấn mở phần chi tiết chuỗi ký hiệu khi cần. Hãy kiểm tra từng ký hiệu và ngữ cảnh; không dùng bản thử nghiệm làm căn cứ duy nhất trong y tế hoặc tình huống quan trọng.</p>
+            <p>Mục <strong>Từ điển</strong> lấy toàn bộ từ đã có trong SignBridge. Khi câu chưa có mẫu, ứng dụng ghép các từ/cụm từ theo thứ tự nhập, ưu tiên cụm dài đã có. Avatar hoặc video được lấy từ cùng mục Dictionary; phần thiếu sẽ được báo rõ.</p>
+            <p>Ghép từ và bản chỉnh sửa chưa phải bản dịch ngữ pháp VSL đã được xác nhận. Hãy kiểm tra ngữ cảnh trước khi sử dụng.</p>
             <p>Không giới hạn số lượt tra cứu. Mỗi lần nhập tối đa {TEXT_TO_SIGN_MAX_LENGTH} ký tự.</p>
           </div>
           <button ref={confirmRef} className="experimental-confirm" type="button" onClick={acknowledge}>Tôi đã hiểu</button>

@@ -39,6 +39,8 @@ import { PrivacySettingsPage } from './features/settings/pages/PrivacySettingsPa
 import { AboutSettingsPage } from './features/settings/pages/AboutSettingsPage'
 
 import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage'
+import { TextToSignFlowLayout } from './features/text-to-sign/pages/TextToSignFlowLayout'
+import { TextToSignResultPage } from './features/text-to-sign/pages/TextToSignResultPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
 
 import { ProtectedRoute } from './routes/ProtectedRoute'
@@ -184,10 +186,10 @@ export default function App() {
             element={<RecognitionResultPage />}
           />
 
-          <Route
-            path="/text-to-sign"
-            element={<TextToSignInputPage />}
-          />
+          <Route path="/text-to-sign" element={<TextToSignFlowLayout />}>
+            <Route index element={<TextToSignInputPage />} />
+            <Route path="result" element={<TextToSignResultPage />} />
+          </Route>
 
           <Route
             path="/avatar-player"

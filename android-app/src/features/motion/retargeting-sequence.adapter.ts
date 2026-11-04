@@ -6,7 +6,7 @@ import type {
   SequencePlaybackSpeed,
   SequencePlaybackState,
 } from '../text-to-sign/sequence-playback.adapter'
-import type { PoseData } from './motion.types'
+import { prepareSequencePoses, createSequenceResourceCache } from './sequence-resources'
 import { loadPoseData } from './motion.pose'
 
 import './motion-renderer.css'
@@ -32,7 +32,28 @@ function abortError(): DOMException {
 export function createRetargetingSequenceAdapter(
   config: RetargetingSequenceOptions,
 ): SequencePlaybackAdapter {
+  const modules = () => Promise.all([
+    import('three'), import('three/examples/jsm/loaders/GLTFLoader.js'), import('./vendor/retargeting-engine.js'),
+  ])
+  const resources = createSequenceResourceCache(async (clips, signal) => {
+    // Start GLB and bounded pose requests together. Parse the GLB only once per mounted renderer.
+    const controller = new AbortController()
+    const combined = AbortSignal.any([signal, controller.signal, AbortSignal.timeout(60_000)])
+    try {
+      const [poses, avatar] = await Promise.all([
+        prepareSequencePoses(clips, combined, config.resolvePoseUrl, loadPoseData),
+        fetch(config.avatarUrl, { signal: combined }).then(async response => {
+          if (!response.ok) throw new Error(`Không tải được avatar: HTTP ${response.status}.`)
+          return response.arrayBuffer()
+        }),
+        modules(),
+      ])
+      combined.throwIfAborted()
+      return { poses, avatar }
+    } catch (error) { controller.abort(); throw error }
+  })
   return {
+    preload: resources.preload,
     async load(container, clips, options): Promise<SequencePlayback> {
       const { signal, onUpdate, onError } = options
 
@@ -43,11 +64,7 @@ export function createRetargetingSequenceAdapter(
       }
 
       // Tải thư viện 3D khi cần mở trình phát.
-      const [THREE, loaderModule, engineModule] = await Promise.all([
-        import('three'),
-        import('three/examples/jsm/loaders/GLTFLoader.js'),
-        import('./vendor/retargeting-engine.js'),
-      ])
+      const [THREE, loaderModule, engineModule] = await modules()
 
       signal.throwIfAborted()
 
@@ -149,37 +166,10 @@ export function createRetargetingSequenceAdapter(
       signal.addEventListener('abort', dispose, { once: true })
 
       try {
-        const poses: PoseData[] = []
-        const poseCache = new Map<string, PoseData>()
-
-        // Giữ đúng thứ tự và yêu cầu mọi clip đều tải thành công.
-        for (const clip of clips) {
-          ensureActive()
-
-          const url = await config.resolvePoseUrl(clip, signal)
-
-          ensureActive()
-
-          if (!url.trim()) {
-            throw new Error(
-              `Chưa có tài nguyên cho chuyển động ${clip.motionId}.`,
-            )
-          }
-
-          let pose = poseCache.get(url)
-
-          if (!pose) {
-            pose = await loadPoseData(url, signal)
-            poseCache.set(url, pose)
-          }
-
-          ensureActive()
-          poses.push(pose)
-        }
-
-        const gltf = await new loaderModule.GLTFLoader().loadAsync(
-          config.avatarUrl,
-        )
+        const { poses, avatar: avatarBytes } = await resources.get(clips, signal)
+        ensureActive()
+        const assetBase = new URL('.', new URL(config.avatarUrl, document.baseURI)).href
+        const gltf = await new loaderModule.GLTFLoader().parseAsync(avatarBytes, assetBase)
 
         if (disposed || signal.aborted) {
           disposeObject(gltf.scene)
@@ -334,12 +324,12 @@ export function createRetargetingSequenceAdapter(
         }
 
         function draw(): void {
-          let nextClip = 0
+          let nextClip = options.stopAfterClip ? clipIndex : 0
 
-          while (
+          while (!options.stopAfterClip && (
             nextClip + 1 < starts.length &&
             time >= starts[nextClip + 1]
-          ) {
+          )) {
             nextClip += 1
           }
 
@@ -383,9 +373,10 @@ export function createRetargetingSequenceAdapter(
           previousTime = now
 
           if (state === 'playing') {
-            time = Math.min(duration, time + elapsed * speed)
+            const boundary = options.stopAfterClip ? starts[clipIndex] + poses[clipIndex].frames.length / poses[clipIndex].fps : duration
+            time = Math.min(boundary, time + elapsed * speed)
 
-            if (time >= duration) {
+            if (time >= boundary) {
               state = 'ended'
             }
           }
@@ -442,7 +433,7 @@ export function createRetargetingSequenceAdapter(
           play() {
             return updateCommand(() => {
               if (state === 'ended') {
-                time = 0
+                time = options.stopAfterClip ? starts[clipIndex] : 0
               }
 
               state = 'playing'
@@ -460,6 +451,7 @@ export function createRetargetingSequenceAdapter(
           replay() {
             return updateCommand(() => {
               time = 0
+              if (options.stopAfterClip) clipIndex = 0
               state = 'playing'
             })
           },
@@ -477,6 +469,7 @@ export function createRetargetingSequenceAdapter(
               }
 
               time = starts[index]
+              if (options.stopAfterClip) clipIndex = index
 
               if (state !== 'playing') {
                 state = 'paused'
