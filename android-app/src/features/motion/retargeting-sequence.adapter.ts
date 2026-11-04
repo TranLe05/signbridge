@@ -8,6 +8,7 @@ import type {
 } from '../text-to-sign/sequence-playback.adapter'
 import { prepareSequencePoses, createSequenceResourceCache } from './sequence-resources'
 import { loadPoseData } from './motion.pose'
+import { prepareSmoothMotionClips } from './motion.transitions'
 
 import './motion-renderer.css'
 
@@ -49,7 +50,7 @@ export function createRetargetingSequenceAdapter(
         modules(),
       ])
       combined.throwIfAborted()
-      return { poses, avatar }
+      return { poses: prepareSmoothMotionClips(clips, poses), avatar }
     } catch (error) { controller.abort(); throw error }
   })
   return {
