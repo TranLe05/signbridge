@@ -4,7 +4,7 @@ export interface TranslationEntry {
   id: string
   sourceText: string
   gloss: string | null
-  matchKind: 'dataset' | 'dataset-particle' | 'draft-pattern' | 'catalog-term' | 'unsupported'
+  matchKind: 'rule-table' | 'dataset' | 'dataset-particle' | 'draft-pattern' | 'catalog-term' | 'unsupported'
   ruleVersion: string
   complete: boolean
   missingTokens: Array<{ token: string; status: string }>

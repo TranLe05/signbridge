@@ -9,8 +9,8 @@ def test_translate_history_correction_and_vote(client, make_user):
     response = client.post('/api/v1/translations/resolve', json=payload, headers=headers)
     assert response.status_code == 201, response.text
     item = response.json()['data']
-    assert item['gloss'] == 'Tôi sách có không'
-    assert item['matchKind'] == 'dataset'
+    assert item['gloss'] == 'Tôi quyển sách có không'
+    assert item['matchKind'] == 'rule-table'
     assert not item['complete']  # test DB has no motion; absence is disclosed
 
     repeated = client.post('/api/v1/translations/resolve', json=payload, headers=headers)

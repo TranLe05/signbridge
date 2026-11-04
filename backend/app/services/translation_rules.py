@@ -1,6 +1,6 @@
 """Fail-closed Text -> VSL gloss resolver using user-supplied sample pairs.
 
-QT1..QT5 are dataset annotations, not an automatic general grammar of VSL.
+Owner QT1..QT5 take priority for supported simple clauses; samples are fallback.
 The dataset is a working draft, awaiting Deaf/VSL SME validation. GPT is not
 used; it may be proposed later but cannot override validated rules.
 """
@@ -11,8 +11,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.services.vsl_table_rules import TABLE_VERSION, apply_table_rules
+
 DATASET_VERSION = 'dataset-2026-11-01'
-VERSION = 'dataset-2026-11-01-context-v2'
+VERSION = TABLE_VERSION + '-context-v2'
 DATASET_PATH = Path(__file__).resolve().parents[1] / 'resources' / 'text_simplifier.v1.json'
 
 
@@ -107,7 +109,18 @@ def _pattern_gloss(key: str) -> str | None:
 def resolve_rule(source: str) -> RuleDecision:
     candidates = _candidate_keys(source)
     pairs = _pairs()
-    # Phải ưu tiên câu mẫu chính xác trước mọi biến thể.
+    # The owner's QT table is authoritative for bounded simple clauses.
+    # Polite variants retain the same gloss; older sample mappings are fallback.
+    for candidate in candidates:
+        # Preserve source casing for names/foreign words (candidate keys are lowercased).
+        original = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', source)).strip()
+        if candidate != candidates[0]:
+            original = re.sub(r'[!?.,;:。]+$', '', original).strip()
+            original = ' '.join(original.split()[:len(candidate.split())])
+        gloss = apply_table_rules(original)
+        if gloss is not None:
+            return RuleDecision(source_text=source, gloss=gloss, match_kind='rule-table')
+    # Exact dataset mappings still cover clauses outside the bounded parser.
     for index, candidate in enumerate(candidates):
         if candidate in pairs:
             gloss = pairs[candidate]
