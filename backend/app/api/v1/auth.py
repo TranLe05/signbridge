@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import client_info, get_current_user
 from app.api.v1.me import build_me_payload
 from app.core.envelope import success
-from app.core.rate_limit import RateLimiter
+from app.core.rate_limit import RateLimiter, check_login_lock, clear_login_failures, record_login_failure
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.auth import (
@@ -20,6 +20,7 @@ from app.schemas.auth import (
 )
 from app.services import auth_service, email_service
 from app.services.google_auth import verify_google_id_token
+from app.core.errors import UnauthorizedError
 
 logger = logging.getLogger("app.auth")
 
@@ -48,8 +49,15 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 
 @router.post("/login", dependencies=[Depends(limit_login)])
 def login(body: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    check_login_lock(body.email)
     user_agent, ip = client_info(request)
-    return success(auth_service.login(db, body.email, body.password, user_agent, ip))
+    try:
+        data = auth_service.login(db, body.email, body.password, user_agent, ip)
+    except UnauthorizedError:
+        record_login_failure(body.email)
+        raise
+    clear_login_failures(body.email)
+    return success(data)
 
 
 @router.post("/google", dependencies=[Depends(limit_login)])

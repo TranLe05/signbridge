@@ -65,3 +65,10 @@ def data_summary(db: Session, user_id) -> dict[str, int]:
         "trainingEligible": training,
         "commercialUseEligible": commercial,
     }
+
+
+REQUIRED_PURPOSES = ("storage", "qa_review")
+
+def missing_required_consents(db, contribution_id) -> list[str]:
+    granted = latest_consents(db, contribution_id)
+    return [p for p in REQUIRED_PURPOSES if not granted.get(p)]

@@ -1,48 +1,47 @@
 import os
 import tempfile
 
-import pytest
 
-os.environ.setdefault("ENV", "local")
-os.environ.setdefault("JWT_SECRET", "test-secret-do-not-use-in-prod")
-os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.gettempdir()}/signbridge_test.db")
-os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")
-os.environ.setdefault("GOOGLE_CLIENT_IDS", "test-web-client-id.apps.googleusercontent.com")
-os.environ.setdefault("USAGE_API_FLUSH_EVERY", "0")
-os.environ.setdefault("LOG_FORMAT", "text")
-os.environ.setdefault("BCRYPT_ROUNDS", "4")
-
+#    Assign directly (do not use setdefault), otherwise variables from .env will override.
+_TEST_DB = os.path.join(tempfile.gettempdir(), "signbridge_test.db").replace("\\", "/")
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{_TEST_DB}"
+os.environ["ENV"] = "local"
+os.environ["JWT_SECRET"] = "test-secret-do-not-use-in-prod"
+os.environ["CORS_ORIGINS"] = "http://localhost:5173"
+os.environ["GOOGLE_CLIENT_IDS"] = "test-web-client-id.apps.googleusercontent.com"
+os.environ["USAGE_API_FLUSH_EVERY"] = "0"
+os.environ["LOG_FORMAT"] = "text"
+os.environ["BCRYPT_ROUNDS"] = "4"
+os.environ["RATE_LIMIT_ENABLED"] = "true"
+os.environ["ACCESS_TOKEN_EXPIRE_MINUTES"] = "30"
 
 from sqlalchemy.engine import make_url
 
 _url = make_url(os.environ["DATABASE_URL"])
-if _url.get_backend_name() != "sqlite" and "test" not in (_url.database or ""):
-    raise RuntimeError(
-        f"Refusing to run tests on DB '{_url.database}': tests will wipe all data. "
-        "Use SQLite or a DB with 'test' in its name."
-    )
+if _url.get_backend_name() != "sqlite" and not (_url.database or "").endswith("_test"):
+    raise RuntimeError(f"Refusing to run tests on database '{_url.database}': name must end with '_test'")
 
-
-from fastapi.testclient import TestClient
-
-
-
-from app.core.rate_limit import reset_rate_limits  
-from app.db.database import SessionLocal, engine 
-from app.main import app 
-from app.models import Base  
-
+# Only after that, import app and helper modules (since helpers import app.core.config)
 import uuid
-
+import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
+from app.core.rate_limit import reset_rate_limits
+from app.db.database import SessionLocal, engine
+from app.main import app
+from app.models import Base
 from app.models.catalog import Sign, SignCategory
 from app.models.contribution import Contribution
 from app.models.user import User
+from tests.helpers import grant_required_in_db
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _schema():
+    assert engine.url.get_backend_name() == "sqlite" or (engine.url.database or "").endswith("_test"), \
+        f"Refusing to drop tables on database {engine.url.database}"
+    
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
@@ -115,9 +114,11 @@ def make_sign(db):
 
 @pytest.fixture
 def make_contrib(db):
-    def _make(user, sign, status: str = "uploaded"):
+    def _make(user, sign, status="uploaded"):
         c = Contribution(user_id=user.id, sign_id=sign.id, status=status)
         db.add(c)
         db.commit()
+        if status != "draft":                         
+            grant_required_in_db(db, c)              
         return c
     return _make

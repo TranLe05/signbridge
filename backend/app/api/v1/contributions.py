@@ -19,7 +19,7 @@ from app.schemas.contribution import (
     MediaCompleteReq, MediaPresignOut, MediaPresignReq,
 )
 from app.services import storage_keys, storage_service, usage
-from app.services.eligibility import eligibility, latest_consents
+from app.services.eligibility import eligibility, latest_consents, missing_required_consents
 from app.core.idempotency import clean_key
 from app.core.rate_limit import limit_presign
 
@@ -140,6 +140,7 @@ def get_media_presign(
     contrib = _get_own(db, contrib_id, current_user)
     if contrib.status != "draft":
         raise AppError(409, "INVALID_STATE", "Media was already uploaded for this contribution")
+
     content_type = req.content_type.split(";")[0].strip().lower()
     if content_type not in storage_keys.ALLOWED_CONTENT_TYPES:
         raise AppError(
@@ -151,6 +152,12 @@ def get_media_presign(
             422, ErrorCode.VALIDATION_ERROR, "File too large",
             [{"field": "sizeBytes", "message": f"Max {settings.MAX_UPLOAD_BYTES} bytes"}],
         )
+
+    missing = missing_required_consents(db, contrib.id)
+    if missing:
+        raise AppError(409, ErrorCode.CONSENT_REQUIRED,
+                       "Please review and accept the data usage notice before uploading",
+                       {"missing": missing, "policyVersion": settings.POLICY_VERSION})
 
     media_id = uuid.uuid4()
     key = storage_keys.raw_video_key(contrib.id, media_id, content_type)

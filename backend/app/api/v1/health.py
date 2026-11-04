@@ -18,6 +18,7 @@ FEATURE_ROUTES: dict[str, tuple[str, str]] = {
     "contributions": ("POST", "/contributions"),
     "rewards": ("POST", "/rewards/redeem"),
     "learning": ("GET", "/learning/deck"),
+    "policies": ("GET", "/policies/contribution"),
 }
 
 def build_feature_flags(request: Request) -> dict[str, bool]:

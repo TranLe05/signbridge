@@ -1,10 +1,9 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import EmailStr, ConfigDict, Field, field_validator
 
 from app.schemas.common import CamelModel
-
+from typing import Literal, Optional
 
 
 class RegisterRequest(CamelModel):
@@ -56,8 +55,11 @@ class UserSummary(CamelModel):
     email_verified: bool
     preferred_region: Optional[str] = None
     user_mode: Optional[str] = None
-    role: str = "user"                                
-    reward_pro_until: Optional[datetime] = None       
+    role: str = "user"
+    reward_pro_until: Optional[datetime] = None
+    paid_pro_until: Optional[datetime] = None
+    is_pro: bool = False
+    pro_source: Optional[Literal["paid", "reward"]] = None
     created_at: datetime
 
 class TokenPair(CamelModel):  

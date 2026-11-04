@@ -1,8 +1,3 @@
-"""The canonical video registry also publishes the Dictionary's FE manifest.
-
-Do not infer media identity from words (Bạn and Bàn must stay distinct).
-The publishing script copies this exact registry to the FE public directory.
-"""
 import json
 import re
 from functools import lru_cache
@@ -10,9 +5,12 @@ from pathlib import Path
 
 from app.models.catalog import Sign
 
+# Trỏ đến file manifest dữ liệu video
 VIDEO_MANIFEST = Path(__file__).resolve().parents[2] / "data" / "catalog_videos_south_ou2026.json"
-VIDEO_BASE = "https://app.signbridge.id.vn/videos/sol/south/"
 
+# Cập nhật domain mới cho Cloudflare R2
+VIDEO_BASE = "https://assets.signbridge.id.vn/videos/sol/south/"
+MOTION_BASE_URL = "https://assets.signbridge.id.vn/motion/retargeting/"
 
 @lru_cache(maxsize=1)
 def video_registry() -> dict[str, dict]:
@@ -41,7 +39,6 @@ def catalog_video(sign: Sign) -> dict | None:
 
 
 def catalog_motion(motions, region: str):
-    """Same region first, then an explicitly region-neutral motion."""
     matching = [m for m in motions if m.region in (region, "")]
     matching.sort(key=lambda m: (m.region != region, str(m.id)))
     return matching[0] if matching else None

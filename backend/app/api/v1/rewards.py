@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends,  Header
 from app.core.idempotency import clean_key
 from app.schemas.reward import RedeemReq
 from sqlalchemy import func, select
@@ -15,6 +15,7 @@ from app.core.security import as_utc, now_utc
 from app.db.database import get_db
 from app.models.flywheel import PointLedger, RewardRedemption
 from app.models.user import User
+from app.services.entitlements import grant_window
 
 router = APIRouter(prefix="/rewards", tags=["rewards"])
 
@@ -86,10 +87,7 @@ def redeem_reward(
     db.add(ledger)
     db.flush()
 
-    now = now_utc()
-    current_until = as_utc(user.reward_pro_until) if user.reward_pro_until else None
-    starts_at = current_until if current_until and current_until > now else now
-    ends_at = starts_at + timedelta(days=settings.REWARD_PRO_DAYS)
+    starts_at, ends_at = grant_window(user.reward_pro_until, settings.REWARD_PRO_DAYS)
 
     user.reward_pro_until = ends_at
     db.add(RewardRedemption(
@@ -105,3 +103,5 @@ def redeem_reward(
         "remainingPoints": total_points - cost,
         "replayed": False,
     })
+
+

@@ -1,10 +1,12 @@
 from app.core.config import settings
+from tests.helpers import grant_required
 
 BASE = "/api/v1/contributions"
 
 
 def _upload(client, h, sign_id) -> str:
     c = client.post(BASE, json={"signId": str(sign_id)}, headers=h).json()["data"]
+    grant_required(client, h, c["id"])
     assert client.post(f"{BASE}/{c['id']}/media/presign", headers=h).status_code == 200
     done = client.post(f"{BASE}/{c['id']}/media/complete", headers=h)
     assert done.status_code == 200 and done.json()["data"]["lifecycleStatus"] == "uploaded"

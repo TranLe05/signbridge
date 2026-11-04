@@ -86,6 +86,14 @@ class Settings(BaseSettings):
     VNPAY_RETURN_URL: str = "http://localhost:5173/payment-result"
 
 
+    REDEEM_COST: int = 50
+    REDEEM_DAYS: int = 30
+
+
+    DB_POOL_SIZE: int = Field(default=10, ge=1)
+    DB_MAX_OVERFLOW: int = Field(default=10, ge=0)
+    DB_POOL_TIMEOUT: int = Field(default=10, ge=1)
+
 
     @staticmethod
     def _csv(value: str) -> List[str]:
@@ -128,6 +136,12 @@ class Settings(BaseSettings):
                 raise ValueError("LOG_REDACT must be true in production")
             if self.BCRYPT_ROUNDS < 10:
                 raise ValueError("BCRYPT_ROUNDS must be at least 10 in production")
+            if "*" in self.cors_origins:
+                raise ValueError("CORS_ORIGINS must not contain '*' in production")
+            if not (self.VNPAY_TMN_CODE and self.VNPAY_HASH_SECRET):
+                raise ValueError("VNPAY_TMN_CODE / VNPAY_HASH_SECRET must be set in production")
+            if "localhost" in self.VNPAY_RETURN_URL:
+                raise ValueError("VNPAY_RETURN_URL must not point to localhost in production")
         return self
 
 
