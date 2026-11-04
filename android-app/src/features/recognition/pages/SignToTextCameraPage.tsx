@@ -1,5 +1,4 @@
-import { SelectControl } from '../../../components/forms/SelectControl'
-import { ChevronLeft, SwitchCamera } from 'lucide-react'
+import { Camera, CameraOff, ChevronLeft, SwitchCamera, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -348,15 +347,9 @@ export function SignToTextCameraPage() {
         ? 'Camera đã bật'
         : 'Camera chưa bật'
 
-  const selectedDeviceId = devices.some(
-    (device) => device.id === deviceId,
-  )
-    ? deviceId
-    : ''
-
   return (
     <AppScreen activeNavigation="camera">
-      <div className="camera-page">
+      <div className="camera-page camera-page--focused">
         <header className="camera-header">
           <button
             className="camera-back-button"
@@ -401,7 +394,6 @@ export function SignToTextCameraPage() {
             autoPlay
             muted
             playsInline
-            controls={state === 'active'}
             aria-label="Hình ảnh camera trực tiếp"
             onError={() => {
               if (!streamRef.current) return
@@ -463,9 +455,8 @@ export function SignToTextCameraPage() {
           </div>
         </section>
 
-        <p className="camera-privacy-note">
-          Đặt phần thân trên và hai tay trong khung hình.
-          Đảm bảo khuôn mặt và bàn tay đủ sáng.
+        <p className="camera-privacy-note camera-privacy-note--compact">
+          Giữ hai tay, mặt và phần thân trên trong khung hình đủ sáng.
         </p>
 
         {error && (
@@ -474,86 +465,42 @@ export function SignToTextCameraPage() {
           </p>
         )}
 
-        {state === 'idle' && (
-          <button
-            className="camera-action-button"
-            type="button"
-            onClick={() => void openCamera()}
-          >
-            {error ? 'Thử mở camera lại' : 'Mở camera'}
-          </button>
-        )}
-
-        {state === 'opening' && (
-          <button
-            className="camera-action-button"
-            type="button"
-            onClick={stopCamera}
-          >
-            Hủy mở camera
-          </button>
-        )}
+        <div className="camera-primary-controls" role="group" aria-label="Điều khiển camera">
+          {state === 'idle' && (
+            <button
+              className="camera-icon-button camera-icon-button--primary"
+              type="button"
+              aria-label={error ? 'Thử mở camera lại' : 'Mở camera'}
+              title={error ? 'Thử mở camera lại' : 'Mở camera'}
+              onClick={() => void openCamera()}
+            >
+              <Camera size={25} aria-hidden="true" />
+            </button>
+          )}
+          {state === 'opening' && (
+            <button className="camera-icon-button" type="button"
+              aria-label="Hủy mở camera" title="Hủy mở camera" onClick={stopCamera}>
+              <X size={24} aria-hidden="true" />
+            </button>
+          )}
+          {state === 'active' && (
+            <>
+              {canSelectDevice && devices.length > 1 && (
+                <button className="camera-icon-button" type="button"
+                  aria-label="Đổi camera" title="Đổi camera" onClick={switchCamera}>
+                  <SwitchCamera size={24} aria-hidden="true" />
+                </button>
+              )}
+              <button className="camera-icon-button" type="button"
+                aria-label="Tắt camera" title="Tắt camera" onClick={stopCamera}>
+                <CameraOff size={24} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
 
         {state === 'active' && (
           <>
-            <p
-              className="camera-privacy-note"
-              style={{ overflowWrap: 'anywhere' }}
-            >
-              Đang dùng: {cameraLabel}
-            </p>
-
-            {canSelectDevice && devices.length > 1 ? (
-              <>
-                <label
-                  htmlFor="recognition-camera-device"
-                  style={{
-                    marginTop: 12,
-                    marginBottom: 6,
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
-                  Chọn camera
-                </label>
-
-                <SelectControl id="recognition-camera-device" label="Chọn camera"
-                  value={selectedDeviceId}
-                  options={[{ value: '', label: 'Camera hiện tại', disabled: true }, ...devices.map(device => ({ value: device.id, label: device.label }))]}
-                  onChange={value => { if (value) void openCamera(value) }} fullWidth />
-
-                <button
-                  className="camera-action-button"
-                  type="button"
-                  onClick={switchCamera}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                  }}
-                >
-                  <SwitchCamera size={19} />
-                  Đổi camera
-                </button>
-              </>
-            ) : (
-              <p className="camera-privacy-note">
-                {!canSelectDevice
-                  ? 'Trình duyệt chưa hỗ trợ chọn camera cụ thể.'
-                  : deviceMessage || 'Đang lấy danh sách camera…'}
-              </p>
-            )}
-
-            <button
-              className="camera-action-button"
-              type="button"
-              onClick={stopCamera}
-              style={{ background: '#b94040' }}
-            >
-              Tắt camera
-            </button>
-
             {stream && (
               <RecognitionRuntimePanel
                 key={stream.id}
@@ -563,10 +510,8 @@ export function SignToTextCameraPage() {
           </>
         )}
 
-        <p className="camera-privacy-note">
-          Camera xem trước được tắt khi bạn tắt hoặc rời trang.
-          Chức năng nhận diện chỉ chạy khi có sẵn và bạn bấm
-          Bắt đầu nhận diện.
+        <p className="camera-privacy-note camera-privacy-note--compact">
+          Camera tự tắt khi rời trang. Nhận diện chỉ bắt đầu khi bạn chủ động bật.
         </p>
       </div>
     </AppScreen>

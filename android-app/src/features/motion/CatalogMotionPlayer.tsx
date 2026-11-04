@@ -1,4 +1,5 @@
 import { SelectControl } from '../../components/forms/SelectControl'
+import { Pause, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import type {
@@ -457,25 +458,29 @@ function CatalogMotionContent({
       {phase === 'ready' && playRequested === undefined && (
         <div className="catalog-motion-controls">
           <button
-            className="catalog-button"
+            className="catalog-motion-icon-button"
             type="button"
+            aria-label={snapshot?.state === 'playing' ? 'Tạm dừng chuyển động' : 'Phát chuyển động'}
+            title={snapshot?.state === 'playing' ? 'Tạm dừng' : 'Phát'}
             disabled={!canControl}
             onClick={togglePlayback}
           >
             {snapshot?.state === 'playing'
-              ? 'Tạm dừng'
-              : 'Phát'}
+              ? <Pause size={22} fill="currentColor" aria-hidden="true" />
+              : <Play size={22} fill="currentColor" aria-hidden="true" />}
           </button>
 
           <button
-            className="catalog-button"
+            className="catalog-motion-icon-button"
             type="button"
+            aria-label="Phát lại chuyển động"
+            title="Phát lại"
             disabled={!canControl}
             onClick={() =>
               void runCommand((playback) => playback.replay())
             }
           >
-            Phát lại
+            <RotateCcw size={21} aria-hidden="true" />
           </button>
 
           <div className="catalog-motion-speed">

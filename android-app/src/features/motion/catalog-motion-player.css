@@ -57,3 +57,27 @@
     flex-basis: 100%;
   }
 }
+
+.catalog-motion-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #b7d4cc;
+  border-radius: 50%;
+  color: #0d594f;
+  background: #eaf6f2;
+  cursor: pointer;
+}
+
+.catalog-motion-icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.catalog-motion-icon-button:focus-visible {
+  outline: 3px solid #268f81;
+  outline-offset: 3px;
+}

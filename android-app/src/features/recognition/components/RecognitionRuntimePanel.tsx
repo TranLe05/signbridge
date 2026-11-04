@@ -1,3 +1,4 @@
+import { Play, RotateCcw, Square, X } from 'lucide-react'
 import {
   useEffect,
   useRef,
@@ -255,13 +256,9 @@ export function RecognitionRuntimePanel({
             Bạn vẫn có thể xem trước và đổi camera.
           </p>
 
-          <button
-            className="camera-action-button"
-            type="button"
-            disabled
-            style={{ cursor: 'not-allowed', opacity: 0.5 }}
-          >
-            Nhận diện — chưa sẵn sàng
+          <button className="camera-icon-button camera-icon-button--primary"
+            type="button" disabled aria-label="Nhận diện chưa sẵn sàng" title="Nhận diện chưa sẵn sàng">
+            <Play size={24} aria-hidden="true" />
           </button>
         </>
       ) : (
@@ -296,42 +293,30 @@ export function RecognitionRuntimePanel({
           )}
 
           {canViewResult && (
-            <button
-              className="result-retry-button"
-              type="button"
-              onClick={viewResult}
-            >
+            <button className="result-retry-button"
+              type="button" onClick={viewResult}>
               Xem kết quả chi tiết
             </button>
           )}
 
-          {active ? (
-            <button
-              className="camera-action-button"
-              type="button"
-              onClick={stopRecognition}
-              style={{ background: '#b94040' }}
-            >
-              {phase === 'starting'
-                ? 'Hủy khởi động nhận diện'
-                : 'Dừng nhận diện'}
-            </button>
-          ) : (
-            <button
-              className="camera-action-button"
-              type="button"
-              onClick={() => void startRecognition()}
-            >
-              {phase === 'failed'
-                ? 'Thử nhận diện lại'
-                : 'Bắt đầu nhận diện'}
-            </button>
-          )}
+          <div className="recognition-primary-controls" role="group" aria-label="Điều khiển nhận diện">
+            {active ? (
+              <button className="camera-icon-button camera-icon-button--primary"
+                type="button" onClick={stopRecognition}
+                aria-label={phase === 'starting' ? 'Hủy khởi động nhận diện' : 'Dừng nhận diện'}
+                title={phase === 'starting' ? 'Hủy' : 'Dừng nhận diện'}>
+                {phase === 'starting' ? <X size={24} aria-hidden="true" /> : <Square size={22} fill="currentColor" aria-hidden="true" />}
+              </button>
+            ) : (
+              <button className="camera-icon-button camera-icon-button--primary"
+                type="button" onClick={() => void startRecognition()}
+                aria-label={phase === 'failed' ? 'Thử nhận diện lại' : 'Bắt đầu nhận diện'}
+                title={phase === 'failed' ? 'Thử lại' : 'Bắt đầu nhận diện'}>
+                {phase === 'failed' ? <RotateCcw size={23} aria-hidden="true" /> : <Play size={24} fill="currentColor" aria-hidden="true" />}
+              </button>
+            )}
+          </div>
 
-          <p className="camera-privacy-note">
-            Dừng nhận diện vẫn giữ camera xem trước.
-            Dùng nút Tắt camera để tắt hoàn toàn camera.
-          </p>
         </>
       )}
     </section>
