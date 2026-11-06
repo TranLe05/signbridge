@@ -1,0 +1,4 @@
+-r requirements-deploy.txt
+# Separate CPU worker; MediaPipe owns the compatible opencv-contrib dependency.
+mediapipe==0.10.35
+numpy>=1.26,<3

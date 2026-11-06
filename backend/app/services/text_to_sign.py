@@ -90,6 +90,8 @@ def _lookup(index: Index, phrase: str, region: str | None) -> Match | None:
 
 
 def _pick_motion(motions: list[MotionAsset], region: str | None) -> MotionAsset | None:
+    from app.services.catalog_media import reviewed_motion_key
+    motions = sorted(motions, key=reviewed_motion_key)
     if not motions:
         return None
     if region:
@@ -124,7 +126,7 @@ def resolve_text(db: Session, text: str, region: str | None = None) -> list[Reso
     motions: dict = defaultdict(list)
     if sign_ids:
         for mo in db.scalars(
-            select(MotionAsset).where(MotionAsset.sign_id.in_(sign_ids)).order_by(MotionAsset.region)
+            select(MotionAsset).where(MotionAsset.validation_status != 'revoked').where(MotionAsset.sign_id.in_(sign_ids)).order_by(MotionAsset.region)
         ):
             motions[mo.sign_id].append(mo)
 

@@ -1,3 +1,4 @@
+import { motionAssetUrl } from './asset-url'
 import type {
   SequenceClipReference,
 } from '../text-to-sign/sequence-playback.adapter'
@@ -6,30 +7,6 @@ function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
-}
-
-function readAssetUrl(value: unknown): string {
-  if (typeof value !== 'string' || !value.trim()) {
-    throw new Error('Chuyển động chưa có địa chỉ tài nguyên.')
-  }
-
-  let url: URL
-
-  try {
-    url = new URL(value)
-  } catch {
-    throw new Error('Địa chỉ tài nguyên chuyển động không hợp lệ.')
-  }
-
-  if (
-    !['https:', 'http:'].includes(url.protocol) ||
-    url.username ||
-    url.password
-  ) {
-    throw new Error('Địa chỉ tài nguyên chuyển động không được hỗ trợ.')
-  }
-
-  return url.href
 }
 
 export async function resolveCatalogPoseUrl(
@@ -88,5 +65,5 @@ export async function resolveCatalogPoseUrl(
     )
   }
 
-  return readAssetUrl(matches[0].assetUri)
+  return motionAssetUrl(matches[0])
 }

@@ -18,6 +18,9 @@ FEATURE_ROUTES: dict[str, tuple[str, str]] = {
     "contributions": ("POST", "/contributions"),
     "rewards": ("POST", "/rewards/redeem"),
     "learning": ("GET", "/learning/deck"),
+    "reviews": ("GET", "/reviews/queue"),
+    "motionWorkflow": ("GET", "/admin/motion-jobs"),
+    "translationReview": ("GET", "/review/translation-proposals"),
     "policies": ("GET", "/policies/contribution"),
     "organizations": ("GET", "/organizations/me"),
 }

@@ -1,3 +1,5 @@
+import { contributionReviewBackendAdapter } from './features/contribution/contribution.backend'
+import { configureContributionReviewAdapter } from './features/contribution/contribution.review'
 import { entitlementBackendAdapter } from './features/settings/entitlement.api'
 import { configureEntitlementAdapter } from './features/settings/entitlement.service'
 import { configureRecognitionFeedbackAdapter } from './features/recognition/recognition.feedback'
@@ -48,6 +50,7 @@ import {
 
 import './index.css'
 
+configureContributionReviewAdapter(contributionReviewBackendAdapter)
 configureEntitlementAdapter(entitlementBackendAdapter)
 configureRecognitionFeedbackAdapter(recognitionFeedbackBackendAdapter)
 

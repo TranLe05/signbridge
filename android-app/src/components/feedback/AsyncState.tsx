@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useOnlineStatus } from './useOnlineStatus'
 
 import './async-state.css'
@@ -69,6 +70,7 @@ export function OfflineNotice() {
         Các chức năng cần Internet có thể chưa hoạt động.
         Hãy kiểm tra kết nối rồi thử lại.
       </span>
+      <Link to="/offline">Mở tài nguyên và camera ngoại tuyến</Link>
     </aside>
   )
 }

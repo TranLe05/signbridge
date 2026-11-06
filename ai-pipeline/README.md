@@ -42,6 +42,7 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 ## Giới hạn đã biết (đọc trước khi dùng số liệu)
 
 - Mỗi sign chỉ có 1–3 video, 1 signer/camera → số liệu test rất nhiễu, **không** dùng làm cam kết độ chính xác.
+- Metrics holdout hiện có: LogReg 0/13, KNN 1/13 top-1; chưa chứng minh chất lượng sử dụng thực tế. Nhãn Tôi/Bạn/Đi/Tới/Xin chào chưa có trong model 131 lớp. Không bổ sung nhãn vào metadata khi chưa huấn luyện trọng số tương ứng.
 - Chưa có test set độc lập (task A4 cần quay thêm) → ngưỡng `CONF_*`, `IDLE_MOTION` trong `config.py` chưa khóa.
 - Đã chạy trên trình duyệt (android-app, nguồn video thử) nhưng chưa kiểm thử webcam thật và thiết bị Android; chưa có C3.
 - `simplify_map.csv` chưa được SME review.
@@ -51,7 +52,7 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 - Model đang pin: `bl-logreg-1.0.0+ds-bbd24a7a`, preprocessing `pp1`, T=32 (xem `runs/release.json`).
 - `release.json` có SHA-256 của joblib, manifest, registry, metrics, config **và của `weights.bin` + `meta.json` mà app tải**. `meta.json` còn có `weightsSha256`; FE (`engine/model.ts`) từ chối model nếu hash lệch, lúc đó màn Camera báo "Chưa tải được mô hình" thay vì chạy sai.
 - Rollback: `runs/releases/<modelVersion>/` giữ `weights.bin`, `meta.json`, `release.json` của từng bản. Quay lại = copy 2 file về `android-app/public/models/signtext/`, build lại. Không xóa thư mục của bản cũ khi ra bản mới.
-- Quyền riêng tư: nhận diện chạy hoàn toàn trên thiết bị; FE không ghi/tải video thô lên (không có `MediaRecorder`/upload trong `android-app/src`).
+- Quyền riêng tư: nhận diện chạy hoàn toàn trên thiết bị; luồng nhận diện không ghi/tải video thô lên. Luồng đóng góp riêng chỉ tải video khi người dùng bấm gửi và đồng ý chính sách.
 
 Regression checklist sau mỗi lần đổi model/preprocess/config:
 

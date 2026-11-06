@@ -1,3 +1,9 @@
+import { OfflineAssetsPage } from './features/offline/OfflineAssetsPage'
+import { TranslationReviewPage } from './features/admin/TranslationReviewPage'
+import { AdminOrganizationsPage } from './features/admin/AdminOrganizationsPage'
+import { ContributionConsentPage } from './features/contribution/pages/ContributionConsentPage'
+import { StaffRoute } from './features/admin/StaffRoute'
+import { AdminMotionPage } from './features/admin/AdminMotionPage'
 import { PlanCheckoutPage } from './features/settings/pages/PlanCheckoutPage'
 import { SubscriptionSettingsPage } from './features/settings/pages/SubscriptionSettingsPage'
 import { OrganizationSettingsPage } from './features/settings/pages/OrganizationSettingsPage'
@@ -89,6 +95,8 @@ export default function App() {
           element={<ResetPasswordPage />}
         />
 
+        <Route path="/offline" element={<OfflineAssetsPage />} />
+        <Route path="/offline/camera" element={<SignToTextCameraPage offlineMode />} />
         {/* Public dictionary */}
         <Route
           path="/dictionary"
@@ -132,6 +140,10 @@ export default function App() {
             element={<AboutSettingsPage />}
           />
 
+          <Route path="/contribute/:id/consents" element={<ContributionConsentPage />} />
+          <Route path="/review/translations" element={<StaffRoute qa><TranslationReviewPage /></StaffRoute>} />
+          <Route path="/admin/organizations" element={<StaffRoute><AdminOrganizationsPage /></StaffRoute>} />
+          <Route path="/admin/motions" element={<StaffRoute><AdminMotionPage /></StaffRoute>} />
           <Route path="/plans/checkout" element={<PlanCheckoutPage />} />
           <Route path="/settings/subscription" element={<SubscriptionSettingsPage />} />
           <Route path="/settings/organization" element={<OrganizationSettingsPage />} />

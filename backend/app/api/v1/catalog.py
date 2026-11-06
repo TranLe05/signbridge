@@ -112,7 +112,7 @@ def get_sign_detail(sign_id: uuid.UUID, db: Session = Depends(get_db)):
         raise NotFoundError("Sign not found")
 
     motions = db.scalars(
-        select(MotionAsset).where(MotionAsset.sign_id == sign_id).order_by(MotionAsset.region)
+        select(MotionAsset).where(MotionAsset.validation_status != 'revoked').where(MotionAsset.sign_id == sign_id).order_by(MotionAsset.region, (MotionAsset.validation_status == 'verified').desc(), MotionAsset.created_at.desc(), MotionAsset.id)
     ).all()
 
     detail = SignDetail(
@@ -138,11 +138,11 @@ def list_motion_manifest(
     region: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    stmt = select(MotionAsset)
+    stmt = select(MotionAsset).where(MotionAsset.validation_status != 'revoked')
     if sign_id:
         stmt = stmt.where(MotionAsset.sign_id == sign_id)
     if region:
         stmt = stmt.where(MotionAsset.region == region)
 
-    rows = db.scalars(stmt.order_by(MotionAsset.created_at)).all()
+    rows = db.scalars(stmt.order_by((MotionAsset.validation_status == 'verified').desc(), MotionAsset.created_at.desc(), MotionAsset.id)).all()
     return success([_to_motion_out(row) for row in rows])

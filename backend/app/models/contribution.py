@@ -95,7 +95,7 @@ class ConsentRecord(Base):
     __tablename__ = "consent_records"
     
     __table_args__ = (
-        CheckConstraint("purpose IN ('storage', 'qa_review', 'training', 'commercial')", name="ck_consent_records_purpose"),
+        CheckConstraint("purpose IN ('storage', 'qa_review', 'training', 'commercial', 'motion_publication')", name="ck_consent_records_purpose"),
         UniqueConstraint("contribution_id", "purpose", "version", name="uq_consent_contribution_purpose_version"),
     )
 

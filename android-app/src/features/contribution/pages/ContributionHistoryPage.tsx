@@ -6,7 +6,7 @@ import {
   Clock3,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { AsyncState } from '../../../components/feedback/AsyncState'
 import { AppScreen } from '../../../components/layout/AppScreen'
@@ -44,6 +44,7 @@ function ContributionCard({
 }) {
   return (
     <article className="contribution-history-card">
+      <Link className="plans-link" to={`/contribute/${encodeURIComponent(item.id)}/consents`}>Quản lý quyền sử dụng video</Link>
       <div className="contribution-history-card__header">
         <div>
           <strong style={{ overflowWrap: 'anywhere' }}>

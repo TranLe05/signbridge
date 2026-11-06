@@ -604,7 +604,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
 
   try {
     response = await fetch(
-      `${baseUrl.replace(/\/+$/, '')}/auth/me`,
+      `${baseUrl.replace(/\/+$/, '')}/me`,
       {
         method: 'GET',
         headers: {
@@ -666,6 +666,7 @@ export async function getCurrentUser(): Promise<AuthUser> {
     authProvider: user.authProvider,
     emailVerified: user.emailVerified,
     createdAt: user.createdAt,
+    role: typeof user.role === 'string' ? user.role : 'user',
   }
 }
 export async function loginWithGoogle(

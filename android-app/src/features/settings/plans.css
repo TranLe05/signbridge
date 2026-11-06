@@ -34,3 +34,10 @@
 .plans-footer { border-top: 1px solid var(--border); padding-top: 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .plan-organization { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 20px; padding: 12px; font: inherit; border: 1px solid var(--border); border-radius: 8px; }
 .plans-page button:focus-visible, .plans-page a:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+
+.organization-actions { display: grid; gap: 20px; }
+.organization-members { list-style: none; padding: 0; display: grid; gap: 20px; }
+.organization-members li { display: grid; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.organization-members span, .organization-members small { color: var(--muted); }
+.quick-suggestions input { display: block; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.quick-suggestions ul { max-height: 240px; overflow-y: auto; line-height: 1.8; }

@@ -14,6 +14,9 @@ def contribution_notice():
         {"purpose": "training", "required": False, "title": "Model training",
          "description": "Allow the use of accepted videos to train and improve sign recognition models."},
     ]
+    purposes.append({'purpose': 'motion_publication', 'required': False,
+        'title': 'Chuyển video thành chuyển động ký hiệu',
+        'description': 'Cho phép xử lý video đã được duyệt thành chuyển động và hiển thị avatar trong từ điển SignBridge. Video gốc vẫn riêng tư. Bạn có thể rút lại lựa chọn này.'})
     if settings.COMMERCIAL_ELIGIBILITY_ENABLED:
         purposes.append({"purpose": "commercial", "required": False, "title": "Commercial use",
                          "description": "Allow the use of data for commercial products."})

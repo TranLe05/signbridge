@@ -18,11 +18,13 @@ from app.core.envelope import success
 from app.core.errors import AppError, ErrorCode, NotFoundError
 from app.core.rate_limit import RateLimiter
 from app.db.database import get_db
-from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote
+from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote, ReviewedTranslation
 from app.models.user import User
 from app.schemas.common import CamelModel
 from app.services.text_to_sign import normalize as catalog_normalize, resolve_text
 from app.services.translation_rules import normalize_key, rank_proposals, resolve_rule, standard_from_gloss
+
+from app.services.reviewed_translations import resolve_translation, standard_from_reviewed_gloss
 
 router = APIRouter(prefix='/translations', tags=['translations'])
 limit_translate = RateLimiter('translations:resolve', 40, 60)
@@ -51,9 +53,9 @@ def text_modes(body: TextModesIn, db: Session = Depends(get_db), user: User = De
     if not text:
         raise AppError(422, ErrorCode.VALIDATION_ERROR, 'Text must not be blank')
     if body.input_mode == 'gloss':
-        standard, gloss = standard_from_gloss(text), text
+        standard, gloss = standard_from_reviewed_gloss(db, text), text
     else:
-        standard, gloss = text, resolve_rule(text).gloss
+        standard, gloss = text, resolve_translation(db, text).gloss
         if gloss is None:
             candidate = resolve_text(db, text)
             if len(candidate) == 1 and candidate[0].sign:
@@ -110,7 +112,7 @@ def translate(body: TranslateIn, db: Session = Depends(get_db), user: User = Dep
             raise AppError(409, ErrorCode.CONFLICT, 'Request id belongs to another translation')
         return success(_history(earlier))
 
-    match = resolve_rule(text)
+    match = resolve_translation(db, text)
     gloss = match.gloss
     kind = match.match_kind
     tokens = []
@@ -244,6 +246,7 @@ def delete_my_data(db: Session = Depends(get_db), user: User = Depends(get_curre
     # proposals cascade at the FK. Existing community ranking will be recomputed.
     db.execute(delete(TranslationVote).where(TranslationVote.user_id == user.id))
     own_ids = select(TranslationProposal.id).where(TranslationProposal.created_by_user_id == user.id)
+    db.execute(delete(ReviewedTranslation).where(ReviewedTranslation.proposal_id.in_(own_ids)))
     db.execute(delete(TranslationVote).where(TranslationVote.proposal_id.in_(own_ids)))
     db.execute(delete(TranslationProposal).where(TranslationProposal.created_by_user_id == user.id))
     db.execute(delete(TranslationHistory).where(TranslationHistory.user_id == user.id))

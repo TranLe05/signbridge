@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from app.models.catalog import Sign
+from app.core.security import as_utc
 
 # Trỏ đến file manifest dữ liệu video
 VIDEO_MANIFEST = Path(__file__).resolve().parents[2] / "data" / "catalog_videos_south_ou2026.json"
@@ -38,7 +39,12 @@ def catalog_video(sign: Sign) -> dict | None:
     return None
 
 
+def reviewed_motion_key(motion):
+    created = as_utc(motion.created_at)
+    return (motion.validation_status != 'verified', -(created.timestamp() if created else 0), str(motion.id))
+
+
 def catalog_motion(motions, region: str):
-    matching = [m for m in motions if m.region in (region, "")]
-    matching.sort(key=lambda m: (m.region != region, str(m.id)))
+    matching = [m for m in motions if m.region in (region, "") and m.validation_status != "revoked"]
+    matching.sort(key=lambda m: (m.region != region, *reviewed_motion_key(m)))
     return matching[0] if matching else None

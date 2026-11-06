@@ -4,6 +4,7 @@ export type ContributionPurpose =
   | 'qa'
   | 'training'
   | 'commercial'
+  | 'motion'
 
 export type ContributionContentType = 'word' | 'phrase'
 
@@ -14,13 +15,15 @@ export type ContributionRegion =
   | 'unknown'
 
 export type ContributionConsents = Readonly<
-  Record<ContributionPurpose, boolean>
+  Record<Exclude<ContributionPurpose, 'motion'>, boolean> & { motion?: boolean }
 >
 
 export interface ContributionPolicy {
   readonly version: string
   readonly text: string
   readonly requiredPurposes: readonly ContributionPurpose[]
+  readonly availablePurposes?: readonly ContributionPurpose[]
+  readonly supportedRegions?: readonly string[]
 }
 
 export interface ContributionSubmission {
@@ -63,6 +66,7 @@ const PURPOSES: readonly ContributionPurpose[] = [
   'qa',
   'training',
   'commercial',
+  'motion',
 ]
 
 const UUID_PATTERN =
@@ -95,6 +99,8 @@ export function configureContributionUpload(
     policy: Object.freeze({
       version: policy.version.trim(),
       text: policy.text,
+      ...(policy.availablePurposes ? { availablePurposes: Object.freeze([...policy.availablePurposes]) } : {}),
+      ...(policy.supportedRegions ? { supportedRegions: Object.freeze([...policy.supportedRegions]) } : {}),
       requiredPurposes: Object.freeze([
         ...new Set(policy.requiredPurposes),
       ]),
@@ -140,11 +146,12 @@ export async function submitContribution(
     !UUID_PATTERN.test(submission.signId) ||
     submission.video.size === 0 ||
     !submission.meaning.trim() ||
+    (submission.region !== 'unknown' && !!config.policy.supportedRegions && !config.policy.supportedRegions.includes(submission.region)) ||
     !Number.isFinite(submission.durationSeconds) ||
     submission.durationSeconds < 0 ||
     submission.policyVersion !== config.policy.version ||
     !PURPOSES.every(
-      (purpose) => typeof submission.consents[purpose] === 'boolean',
+      (purpose) => purpose === 'motion' && submission.consents.motion === undefined || typeof submission.consents[purpose] === 'boolean',
     ) ||
     !config.policy.requiredPurposes.every(
       (purpose) => submission.consents[purpose],

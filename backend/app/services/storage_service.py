@@ -103,6 +103,14 @@ def asset_url(key: str | None) -> str | None:
         return None
     if "://" in key:  # mock://... hoặc URL tuyệt đối: giữ nguyên
         return key
+    if key.startswith('motions/jobs/'):
+        # User-derived assets remain private even when legacy curated assets use
+        # a public CDN. Existing signed links expire within five minutes.
+        try:
+            return presign_get(key, min(settings.PRESIGN_TTL_SECONDS, 300))
+        except Exception:
+            logger.warning("could not build derived motion url")
+            return None
     base = settings.ASSET_PUBLIC_BASE_URL.strip().rstrip("/")
     if base:
         return f"{base}/{key}"

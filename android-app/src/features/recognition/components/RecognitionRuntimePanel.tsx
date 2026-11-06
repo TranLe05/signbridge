@@ -59,12 +59,14 @@ function closeRuntime(runtime: ActiveRuntime | null): void {
 
 export function RecognitionRuntimePanel({
   videoRef,
+  offlineMode = false,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
+  offlineMode?: boolean
 }) {
   const navigate = useNavigate()
 
-  const [adapter] = useState(getRecognitionAdapter)
+  const [adapter] = useState(() => { const value = getRecognitionAdapter(); return offlineMode && value?.processingMode !== 'on_device' ? null : value })
   const [phase, setPhase] = useState<RuntimePhase>('idle')
   const [snapshot, setSnapshot] =
     useState<RecognitionSnapshot | null>(null)
@@ -297,7 +299,7 @@ export function RecognitionRuntimePanel({
             </p>
           )}
 
-          {canViewResult && (
+          {canViewResult && !offlineMode && (
             <button className="result-retry-button"
               type="button" onClick={viewResult}>
               Xem kết quả chi tiết

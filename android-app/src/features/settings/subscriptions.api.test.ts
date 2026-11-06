@@ -57,3 +57,16 @@ describe('current BE payment contract — FE consumer only', () => {
     expect(parseEntitlementSummary(value)).toEqual(value)
   })
 })
+
+it('connects organization join, member listing and removal to real endpoints', async () => {
+  const { joinOrganization, listOrganizationMembers, removeOrganizationMember } = await import('./subscriptions.api')
+  vi.mocked(fetch).mockResolvedValueOnce(reply({ organizationId: 'org' }))
+    .mockResolvedValueOnce(reply([{ userId: 'member', displayName: null, email: 'm@example.test', role: 'member', joinedAt: '2026-11-06T00:00:00Z' }]))
+    .mockResolvedValueOnce(reply({ removed: true }))
+  await joinOrganization(' ABCDEF ')
+  expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).toEqual({ joinCode: 'ABCDEF' })
+  expect(await listOrganizationMembers('org', signal())).toHaveLength(1)
+  await removeOrganizationMember('org', 'member')
+  expect(vi.mocked(fetch).mock.calls[2][0]).toBe('https://api.example.test/api/v1/organizations/org/members/member')
+  expect(vi.mocked(fetch).mock.calls[2][1]!.method).toBe('DELETE')
+})
