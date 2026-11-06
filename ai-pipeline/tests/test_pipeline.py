@@ -113,3 +113,38 @@ def test_simplified_roundtrip_keeps_names_numbers_time():
     assert normalizer.to_standard_from_simplified(simple) == s
     assert normalizer.to_simplified("Tôi đi học.") == "Tôi đi học."  # không khớp -> giữ nguyên
     assert normalizer.to_simplified("Phụ huynh đến.") == "Bố mẹ học sinh đến."  # giữ chữ hoa đầu câu
+
+
+# --- C03: đánh giá clip độc lập (phần tính số liệu, không cần MediaPipe) ---
+def test_independent_eval_summary_and_missing_labels(tmp_path):
+    from signtext import eval_independent as ev
+    P = lambda state, name, top=(): dict(state=state, signName=name, topK=[dict(signName=t) for t in top])
+    s = ev.summarize([
+        dict(truth="Học", signer="A", preds=[P("recognized", "Học", ["Học", "Đi"])]),
+        dict(truth="Học", signer="B", preds=[P("low_confidence", "Đi", ["Đi", "Học"])]),  # không recognized nhưng nằm trong top3
+        dict(truth="Đi", signer="B", preds=[P("recognized", "Học", ["Học"])]),             # sai
+    ])
+    assert (s["clips"], round(s["top1"], 3), round(s["top3"], 3), round(s["unknown_or_low_rate"], 3)) == (3, 0.333, 0.667, 0.333)
+    assert s["per_sign"]["Học"] == dict(n=2, top1=1, top3=2, no_recognized=1) and s["per_signer"]["B"] == dict(n=2, top1=0)
+    try:
+        ev.load_labels(tmp_path)  # chưa có clip/labels.csv -> dừng, không sinh số
+        assert False
+    except SystemExit as e:
+        assert "labels.csv" in str(e)
+
+
+# --- C04: release băm đúng artifact FE đang chạy (cần runs/model + export-web, bỏ qua nếu chưa train) ---
+def test_release_pins_web_artifacts():
+    import hashlib
+    import pytest
+    from signtext.export_web import OUT
+    rel_path = config.RUN_DIR / "release.json"
+    if not rel_path.exists():
+        pytest.skip("chưa chạy `python -m signtext release`")
+    rel = json.load(open(rel_path, encoding="utf-8"))
+    meta = json.load(open(OUT / "meta.json", encoding="utf-8"))
+    sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+    assert rel["modelVersion"] == meta["modelVersion"] and meta["weightsSha256"] == sha(OUT / "weights.bin")  # weightsSha256 = hash của blob float32
+    assert rel["sha256"]["weights.bin"] == sha(OUT / "weights.bin") and rel["sha256"]["meta.json"] == sha(OUT / "meta.json")
+    keep = config.RUN_DIR / "releases" / rel["modelVersion"]
+    assert sha(keep / "weights.bin") == rel["sha256"]["weights.bin"]  # có bản rollback giống hệt

@@ -1,0 +1,3 @@
+$ python -m signtext eval-independent <thư-mục-chưa-có-clip>   # C03 vẫn BLOCKED: chưa có clip độc lập
+Thiếu C:\Users\Nghia\AppData\Local\Temp\noclips\labels.csv: cần quay clip độc lập + labels.csv (filename,sign_name,signer,camera,background).
+exit=1

@@ -3,6 +3,7 @@
 weights.bin = float32 little-endian: mean[D] | scale[D] | coef[K*D] | intercept[K]; meta.json mô tả offset, class, version.
 Fixture: vài chuỗi landmark thật cùng xác suất Python kỳ vọng, và 1 frame landmark thô cùng vector 225 kỳ vọng.
 """
+import hashlib
 import json
 from types import SimpleNamespace
 
@@ -26,7 +27,7 @@ def run():
     OUT.mkdir(parents=True, exist_ok=True)
     blob.tofile(OUT / "weights.bin")
     meta = dict(modelVersion=b["modelVersion"], preprocessingVersion=b["preprocessingVersion"], datasetVersion=b["datasetVersion"],
-                T=b["T"], dim=D, classes=b["classes"], names=[b["name_of"][c] for c in b["classes"]],
+                T=b["T"], dim=D, weightsSha256=hashlib.sha256(blob.tobytes()).hexdigest(), classes=b["classes"], names=[b["name_of"][c] for c in b["classes"]],
                 layout=dict(mean=0, scale=D, coef=2 * D, intercept=2 * D + K * D), floats=int(blob.size),
                 thresholds=dict(accept=config.CONF_ACCEPT, unknown=config.CONF_UNKNOWN, smoothK=config.SMOOTH_K, window=config.WINDOW,
                                 minFill=config.MIN_FILL, stride=config.STRIDE, noHandFrames=config.NO_HAND_FRAMES, idleMotion=config.IDLE_MOTION))

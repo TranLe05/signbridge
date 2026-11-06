@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { RecognitionAdapter } from './adapter'
 import { FRAME_DIM, frameFeat, resampleFlat } from './features'
-import { createModel } from './model'
+import { createModel, loadModel } from './model'
 import type { SignModel } from './model'
 import { toSimplified, toStandard, toStandardFromSimplified } from './normalizer'
 import type { ModelMeta, Point3 } from './types'
@@ -98,5 +98,30 @@ describe('normalizer', () => {
     expect(toStandardFromSimplified(simple)).toBe(s)
     expect(toSimplified('Phụ huynh đến.')).toBe('Bố mẹ học sinh đến.')
     expect(toSimplified('Tôi đi học.')).toBe('Tôi đi học.')
+  })
+})
+
+// --- C04: artifact FE khớp checksum ghi trong meta.json / release ---
+describe('artifact model', () => {
+  it('weights.bin khớp weightsSha256 trong meta.json', async () => {
+    const { sha256Hex } = await import('./model')
+    const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer
+    expect(meta.weightsSha256).toBeTruthy()
+    expect(await sha256Hex(buf)).toBe(meta.weightsSha256)
+  })
+  it('loadModel từ chối weights.bin bị sửa 1 byte (safe-fallback: không chạy model sai)', async () => {
+    const bad = new Uint8Array(raw.byteLength)
+    bad.set(raw)
+    bad[100] ^= 1
+    const reply = (body: BodyInit) => Promise.resolve(new Response(body))
+    const fetchMock = (url: string | URL | Request) =>
+      String(url).endsWith('meta.json') ? reply(JSON.stringify(meta)) : reply(bad.buffer as ArrayBuffer)
+    const orig = globalThis.fetch
+    globalThis.fetch = fetchMock as typeof fetch
+    try {
+      await expect(loadModel('/x')).rejects.toThrow('checksum')
+    } finally {
+      globalThis.fetch = orig
+    }
   })
 })
