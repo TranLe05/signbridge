@@ -39,7 +39,7 @@ const navigationItems = [
   },
   {
     id: 'flashcards' as const,
-    label: 'Flashcard',
+    label: 'Học',
     to: '/flashcards',
     icon: BookOpenCheck,
   },
