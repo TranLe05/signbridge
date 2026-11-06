@@ -1,0 +1,78 @@
+name: Package SignBridge frontend for cPanel
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run lint
+      - run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.signbridge.id.vn/api/v1
+          VITE_GOOGLE_CLIENT_ID: 500335223391-u3b3rgtufnnteehnrehaq589hd202em0.apps.googleusercontent.com
+      - name: Package verified FE-only artifact
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, zipfile
+          dist = pathlib.Path('dist')
+          index = (dist / 'index.html').read_text()
+          match = re.search(r'(/assets/index-[A-Za-z0-9_-]+\.js)', index)
+          if not match:
+              raise SystemExit('STOP: missing index JS entry in built index.html')
+          source_sha = os.environ['GITHUB_SHA']
+          release = {
+            'commit': source_sha,
+            'merged': False,
+            'pullRequest': 59,
+            'builtAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(),
+            'appUrl': 'https://app.signbridge.id.vn',
+            'apiBaseUrl': 'https://api.signbridge.id.vn/api/v1',
+            'googleClientId': '500335223391-u3b3rgtufnnteehnrehaq589hd202em0.apps.googleusercontent.com',
+            'entryScript': match.group(1),
+            'scope': 'FE-only Cloudflare catalog video URL validation; no backend/database/payment changes'
+          }
+          (dist / 'release.json').write_text(json.dumps(release, indent=2) + '\n')
+          files = {}
+          for path in sorted(dist.rglob('*')):
+              if not path.is_file():
+                  continue
+              name = path.relative_to(dist).as_posix()
+              if name.startswith(('api/', 'backend/')) or (name.startswith('motion/') and name != 'motion/retargeting/harry.glb') or name.endswith(('.mp4','.mov','.php','.env')):
+                  raise SystemExit('STOP: forbidden FE artifact: ' + name)
+              if name.startswith('videos/') and name != 'videos/sol/south/catalog-videos.json':
+                  raise SystemExit('STOP: forbidden video asset: ' + name)
+              files[name] = path.read_bytes()
+          for required in ('index.html','sw.js','manifest.webmanifest','release.json'):
+              if required not in files:
+                  raise SystemExit('STOP: missing required file ' + required)
+          out = pathlib.Path('../cpanel-fe-artifact')
+          out.mkdir(exist_ok=True)
+          with zipfile.ZipFile(out/'upload-fe.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+              for name, data in files.items():
+                  z.writestr(name, data)
+          (out/'payload-manifest.json').write_text(json.dumps({'files': {k: hashlib.sha256(v).hexdigest() for k,v in files.items()}}, indent=2) + '\n')
+          (out/'release-info.json').write_text(json.dumps(release, indent=2) + '\n')
+          print('Built',len(files),'validated files for',source_sha)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signbridge-fe-cpanel-180df3d
+          path: cpanel-fe-artifact/*
+          if-no-files-found: error
+          retention-days: 7
