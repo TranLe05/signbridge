@@ -1,5 +1,6 @@
+import { previewIsMirrored } from '../camera-preview'
 import { SupportedVocabulary } from '../components/SupportedVocabulary'
-import { Camera, CameraOff, ChevronLeft, SwitchCamera, X } from 'lucide-react'
+import { Camera, CameraOff, ChevronLeft, FlipHorizontal2, SwitchCamera, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -67,6 +68,8 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
   const [canSelectDevice, setCanSelectDevice] = useState(false)
   const [canSelectFacing, setCanSelectFacing] = useState(false)
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user')
+  const [mirrorOverride, setMirrorOverride] = useState<boolean | null>(null)
+  const mirrored = previewIsMirrored(facingMode, mirrorOverride)
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -274,6 +277,7 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
       }
 
       const settings = track.getSettings()
+      if (requestedDeviceId || requestedFacing) setMirrorOverride(null)
       setFacingMode(settings.facingMode === 'environment' ? 'environment' : settings.facingMode === 'user' ? 'user' : requestedFacing ?? 'user')
 
       if (
@@ -407,6 +411,8 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
         >
           <video
             ref={videoRef}
+            className="camera-video"
+            data-mirrored={mirrored}
             autoPlay
             muted
             playsInline
@@ -423,6 +429,8 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
               width: '100%',
               height: '100%',
               objectFit: 'contain',
+              // Preview only: MediaPipe receives the unmodified video pixels.
+              transform: mirrored ? 'scaleX(-1)' : 'none',
             }}
           />
 
@@ -482,6 +490,13 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
         </p>}
 
         <div className="camera-primary-controls" role="group" aria-label="Điều khiển camera">
+          <button className="camera-icon-button" type="button"
+            aria-label={mirrored ? 'Tắt chế độ gương' : 'Bật chế độ gương'}
+            title={mirrored ? 'Tắt chế độ gương' : 'Bật chế độ gương'}
+            aria-pressed={mirrored}
+            onClick={() => setMirrorOverride(value => !previewIsMirrored(facingMode, value))}>
+            <FlipHorizontal2 size={24} aria-hidden="true" />
+          </button>
           {state === 'idle' && (
             <button
               className="camera-icon-button"
@@ -546,6 +561,10 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
             Đã chọn ưu tiên camera {facingMode === 'user' ? 'trước' : 'sau'}. Nhấn nút camera để bật.
           </p>
         )}
+        <p className="camera-privacy-note camera-privacy-note--compact">
+          {mirrored ? 'Xem trước dạng gương.' : 'Xem trước không lật.'} Nút lật chỉ đổi hình xem trước, không đổi dữ liệu nhận diện.
+          {' '}Khi camera có hình, nhận diện tự khởi động.
+        </p>
         <SupportedVocabulary />
         <p className="camera-privacy-note camera-privacy-note--compact">
           Giữ hai tay, mặt và thân trên trong khung hình đủ sáng.
