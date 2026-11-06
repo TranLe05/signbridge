@@ -4,6 +4,7 @@ export interface LoginRequest {
 }
 
 export interface AuthUser {
+  role?: string
   id: string
   email: string
   displayName: string | null

@@ -1,3 +1,4 @@
+import { SupportedVocabulary } from '../components/SupportedVocabulary'
 import { Camera, CameraOff, ChevronLeft, SwitchCamera, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -53,7 +54,7 @@ function getCameraError(error: unknown): string {
   return 'Không mở được camera. Vui lòng thử lại.'
 }
 
-export function SignToTextCameraPage() {
+export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: boolean }) {
   const navigate = useNavigate()
 
   const [state, setState] = useState<CameraState>('idle')
@@ -350,14 +351,14 @@ export function SignToTextCameraPage() {
         : 'Camera chưa bật'
 
   return (
-    <AppScreen activeNavigation="camera">
+    <AppScreen activeNavigation="camera" showNavigation={!offlineMode}>
       <div className="camera-page camera-page--focused">
         <header className="camera-header">
           <button
             className="camera-back-button"
             type="button"
             aria-label="Quay lại trang chủ"
-            onClick={() => navigate('/home')}
+            onClick={() => navigate(offlineMode ? '/offline' : '/home')}
           >
             <ChevronLeft size={22} strokeWidth={2.4} />
           </button>
@@ -457,6 +458,8 @@ export function SignToTextCameraPage() {
           </div>
         </section>
 
+        <SupportedVocabulary />
+        {offlineMode && <p>Chế độ trên thiết bị: không gửi video hoặc lưu lịch sử lên máy chủ.</p>}
         <p className="camera-privacy-note camera-privacy-note--compact">
           Giữ hai tay, mặt và phần thân trên trong khung hình đủ sáng.
         </p>
@@ -512,11 +515,14 @@ export function SignToTextCameraPage() {
               <RecognitionRuntimePanel
                 key={stream.id}
                 videoRef={videoRef}
+                offlineMode={offlineMode}
               />
             )}
           </>
         )}
 
+        <SupportedVocabulary />
+        {offlineMode && <p>Chế độ trên thiết bị: không gửi video hoặc lưu lịch sử lên máy chủ.</p>}
         <p className="camera-privacy-note camera-privacy-note--compact">
           Camera tự tắt khi rời trang. Nhận diện chỉ bắt đầu khi bạn chủ động bật.
         </p>

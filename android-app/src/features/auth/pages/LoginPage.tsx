@@ -18,6 +18,8 @@ interface LoginErrors {
 
 const PROTECTED_PATHS = [
   '/home',
+  '/admin',
+  '/review',
   '/settings',
   '/plans',
   '/payment-result',

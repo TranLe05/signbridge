@@ -11,17 +11,25 @@ from jose import JWTError, jwt
 from app.core.config import settings
 
 _BCRYPT_MAX_BYTES = 72
+_PASSWORD_PREFIX = "bcrypt-sha256-v1$"
 
 
 def hash_password(raw: str) -> str:
-    payload = raw.encode("utf-8")[:_BCRYPT_MAX_BYTES]
-    return bcrypt.hashpw(payload, bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)).decode("utf-8")
+    # Versioned prehash preserves every UTF-8 byte; hexadecimal avoids NUL bytes
+    # and remains below bcrypt's 72-byte input limit.
+    payload = hashlib.sha256(raw.encode("utf-8")).hexdigest().encode("ascii")
+    return _PASSWORD_PREFIX + bcrypt.hashpw(payload, bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)).decode("ascii")
 
 
 def verify_password(raw: str, hashed: str) -> bool:
     try:
-        return bcrypt.checkpw(raw.encode("utf-8")[:_BCRYPT_MAX_BYTES], hashed.encode("utf-8"))
-    except (ValueError, TypeError):
+        if hashed.startswith(_PASSWORD_PREFIX):
+            payload = hashlib.sha256(raw.encode("utf-8")).hexdigest().encode("ascii")
+            return bcrypt.checkpw(payload, hashed[len(_PASSWORD_PREFIX):].encode("ascii"))
+        # Existing accounts retain their historical verification format. A
+        # password reset writes the new format without a destructive migration.
+        return bcrypt.checkpw(raw.encode("utf-8")[:_BCRYPT_MAX_BYTES], hashed.encode("ascii"))
+    except (ValueError, TypeError, AttributeError, UnicodeError):
         return False
 
 

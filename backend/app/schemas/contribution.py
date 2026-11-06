@@ -6,7 +6,7 @@ from pydantic import BeforeValidator, Field
 
 from app.schemas.common import CamelModel
 
-Purpose = Literal["storage", "qa_review", "training", "commercial"]
+Purpose = Literal["storage", "qa_review", "training", "commercial", "motion_publication"]
 
 
 def _normalize_purpose(v):
@@ -68,6 +68,10 @@ class ConsentUpdateReq(CamelModel):
 
 # review 
 class ReviewCreateReq(CamelModel):
+    client_request_id: Optional[str] = Field(default=None, min_length=1, max_length=64)
+    quality_rating: Optional[int] = Field(default=None, ge=1, le=5)
+    meaning_correct: Optional[bool] = None
+    proposed_meaning: Optional[str] = Field(default=None, max_length=500)
     status: Literal["accepted", "rejected"]
     reason: Optional[str] = Field(default=None, max_length=2000)
 

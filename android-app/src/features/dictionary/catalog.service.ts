@@ -51,6 +51,7 @@ function isMotion(value: unknown): value is CatalogMotion {
     typeof value.skeletonVersion === 'string' &&
     typeof value.motionVersion === 'string' &&
     typeof value.assetUri === 'string' &&
+    (value.assetUrl === undefined || value.assetUrl === null || typeof value.assetUrl === 'string') &&
     typeof value.clipName === 'string' &&
     typeof value.durationMs === 'number' &&
     Number.isFinite(value.durationMs) &&

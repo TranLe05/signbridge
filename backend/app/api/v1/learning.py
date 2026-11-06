@@ -27,6 +27,8 @@ from app.services.organizations import entitlement_for
 from app.services.translation_rules import DATASET_PATH, resolve_rule
 
 
+from app.services.reviewed_translations import resolve_translation
+
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 def _sentence_examples():
@@ -46,12 +48,12 @@ def sentence_topics(user: User = Depends(get_current_user)):
 def sentence_lessons(topic: str = Query(min_length=1, max_length=150),
                      domain: str = Query(min_length=1, max_length=150),
                      page: int = Query(default=1, ge=1, le=10000),
-                     user: User = Depends(get_current_user)):
+                     user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = [row for row in _sentence_examples() if row['topic'] == topic and row['domain'] == domain]
     if not rows:
         raise NotFoundError('Sentence topic not found')
     return success({'total': len(rows), 'page': page, 'pageSize': 10,
-                    'items': [{'text': row['vi'], 'gloss': resolve_rule(row['vi']).gloss,
+                    'items': [{'text': row['vi'], 'gloss': resolve_translation(db, row['vi']).gloss,
                                'kind': row['kind']} for row in rows[(page-1)*10:page*10]]})
 
 
@@ -76,7 +78,7 @@ def _lock_progress(db: Session, user_id: uuid.UUID, sign_id: uuid.UUID) -> Learn
 
 def _catalog_learning_media(db: Session, signs: list[Sign]) -> dict:
     by_sign = defaultdict(list)
-    for motion in db.scalars(select(MotionAsset)).all():
+    for motion in db.scalars(select(MotionAsset).where(MotionAsset.validation_status != 'revoked')).all():
         by_sign[motion.sign_id].append(motion)
     return {
         sign.id: (catalog_motion(by_sign[sign.id], sign.region), catalog_video(sign))

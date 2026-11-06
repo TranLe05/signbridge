@@ -1,3 +1,4 @@
+import { loadContributionUploadConfiguration } from '../contribution.backend'
 
 import { Check, ChevronLeft } from 'lucide-react'
 import {
@@ -77,6 +78,11 @@ const CONSENT_OPTIONS: ReadonlyArray<{
       'và đánh giá mô hình nhận diện ngôn ngữ ký hiệu.',
   },
   {
+    purpose: 'motion',
+    title: 'Chuyển thành motion trong từ điển',
+    description: 'Cho phép chuyển video đã được duyệt thành chuyển động avatar và hiển thị trong từ điển. Video gốc vẫn riêng tư; bạn có thể rút lại lựa chọn.',
+  },
+  {
     purpose: 'commercial',
     title: 'Sử dụng cho mục đích thương mại',
     description:
@@ -118,7 +124,14 @@ function ContributionSubmitForm({
 }) {
   const navigate = useNavigate()
 
-  const [config] = useState(getContributionUploadConfiguration)
+  const [config, setConfig] = useState(getContributionUploadConfiguration)
+  const [policyError, setPolicyError] = useState('')
+  const [policyAttempt, setPolicyAttempt] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    void loadContributionUploadConfiguration(controller.signal).then(value => { if (!controller.signal.aborted) setConfig(value) }).catch(error => { if (!controller.signal.aborted) setPolicyError(error instanceof Error ? error.message : 'Chưa tải được chính sách đóng góp.') })
+    return () => controller.abort()
+  }, [policyAttempt])
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoReady, setVideoReady] = useState(false)
   const [videoError, setVideoError] = useState('')
@@ -142,6 +155,7 @@ function ContributionSubmitForm({
     qa: false,
     training: false,
     commercial: false,
+    motion: false,
   })
 
   const [state, setState] = useState<SubmitState>('idle')
@@ -437,6 +451,8 @@ function ContributionSubmitForm({
       showNavigation={false}
     >
       <div className="contribution-submit-page">
+        {policyError && <p role="alert">{policyError} <button className="catalog-button" type="button" onClick={() => { setPolicyError(''); setPolicyAttempt(x => x + 1) }}>Tải lại chính sách</button></p>}
+        {!config && !policyError && <p role="status">Đang tải chính sách đóng góp…</p>}
         <header className="contribution-header">
           <button
             className="contribution-back"
@@ -673,7 +689,7 @@ function ContributionSubmitForm({
                 <legend>Biến thể vùng miền</legend>
 
                 <div className="contribution-region-grid">
-                  {REGIONS.map((option) => (
+                  {REGIONS.filter(option => option.value === 'unknown' || !config?.policy.supportedRegions || config.policy.supportedRegions.includes(option.value)).map((option) => (
                     <label
                       key={option.value}
                       className={
@@ -716,7 +732,7 @@ function ContributionSubmitForm({
                   những mục khác.
                 </p>
 
-                {CONSENT_OPTIONS.map((option) => {
+                {CONSENT_OPTIONS.filter(option => !config?.policy.availablePurposes || config.policy.availablePurposes.includes(option.purpose)).map((option) => {
                   const required =
                     config?.policy.requiredPurposes.includes(
                       option.purpose,
@@ -730,7 +746,7 @@ function ContributionSubmitForm({
                       <input
                         type="checkbox"
                         disabled={locked}
-                        checked={consents[option.purpose]}
+                        checked={consents[option.purpose] === true}
                         onChange={(event) => {
                           setConsents((current) => ({
                             ...current,

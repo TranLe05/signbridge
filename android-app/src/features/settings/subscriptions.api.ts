@@ -1,3 +1,4 @@
+import { apiRequest } from '../../lib/api-client'
 import { ensureAuthSession, AuthExpiredError, recoverAuthSessionAfter401 } from '../auth/auth.service'
 
 export interface SubscriptionPlan {
@@ -91,4 +92,17 @@ export async function getPaymentStatus(orderId: string, signal: AbortSignal): Pr
     throw new Error('Trạng thái đơn hàng không hợp lệ.')
   }
   return row
+}
+
+export interface OrganizationMember { userId: string; displayName: string | null; email: string; role: string; joinedAt: string }
+export async function joinOrganization(joinCode: string) {
+  return apiRequest<{ organizationId: string }>('/organizations/join', { method: 'POST', body: { joinCode: joinCode.trim() } })
+}
+export async function listOrganizationMembers(organizationId: string, signal: AbortSignal): Promise<OrganizationMember[]> {
+  const rows = await apiRequest<OrganizationMember[]>(`/organizations/${encodeURIComponent(organizationId)}/members`, { signal })
+  if (!Array.isArray(rows) || !rows.every(row => row && typeof row.userId === 'string' && typeof row.email === 'string' && typeof row.role === 'string' && (row.displayName === null || typeof row.displayName === 'string') && Number.isFinite(Date.parse(row.joinedAt)))) throw new Error('Danh sách thành viên không hợp lệ.')
+  return rows
+}
+export async function removeOrganizationMember(organizationId: string, userId: string) {
+  return apiRequest(`/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' })
 }

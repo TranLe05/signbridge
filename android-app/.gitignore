@@ -26,3 +26,6 @@ dist-ssr
 # Asset nhận diện sinh bởi scripts/fetch-recognition-assets.mjs
 public/mediapipe/
 public/models/holistic_landmarker.task
+
+# Generated, checksum-pinned offline manifest
+/public/offline-assets.json

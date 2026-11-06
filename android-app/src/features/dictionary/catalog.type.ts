@@ -23,6 +23,7 @@ export interface CatalogMotion {
   region: string
   skeletonVersion: string
   motionVersion: string
+  assetUrl?: string | null
   assetUri: string
   clipName: string
   durationMs: number

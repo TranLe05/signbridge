@@ -37,3 +37,11 @@ def test_presigned_url_uses_public_endpoint(monkeypatch):
         assert url.startswith("https://files.example.com/") and "minio" not in url
     finally:
         storage_service._signing_client.cache_clear()
+
+def test_contributor_motions_use_short_private_urls_even_with_public_cdn(monkeypatch):
+    monkeypatch.setattr(settings, 'ASSET_PUBLIC_BASE_URL', 'https://public.example.test')
+    calls = []
+    monkeypatch.setattr(storage_service, 'presign_get', lambda key, ttl: calls.append((key, ttl)) or 'https://signed.example.test/private')
+    assert storage_service.asset_url('motions/jobs/job/token/pose.json.gz') == 'https://signed.example.test/private'
+    assert calls[0][1] <= 300
+    assert storage_service.asset_url('motions/curated/pose.json.gz') == 'https://public.example.test/motions/curated/pose.json.gz'

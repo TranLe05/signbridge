@@ -67,7 +67,7 @@ def _replay(existing: Contribution, sign_id: uuid.UUID):
 
 def _get_own(db: Session, contrib_id: uuid.UUID, user: User) -> Contribution:
     c = db.scalar(
-        select(Contribution).where(Contribution.id == contrib_id, Contribution.user_id == user.id)
+        select(Contribution).where(Contribution.id == contrib_id, Contribution.user_id == user.id).with_for_update(of=Contribution)
     )
     if c is None:
         raise NotFoundError("Contribution not found")
@@ -231,7 +231,7 @@ def _apply_consents(db: Session, user_id, contrib_id, wanted: dict[str, bool]) -
             policy_version=settings.POLICY_VERSION,
             version=(latest.version + 1) if latest else 1,
         ))
-    db.commit()
+    db.flush()
 
 
 @router.post("/{contrib_id}/consents")
@@ -254,7 +254,13 @@ def update_consents(
 
     for _ in range(3):  # 2 request song song cùng tính next_version -> thử lại
         try:
+            # Serialize grants and publication changes in the same transaction.
+            contrib = _get_own(db, contrib_id, current_user)
             _apply_consents(db, user_id, cid, wanted)
+            from app.services.motion_jobs import eligible, revoke_jobs
+            if not eligible(db, contrib):
+                revoke_jobs(db, cid, commit=False)
+            db.commit()
             break
         except IntegrityError:
             db.rollback()

@@ -11,6 +11,7 @@ import '../settings-navigation.css'
 import '../../profile/profile.css'
 
 const settingsLinks = [
+  { to: '/offline', label: 'Camera ngoại tuyến', icon: SlidersHorizontal },
   { to: '/settings/display', label: 'Hiển thị và phát lại', icon: SlidersHorizontal },
   { to: '/settings/subscription', label: 'Gói của tôi', icon: Star },
   { to: '/plans', label: 'Khám phá các gói', icon: Star },
@@ -173,6 +174,9 @@ export function SettingsPage() {
           )}
         </section>
 
+        {user?.role === 'admin' && <Link className="settings-menu__link" to="/admin/motions"><Star size={20} /><span>Quản trị video và motion</span><ChevronRight size={19} /></Link>}
+        {user?.role === 'qa' && <Link className="settings-menu__link" to="/contribute/review"><Star size={20} /><span>Kiểm định video</span><ChevronRight size={19} /></Link>}
+        {(user?.role === 'admin' || user?.role === 'qa') && <Link className="settings-menu__link" to="/review/translations"><Star size={20} /><span>Duyệt câu chuyển đổi</span><ChevronRight size={19} /></Link>}
         <nav className="settings-menu" aria-label="Cài đặt và tiện ích">
           {settingsLinks.map(({ to, label, icon: Icon }) => (
             <Link className="settings-menu__link" to={to} key={to}>

@@ -50,3 +50,15 @@ class TranslationVote(Base):
     source_key = Column(String(500), nullable=False, index=True)
     proposal_id = Column(Uuid(as_uuid=True), ForeignKey('translation_proposals.id', ondelete='CASCADE'), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class ReviewedTranslation(Base):
+    __tablename__ = 'reviewed_translations'
+    source_key = Column(String(500), primary_key=True)
+    source_text = Column(Text, nullable=False)
+    gloss = Column(Text, nullable=False)
+    gloss_key = Column(String(500), nullable=False, index=True)
+    proposal_id = Column(Uuid(as_uuid=True), ForeignKey('translation_proposals.id', ondelete='SET NULL'), nullable=True)
+    reviewed_by = Column(Uuid(as_uuid=True), ForeignKey('users.id', ondelete='RESTRICT'), nullable=False)
+    reviewed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    notes = Column(Text, nullable=True)

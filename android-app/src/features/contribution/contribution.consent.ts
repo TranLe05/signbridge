@@ -9,6 +9,7 @@ export type BackendConsentPurpose =
   | 'qa_review'
   | 'training'
   | 'commercial'
+  | 'motion_publication'
 
 export interface BackendConsentItem {
   purpose: BackendConsentPurpose
@@ -26,6 +27,7 @@ const PURPOSE_MAPPING: Readonly<
   qa: 'qa_review',
   training: 'training',
   commercial: 'commercial',
+  motion: 'motion_publication',
 }
 
 const PURPOSES: readonly ContributionPurpose[] = [
@@ -42,7 +44,8 @@ const PURPOSES: readonly ContributionPurpose[] = [
 export function toBackendConsents(
   consents: ContributionConsents,
 ): BackendConsentRequest {
-  const items: BackendConsentItem[] = PURPOSES.map(
+  const supplied = consents.motion === undefined ? PURPOSES : [...PURPOSES, 'motion' as const]
+  const items: BackendConsentItem[] = supplied.map(
     (purpose) => {
       const granted = consents[purpose]
 
@@ -115,5 +118,6 @@ export function fromBackendConsents(
     qa: read('qa_review'),
     training: read('training'),
     commercial: read('commercial'),
+    ...(typeof values.motion_publication === 'boolean' ? { motion: values.motion_publication } : {}),
   }
 }

@@ -1,3 +1,4 @@
+import { OrganizationContact } from '../components/OrganizationContact'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppScreen } from '../../../components/layout/AppScreen'
@@ -45,7 +46,7 @@ function Checkout({ planId }: { planId: string }) {
     <header className="plans-intro"><p className="plans-eyebrow">{plan?.selfServe === false ? 'GÓI HỢP ĐỒNG' : 'XÁC NHẬN GÓI'}</p><h1>{plan?.selfServe === false ? 'Đào tạo cho doanh nghiệp' : 'Kiểm tra trước khi mua'}</h1></header>
     {loading ? <p role="status">Đang tải gói…</p> : catalogError ? <div role="alert"><p>{catalogError}</p><button className="plans-secondary" onClick={retry}>Thử lại</button></div> : !plan ? <p role="alert">Gói này không còn được cung cấp. Hãy quay lại chọn gói.</p> : <>
       <section className="plans-card"><h2>{displayPlanName(plan)}</h2><p className="plan-price">{formatPlanPrice(plan)}</p><p>Thời hạn: {planPeriod(plan)}{plan.seatLimit !== null ? ` · Tối đa ${plan.seatLimit} học viên` : ''}</p><p>Không tự động gia hạn.</p></section>
-      {!plan.selfServe ? <p>Gói này được đăng ký qua hợp đồng với SignBridge. Phạm vi đào tạo và số học viên được thống nhất trước khi ký hợp đồng.</p> : <>
+      {!plan.selfServe ? <OrganizationContact /> : <>
         {plan.kind === 'organization' && <section className="plans-card"><h2>Tổ chức nhận gói</h2>
           {orgState === 'loading' ? <p role="status">Đang kiểm tra tổ chức…</p> : organization ? <><p><strong>{organization.name}</strong></p>{organization.role !== 'owner' && <p>Chủ tổ chức thực hiện mua gói cho các thành viên.</p>}</> : orgState === 'ready' ? <><p>Bạn cần tạo tổ chức trước khi mua gói doanh nghiệp.</p><Link className="plans-link" to={`/settings/organization?plan=${encodeURIComponent(plan.id)}`}>Tạo tổ chức</Link></> : <Link className="plans-link" to="/settings/organization">Kiểm tra tổ chức</Link>}
         </section>}

@@ -1,3 +1,4 @@
+import { motionAssetUrl } from '../motion/asset-url'
 import type { CatalogMotion } from './catalog.type'
 
 export type MotionSpeed = 0.5 | 1 | 1.5
@@ -50,7 +51,7 @@ function toMotionSource(motion: CatalogMotion): MotionSource | null {
 
   try {
     // Chỉ nhận URL tuyệt đối; không đoán host cho đường dẫn tương đối.
-    assetUrl = new URL(motion.assetUri)
+    assetUrl = new URL(motionAssetUrl(motion))
   } catch {
     return null
   }
