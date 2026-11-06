@@ -1,6 +1,8 @@
+import { startWhenCameraReady } from '../camera-readiness'
 import { Play, RotateCcw, Square, X } from 'lucide-react'
 import {
   useEffect,
+  useCallback,
   useRef,
   useState,
   type RefObject,
@@ -95,7 +97,7 @@ export function RecognitionRuntimePanel({
     setError('')
   }
 
-  async function startRecognition() {
+  const startRecognition = useCallback(async () => {
     if (!adapter || runtimeRef.current) return
 
     const video = videoRef.current
@@ -149,7 +151,7 @@ export function RecognitionRuntimePanel({
 
     runtime.timer = window.setTimeout(() => {
       fail('Khởi động nhận diện quá lâu. Vui lòng thử lại.')
-    }, 30_000)
+    }, 90_000)
 
     try {
       const session = await adapter.start(video, {
@@ -196,9 +198,15 @@ export function RecognitionRuntimePanel({
 
       setPhase('running')
     } catch {
-      fail('Không khởi động được nhận diện. Vui lòng thử lại.')
+      fail('Không khởi động được nhận diện. Hãy kiểm tra mạng và tải tài nguyên tại mục Ngoại tuyến rồi thử lại.')
     }
-  }
+  }, [adapter, videoRef])
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || !adapter) return
+    return startWhenCameraReady(video, () => { void startRecognition() })
+  }, [adapter, videoRef, startRecognition])
 
   function viewResult() {
     const resultToView = accepted ?? snapshot
@@ -219,11 +227,12 @@ export function RecognitionRuntimePanel({
 
   const active = phase === 'starting' || phase === 'running'
 
+  const diagnostics = snapshot?.diagnostics
   const statusMessage =
     phase === 'failed'
       ? STATE_LABELS.model_error
       : phase === 'starting'
-        ? 'Đang khởi động nhận diện…'
+        ? 'Đang tải mô hình và khởi động nhận diện… Lần đầu có thể cần thêm thời gian.'
         : snapshot
           ? STATE_LABELS[snapshot.state]
           : phase === 'running'
@@ -274,6 +283,12 @@ export function RecognitionRuntimePanel({
             {statusMessage}
           </p>
 
+          {diagnostics && <p className="camera-privacy-note" role="status">
+            Đã xử lý {diagnostics.framesProcessed} khung hình · Thân trên: {diagnostics.poseDetected ? 'đã thấy' : 'chưa thấy'} · Tay trái: {diagnostics.leftHandDetected ? 'đã thấy' : 'chưa thấy'} · Tay phải: {diagnostics.rightHandDetected ? 'đã thấy' : 'chưa thấy'}
+          </p>}
+          {phase === 'running' && diagnostics && !diagnostics.poseDetected && <p>Hãy lùi camera để thấy vai và thân trên; chỉ đưa bàn tay sát camera chưa đủ để mô hình xử lý.</p>}
+          {snapshot?.result && snapshot.state !== 'recognized' && snapshot.result.topK.length > 0 && <details><summary>Gợi ý chưa được xác nhận</summary><p>Đây là dự đoán độ tin cậy thấp, chưa được chuyển thành văn bản.</p><ul>{snapshot.result.topK.map((candidate, index) => <li key={index}>{candidate.signName}: {candidate.confidence === null ? 'chưa có điểm' : `${Math.round(candidate.confidence * 100)}%`}</li>)}</ul></details>}
+
           {recognizedResult?.signName && (
             <section className="result-card">
               <span className="result-card__label">
@@ -320,6 +335,7 @@ export function RecognitionRuntimePanel({
                 aria-label={phase === 'failed' ? 'Thử nhận diện lại' : 'Bắt đầu nhận diện'}
                 title={phase === 'failed' ? 'Thử lại' : 'Bắt đầu nhận diện'}>
                 {phase === 'failed' ? <RotateCcw size={23} aria-hidden="true" /> : <Play size={24} fill="currentColor" aria-hidden="true" />}
+                <span>{phase === 'failed' ? 'Thử nhận diện lại' : 'Bắt đầu nhận diện'}</span>
               </button>
             )}
           </div>

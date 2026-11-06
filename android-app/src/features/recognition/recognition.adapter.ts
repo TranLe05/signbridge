@@ -39,7 +39,15 @@ export interface RecognitionResult {
   normalization: RecognitionNormalizationState
 }
 
+export interface RecognitionDiagnostics {
+  framesProcessed: number
+  poseDetected: boolean
+  leftHandDetected: boolean
+  rightHandDetected: boolean
+}
+
 export interface RecognitionSnapshot {
+  diagnostics?: RecognitionDiagnostics
   state: RecognitionRuntimeState
   timestamp: string
   result: RecognitionResult | null
@@ -174,6 +182,15 @@ function isResult(value: unknown): value is RecognitionResult {
   )
 }
 
+function isDiagnostics(value: unknown): value is RecognitionDiagnostics {
+  return isRecord(value)
+    && typeof value.framesProcessed === 'number'
+    && Number.isSafeInteger(value.framesProcessed) && value.framesProcessed >= 0
+    && typeof value.poseDetected === 'boolean'
+    && typeof value.leftHandDetected === 'boolean'
+    && typeof value.rightHandDetected === 'boolean'
+}
+
 /**
  * Kiểm tra dữ liệu trước khi UI hiển thị.
  * Không thêm nhãn, confidence hay nội dung thay thế giả.
@@ -190,6 +207,8 @@ export function parseRecognitionSnapshot(
     throw new RecognitionDataError()
   }
 
+  const diagnostics = value.diagnostics
+  if (diagnostics !== undefined && !isDiagnostics(diagnostics)) throw new RecognitionDataError()
   const result = value.result
 
   if (result !== null && !isResult(result)) {
@@ -218,6 +237,7 @@ export function parseRecognitionSnapshot(
   }
 
   return {
+    ...(diagnostics ? { diagnostics: { ...diagnostics } } : {}),
     state: value.state,
     timestamp: value.timestamp,
     result: result

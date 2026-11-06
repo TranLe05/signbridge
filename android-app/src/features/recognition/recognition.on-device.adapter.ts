@@ -192,6 +192,9 @@ export const onDeviceRecognitionAdapter: RecognitionAdapter = {
 
       const engine = new ModelRecognitionEngine(model)
       let lastVideoTime = -1
+      let framesProcessed = 0
+      let lastReport = -Infinity
+      let latest: RecognitionSnapshot = { state: 'processing', timestamp: new Date().toISOString(), result: null }
 
       function fail(cause: unknown): void {
         if (disposed || signal.aborted) return
@@ -230,13 +233,24 @@ export const onDeviceRecognitionAdapter: RecognitionAdapter = {
               Date.now() / 1000,
             )
 
+            framesProcessed += 1
             if (prediction) {
               if (prediction.state === 'model_error') {
                 fail(new Error('Mô hình nhận diện gặp lỗi.'))
                 return
               }
 
-              onUpdate(predictionToSnapshot(prediction))
+              latest = predictionToSnapshot(prediction)
+            }
+            const now = performance.now()
+            if (prediction || now - lastReport >= 1000) {
+              lastReport = now
+              onUpdate({ ...latest, diagnostics: {
+                framesProcessed,
+                poseDetected: (landmarks.poseLandmarks[0]?.length ?? 0) >= 33,
+                leftHandDetected: (landmarks.leftHandLandmarks[0]?.length ?? 0) >= 21,
+                rightHandDetected: (landmarks.rightHandLandmarks[0]?.length ?? 0) >= 21,
+              } })
             }
           }
         } catch (cause) {
