@@ -249,7 +249,7 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
         video: {
           ...(requestedDeviceId
             ? { deviceId: { exact: requestedDeviceId } }
-            : { facingMode: requestedFacing ? { exact: requestedFacing } : { ideal: 'user' } }),
+            : { facingMode: requestedFacing ? { exact: requestedFacing } : { ideal: facingMode } }),
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
@@ -323,9 +323,22 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
   }
 
   function switchCamera() {
-    if (state !== 'active') return
+    if (state === 'opening') return
+
+    const nextFacing = facingMode === 'user' ? 'environment' : 'user'
+    if (state === 'idle') {
+      // Choose the preferred camera before asking for device permissions.
+      setFacingMode(nextFacing)
+      return
+    }
+
+    if (canSelectFacing) {
+      void openCamera(undefined, nextFacing)
+      return
+    }
+
     if (!canSelectDevice || devices.length < 2) {
-      if (canSelectFacing) void openCamera(undefined, facingMode === 'user' ? 'environment' : 'user')
+      setError('Trình duyệt không hỗ trợ đổi camera trên thiết bị này.')
       return
     }
 
@@ -458,12 +471,6 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
           </div>
         </section>
 
-        <SupportedVocabulary />
-        {offlineMode && <p>Chế độ trên thiết bị: không gửi video hoặc lưu lịch sử lên máy chủ.</p>}
-        <p className="camera-privacy-note camera-privacy-note--compact">
-          Giữ hai tay, mặt và phần thân trên trong khung hình đủ sáng.
-        </p>
-
         {error && (
           <p role="alert" style={{ color: '#b91c1c' }}>
             {error}
@@ -475,6 +482,17 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
         </p>}
 
         <div className="camera-primary-controls" role="group" aria-label="Điều khiển camera">
+          {state === 'idle' && (
+            <button
+              className="camera-icon-button"
+              type="button"
+              aria-label={facingMode === 'user' ? 'Chọn camera sau' : 'Chọn camera trước'}
+              title={facingMode === 'user' ? 'Chọn camera sau' : 'Chọn camera trước'}
+              onClick={switchCamera}
+            >
+              <SwitchCamera size={24} aria-hidden="true" />
+            </button>
+          )}
           {state === 'idle' && (
             <button
               className="camera-icon-button camera-icon-button--primary"
@@ -496,8 +514,10 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
             <>
               {(
                 <button className="camera-icon-button" type="button"
-                  aria-label="Đổi camera" title="Đổi camera" onClick={switchCamera}
-                  disabled={!(canSelectDevice && devices.length > 1) && !canSelectFacing}>
+                  aria-label={facingMode === 'user' ? 'Chuyển camera sau' : 'Chuyển camera trước'}
+                  title={facingMode === 'user' ? 'Chuyển camera sau' : 'Chuyển camera trước'}
+                  onClick={switchCamera}
+                  disabled={!canSelectFacing && !(canSelectDevice && devices.length > 1)}>
                   <SwitchCamera size={24} aria-hidden="true" />
                 </button>
               )}
@@ -521,10 +541,16 @@ export function SignToTextCameraPage({ offlineMode = false }: { offlineMode?: bo
           </>
         )}
 
+        {state === 'idle' && (
+          <p className="camera-privacy-note camera-privacy-note--compact" role="status">
+            Đã chọn ưu tiên camera {facingMode === 'user' ? 'trước' : 'sau'}. Nhấn nút camera để bật.
+          </p>
+        )}
         <SupportedVocabulary />
-        {offlineMode && <p>Chế độ trên thiết bị: không gửi video hoặc lưu lịch sử lên máy chủ.</p>}
         <p className="camera-privacy-note camera-privacy-note--compact">
-          Camera tự tắt khi rời trang. Nhận diện chỉ bắt đầu khi bạn chủ động bật.
+          Giữ hai tay, mặt và thân trên trong khung hình đủ sáng.
+          {' '}Camera tự tắt khi rời trang.
+          {offlineMode && ' Video không được gửi lên máy chủ.'}
         </p>
       </div>
     </AppScreen>
