@@ -39,13 +39,13 @@ jobs:
           release = {
             'commit': source_sha,
             'merged': True,
-            'pullRequest': 59,
+            'pullRequest': None,
             'builtAt': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(),
             'appUrl': 'https://app.signbridge.id.vn',
             'apiBaseUrl': 'https://api.signbridge.id.vn/api/v1',
             'googleClientId': '500335223391-u3b3rgtufnnteehnrehaq589hd202em0.apps.googleusercontent.com',
             'entryScript': match.group(1),
-            'scope': 'FE-only Cloudflare catalog video URL validation; no backend/database/payment changes'
+            'scope': 'FE-only verified release; no backend/database/payment/raw video changes'
           }
           (dist / 'release.json').write_text(json.dumps(release, indent=2) + '\n')
           files = {}
@@ -74,7 +74,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: signbridge-fe-cpanel-180df3d
+          name: signbridge-fe-cpanel-${{ github.sha }}
           path: cpanel-fe-artifact/*
           if-no-files-found: error
           retention-days: 7

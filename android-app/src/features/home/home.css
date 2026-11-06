@@ -163,3 +163,15 @@
 .home-learning-card p {
   overflow-wrap: anywhere;
 }
+
+/* Translation-first home: primary tasks, no duplicated dictionary or learning navigation. */
+.home-task-page { display: grid; gap: 18px; }
+.home-header .home-intro { max-width: none; font-size: var(--sb-text-body); line-height: 1.6; }
+.home-task-card { min-width: 0; align-items: flex-start; gap: 12px; min-height: 180px; }
+.home-task-card > div { min-width: 0; }
+.home-task-icon { width: 44px; height: 44px; display: inline-flex; justify-content: center; align-items: center; border-radius: 12px; color: var(--primary); background: #e3f5ef; }
+.home-card--primary .home-task-icon { color: var(--dark); background: #e3f5ef; }
+.home-task-next { margin-top: auto; display: inline-flex; gap: 7px; align-items: center; color: var(--primary); font-size: var(--sb-text-body); font-weight: 700; }
+.home-card--primary .home-task-next { color: white; }
+.home-task-hint { color: var(--muted); font-size: var(--sb-text-caption); line-height: 1.6; margin: 0; text-align: center; }
+@media (max-width: 380px) { .home-task-card { min-height: 168px; padding: 16px; } }
