@@ -175,3 +175,9 @@
 .home-card--primary .home-task-next { color: white; }
 .home-task-hint { color: var(--muted); font-size: var(--sb-text-caption); line-height: 1.6; margin: 0; text-align: center; }
 @media (max-width: 380px) { .home-task-card { min-height: 168px; padding: 16px; } }
+
+/* Single, compact learning destination beneath the primary translation tasks. */
+.home-learning-card { min-height: 88px; }
+.home-learning-card__icon { display: inline-flex; flex: 0 0 40px; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 11px; color: var(--primary); background: #d6eee7; }
+.home-learning-card__arrow { flex: 0 0 auto; color: var(--primary); }
+.home-learning-card > div { flex: 1; }

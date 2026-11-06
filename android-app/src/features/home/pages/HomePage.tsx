@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Languages } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, Camera, Languages } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
@@ -38,7 +38,19 @@ export function HomePage() {
             <span className="home-task-next">Mở camera <ArrowRight size={18} aria-hidden="true" /></span>
           </Link>
         </section>
-        <p className="home-task-hint">Từ điển và bài học luôn có trong thanh điều hướng bên dưới.</p>
+        <section className="home-learning" aria-labelledby="home-learning-title">
+          <h2 id="home-learning-title">Học tập</h2>
+          <Link className="home-learning-card" to="/flashcards">
+            <span className="home-learning-card__icon">
+              <BookOpenCheck size={22} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>Học & luyện tập ký hiệu</strong>
+              <p>Học từng ký hiệu, câu mẫu và ôn tập theo chủ đề.</p>
+            </div>
+            <ArrowRight className="home-learning-card__arrow" size={19} aria-hidden="true" />
+          </Link>
+        </section>
       </div>
     </AppScreen>
   )
