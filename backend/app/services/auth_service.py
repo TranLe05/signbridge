@@ -19,7 +19,6 @@ from app.models.user import AuthSession, User, UserToken
 from app.schemas.auth import TokenPair, UserSummary
 from app.services.google_auth import GoogleIdentity
 from sqlalchemy.exc import IntegrityError
-from app.services.entitlements import pro_status
 from app.services.organizations import entitlement_for
 
 # EMAIL_VERIFICATION = "email_verification"
@@ -27,21 +26,8 @@ PASSWORD_RESET = "password_reset"
 
 
 # helpers
-def to_summary(user, db: Session = None) -> UserSummary:
-    # Nếu có db thì dùng entitlement_for, ngược lại fallback cơ bản
-    is_pro = False
-    pro_source = None
-    if db:
-        ent = entitlement_for(db, user)
-        is_pro = ent["isPro"]
-        # Xác định pro_source dựa trên ưu tiên (paid -> organization -> reward)
-        if ent["paid"]["status"] == "active":
-            pro_source = "paid"
-        elif ent["organization"]["status"] == "active":
-            pro_source = "organization"
-        elif ent["reward"]["status"] == "active":
-            pro_source = "reward"
-
+def to_summary(user, db: Session) -> UserSummary:
+    ent = entitlement_for(db, user)   
     return UserSummary(
         id=str(user.id),
         email=user.email,
@@ -53,8 +39,8 @@ def to_summary(user, db: Session = None) -> UserSummary:
         role=user.role,
         reward_pro_until=user.reward_pro_until,
         paid_pro_until=user.paid_pro_until,
-        is_pro=is_pro,
-        pro_source=pro_source,
+        is_pro=ent["isPro"],
+        pro_source=ent["source"],      # paid > organization > reward
         created_at=user.created_at,
     )
 
@@ -83,7 +69,7 @@ def _issue_session(db: Session, user: User, user_agent: str | None, ip: str | No
         access_token=access_token,
         refresh_token=raw_refresh,
         expires_in=expires_in,
-        user=to_summary(user),
+        user=to_summary(user,db),
     )
 
 
@@ -154,20 +140,18 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
         password_hash=hash_password(password),
         display_name=display_name,
         auth_provider="password",
-        # Tạm thời không bắt xác thực email (đã báo Leader). Muốn bật lại thì đặt None ở đây.
         email_verified_at=now_utc(),
     )
     db.add(user)
     try:
         db.commit()
-    except IntegrityError:  # 2 request đăng ký cùng email chạy song song
+    except IntegrityError:  
         db.rollback()
         raise ConflictError(
             "This email is already registered",
             details={"code": ErrorCode.EMAIL_ALREADY_REGISTERED},
         )
-    return to_summary(user)
-
+    return to_summary(user, db)
 
 def login(db: Session, email: str, password: str, user_agent: str | None, ip: str | None) -> TokenPair:
     user = _get_by_email(db, email)

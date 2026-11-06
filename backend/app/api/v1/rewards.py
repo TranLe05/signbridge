@@ -16,18 +16,15 @@ from app.db.database import get_db
 from app.models.flywheel import PointLedger, RewardRedemption
 from app.models.user import User
 from app.services.entitlements import grant_window
+from app.services.points import get_balance as ledger_balance
 
 router = APIRouter(prefix="/rewards", tags=["rewards"])
 
 
-def _balance(db: Session, user_id) -> int:
-    return db.scalar(
-        select(func.coalesce(func.sum(PointLedger.delta), 0)).where(PointLedger.user_id == user_id)
-    ) or 0
 
 
 @router.get("/balance")
-def get_balance(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def read_balance(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """FE dùng endpoint này thay cho số điểm hard-code."""
     history = db.scalars(
         select(PointLedger)
@@ -36,7 +33,7 @@ def get_balance(db: Session = Depends(get_db), current_user: User = Depends(get_
         .limit(20)
     ).all()
     return success({
-        "points": _balance(db, current_user.id),
+        "points": ledger_balance(db, current_user.id),
         "redeemCost": settings.REDEEM_COST,
         "rewardProDays": settings.REWARD_PRO_DAYS,
         "rewardProUntil": current_user.reward_pro_until,
@@ -74,7 +71,7 @@ def redeem_reward(
             resp.headers["Idempotent-Replayed"] = "true"
             return resp
 
-    total_points = _balance(db, user.id)
+    total_points = ledger_balance(db, user.id)
     cost = settings.REDEEM_COST
     if total_points < cost:
         raise AppError(

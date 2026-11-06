@@ -11,6 +11,7 @@ REQUIRED = {
     
     # Profile & Dashboard
     ("get", "/api/v1/me"), ("patch", "/api/v1/me"), ("get", "/api/v1/me/data-summary"),
+    ("get", "/api/v1/me/entitlements"),
     
     # Catalog & Dictionary
     ("get", "/api/v1/categories"), ("get", "/api/v1/signs"), ("get", "/api/v1/signs/{sign_id}"),
@@ -51,7 +52,9 @@ REQUIRED = {
     ("post", "/api/v1/translations/history/{history_id}/corrections"), 
     ("post", "/api/v1/translations/proposals/{proposal_id}/vote"), 
     ("delete", "/api/v1/translations/history/{history_id}"),
-    ("delete", "/api/v1/translations/my-data")
+    ("delete", "/api/v1/translations/my-data"),
+
+
 }
 
 def test_every_endpoint_the_frontend_uses_is_still_published(client):
@@ -78,12 +81,12 @@ ESSENTIAL_ENDPOINTS = [
     ("post", "/api/v1/text-to-sign/sequence"),
     ("post", "/api/v1/translations/resolve"),
     ("get", "/api/v1/translations/history"),
-    # Route có tham số động, 404 hoặc 422 đều chấp nhận được, miễn không phải 403 PRO_REQUIRED
     ("post", "/api/v1/translations/proposals/123e4567-e89b-12d3-a456-426614174000/vote"),
     ("delete", "/api/v1/translations/my-data"),
     ("post", "/api/v1/recognition/feedback"),
     ("get", "/api/v1/contributions"),
     ("get", "/api/v1/rewards/balance"),
+    ("get", "/api/v1/me/entitlements"),
 ]
 
 @pytest.mark.parametrize("method, path", ESSENTIAL_ENDPOINTS)
