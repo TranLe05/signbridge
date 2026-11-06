@@ -102,5 +102,5 @@ export function isCatalogVideo(value: unknown): value is CatalogVideo {
     && typeof value.signId === 'string' && value.signId.length > 0
     && typeof value.signKey === 'string' && /^[a-z0-9_-]+$/.test(value.signKey)
     && value.region === 'south'
-    && value.videoUrl === 'https://app.signbridge.id.vn/videos/sol/south/' + value.signKey + '.mp4'
+    && value.videoUrl === 'https://assets.signbridge.id.vn/videos/sol/south/' + value.signKey + '.mp4'
 }
