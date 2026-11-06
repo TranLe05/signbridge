@@ -1,6 +1,7 @@
 """A3 + C4: features, train baseline, evaluate với metrics gắn context, confusion matrix đầy đủ, release checksum."""
 import hashlib
 import json
+import shutil
 import time
 import warnings
 
@@ -131,11 +132,19 @@ def release(model_name="logreg"):
     def sha(p):
         return hashlib.sha256(open(p, "rb").read()).hexdigest()
     bundle = joblib.load(config.RUN_DIR / "model" / f"baseline_{model_name}.joblib")
+    from .export_web import OUT  # artifact FE thật sự tải: phải `export-web` trước `release`
+    web = [OUT / "weights.bin", OUT / "meta.json"]
     files = [config.RUN_DIR / "model" / f"baseline_{model_name}.joblib", registry.MANIFEST_CSV, registry.REGISTRY_CSV,
              config.RUN_DIR / "metrics.json", config.ROOT / "signtext" / "config.py"]
+    meta = json.load(open(OUT / "meta.json", encoding="utf-8"))
+    assert meta["modelVersion"] == bundle["modelVersion"], "meta.json lệch model: chạy lại `python -m signtext export-web`"
     rel = dict(modelVersion=bundle["modelVersion"], preprocessingVersion=bundle["preprocessingVersion"],
-               datasetVersion=bundle["datasetVersion"], T=bundle["T"], sha256={p.name: sha(p) for p in files},
-               rollback="giữ bản release trước trong runs/releases/<modelVersion>/; FE/BE pin theo modelVersion",
+               datasetVersion=bundle["datasetVersion"], T=bundle["T"], sha256={p.name: sha(p) for p in files + web},
+               rollback=f"bản sao artifact FE ở runs/releases/{bundle['modelVersion']}/ (giữ nguyên khi có release mới); FE/BE pin theo modelVersion",
                created=time.strftime("%Y-%m-%d"))
     json.dump(rel, open(config.RUN_DIR / "release.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    keep = config.RUN_DIR / "releases" / bundle["modelVersion"]  # rollback copy: weights.bin + meta.json + release.json
+    keep.mkdir(parents=True, exist_ok=True)
+    for p in web + [config.RUN_DIR / "release.json"]:
+        shutil.copy2(p, keep / p.name)
     return rel
