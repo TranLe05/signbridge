@@ -15,7 +15,7 @@ _BCRYPT_MAX_BYTES = 72
 
 def hash_password(raw: str) -> str:
     payload = raw.encode("utf-8")[:_BCRYPT_MAX_BYTES]
-    return bcrypt.hashpw(payload, bcrypt.gensalt(rounds=12)).decode("utf-8")
+    return bcrypt.hashpw(payload, bcrypt.gensalt(rounds=settings.BCRYPT_ROUNDS)).decode("utf-8")
 
 
 def verify_password(raw: str, hashed: str) -> bool:
@@ -69,3 +69,5 @@ def hash_token(token: str) -> str:
 
 def tokens_match(raw: str, stored_hash: str) -> bool:
     return hmac.compare_digest(hash_token(raw), stored_hash)
+
+

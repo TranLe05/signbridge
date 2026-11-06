@@ -1,72 +1,99 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import {
-  ChevronLeft,
-  Pause,
-  Play,
-} from 'lucide-react'
-import {
+  useLocation,
   useNavigate,
   useParams,
 } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import {
+  CatalogNotFoundError,
+  getSignDetail,
+} from '../catalog.service'
+import type { CatalogSignDetail } from '../catalog.type'
+import { SignMedia } from '../components/SignMedia'
 
+import '../dictionary.css'
 import '../sign-detail.css'
 
-interface SignDetail {
-  name: string
-  topic: string
-  level: string
-  instruction: string
-}
-
-const signDetails: Record<string, SignDetail> = {
-  'xin-chao': {
-    name: 'Xin chào',
-    topic: 'Chào hỏi',
-    level: 'Cơ bản',
-    instruction:
-      'Giữ thân thẳng, đưa bàn tay lên ngang ngực và thực hiện chuyển động theo avatar.',
-  },
-  'cam-on': {
-    name: 'Cảm ơn',
-    topic: 'Lịch sự',
-    level: 'Cơ bản',
-    instruction:
-      'Đặt các đầu ngón tay gần cằm, sau đó đưa bàn tay nhẹ nhàng ra phía trước.',
-  },
-  'giup-do': {
-    name: 'Giúp đỡ',
-    topic: 'Khẩn cấp',
-    level: 'Hằng ngày',
-    instruction:
-      'Đặt một bàn tay phía dưới tay còn lại và nâng cả hai tay lên cùng lúc.',
-  },
-  'benh-vien': {
-    name: 'Bệnh viện',
-    topic: 'Y tế',
-    level: 'Địa điểm',
-    instruction:
-      'Tạo hình chữ thập bằng hai ngón trỏ ở trước ngực và giữ động tác rõ ràng.',
-  },
-}
-
-const fallbackDetail = signDetails['xin-chao']
-
 export function SignDetailPage() {
+  const { slug = '' } = useParams()
+
+  return <SignDetailContent key={slug} signId={slug} />
+}
+
+function SignDetailContent({ signId }: { signId: string }) {
   const navigate = useNavigate()
-  const { slug = 'xin-chao' } = useParams()
+  const location = useLocation()
 
-  const detail =
-    signDetails[slug] ?? fallbackDetail
+  const [detail, setDetail] = useState<CatalogSignDetail | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [notFound, setNotFound] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [motionKey, setMotionKey] = useState(0)
+  const routeState: unknown = location.state
+  let returnTo = '/dictionary'
 
-  function handleReplay() {
-    setMotionKey((currentValue) => currentValue + 1)
-    setIsPlaying(true)
+  if (
+    typeof routeState === 'object' &&
+    routeState !== null &&
+    'from' in routeState &&
+    typeof routeState.from === 'string' &&
+    /^\/dictionary(?:\?|$)/.test(routeState.from)
+  ) {
+    returnTo = routeState.from
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let active = true
+
+    async function loadDetail() {
+      try {
+        const data = await getSignDetail(
+          signId,
+          controller.signal,
+        )
+
+        if (active) {
+          setDetail(data)
+        }
+      } catch (requestError) {
+        if (!active) return
+
+        if (requestError instanceof CatalogNotFoundError) {
+          setNotFound(true)
+        } else {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : 'Không tải được chi tiết ký hiệu.',
+          )
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    void loadDetail()
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [signId, attempt])
+
+  const regionLabel = detail
+    ? detail.region === 'north'
+      ? 'Miền Bắc'
+      : detail.region === 'south'
+        ? 'Miền Nam'
+        : detail.region || ''
+    : ''
 
   return (
     <AppScreen activeNavigation="dictionary">
@@ -76,99 +103,96 @@ export function SignDetailPage() {
             className="sign-detail-back"
             type="button"
             aria-label="Quay lại từ điển"
-            onClick={() => navigate('/dictionary')}
+            onClick={() =>
+              navigate(returnTo, { replace: true })
+            }
           >
-            <ChevronLeft
-              size={22}
-              strokeWidth={2.4}
-            />
+            <ChevronLeft size={22} strokeWidth={2.4} />
           </button>
 
           <h1>Chi tiết ký hiệu</h1>
         </header>
 
-        <section
-          className="motion-preview"
-          aria-label={`Chuyển động ký hiệu ${detail.name}`}
-        >
-          <span className="motion-preview__label">
-            MOTION PREVIEW
-          </span>
+        {isLoading ? (
+          <p className="catalog-status" role="status">
+            Đang tải chi tiết ký hiệu…
+          </p>
+        ) : notFound ? (
+          <section className="dictionary-empty">
+            <strong>Không tìm thấy ký hiệu</strong>
 
-          <div
-            key={motionKey}
-            className={`motion-placeholder ${
-              isPlaying ? 'is-playing' : ''
-            }`}
-            aria-hidden="true"
-          >
-            <span className="motion-placeholder__outer" />
-            <span className="motion-placeholder__inner" />
-          </div>
+            <p>
+              Ký hiệu không tồn tại hoặc đường dẫn không hợp lệ.
+            </p>
 
-          <button
-            className="motion-play-button"
-            type="button"
-            onClick={() =>
-              setIsPlaying(
-                (currentValue) => !currentValue,
-              )
-            }
-          >
-            {isPlaying ? (
-              <Pause
-                size={16}
-                fill="currentColor"
-              />
-            ) : (
-              <Play
-                size={16}
-                fill="currentColor"
-              />
-            )}
+            <button
+              className="catalog-button"
+              type="button"
+              onClick={() =>
+                navigate(returnTo, { replace: true })
+              }
+            >
+              Quay lại từ điển
+            </button>
+          </section>
+        ) : error ? (
+          <section className="dictionary-empty">
+            <p role="alert">{error}</p>
 
-            <span>
-              {isPlaying
-                ? 'Tạm dừng'
-                : 'Phát chuyển động'}
-            </span>
-          </button>
-        </section>
+            <button
+              className="catalog-button"
+              type="button"
+              onClick={() => {
+                setIsLoading(true)
+                setDetail(null)
+                setError('')
+                setNotFound(false)
+                setAttempt((current) => current + 1)
+              }}
+            >
+              Thử lại
+            </button>
+          </section>
+        ) : detail ? (
+          <>
+            <section className="sign-information">
+              <h2>{detail.word}</h2>
 
-        <section className="sign-information">
-          <h2>{detail.name}</h2>
+              <div
+                className="sign-tags"
+                aria-label="Phân loại ký hiệu"
+              >
+                <span>{detail.category.name}</span>
 
-          <div
-            className="sign-tags"
-            aria-label="Phân loại ký hiệu"
-          >
-            <span>{detail.topic}</span>
-            <span>{detail.level}</span>
-          </div>
+                {regionLabel && <span>{regionLabel}</span>}
+              </div>
 
-          <div className="sign-instruction">
-            <h3>Cách thực hiện</h3>
-            <p>{detail.instruction}</p>
-          </div>
-        </section>
+              <div className="sign-instruction">
+                <h3>Mô tả</h3>
 
-        <div className="sign-detail-actions">
-          <button
-            className="sign-recognition-button"
-            type="button"
-            onClick={() => navigate('/camera')}
-          >
-            Thử nhận diện ký hiệu này
-          </button>
+                <p>
+                  {detail.description?.trim() ||
+                    'Chưa có mô tả cho ký hiệu này.'}
+                </p>
+              </div>
+            </section>
 
-          <button
-            className="sign-replay-button"
-            type="button"
-            onClick={handleReplay}
-          >
-            Phát lại
-          </button>
-        </div>
+            <SignMedia
+              key={detail.id}
+              sign={detail}
+            />
+
+            <div className="sign-detail-actions">
+              <button
+                className="sign-recognition-button"
+                type="button"
+                onClick={() => navigate('/camera')}
+              >
+                Mở camera nhận diện
+              </button>
+            </div>
+          </>
+        ) : null}
       </div>
     </AppScreen>
   )

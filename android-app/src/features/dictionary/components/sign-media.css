@@ -1,0 +1,55 @@
+.sign-media {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #d6e3df;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.sign-media > h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.sign-media-region {
+  margin: 6px 0 16px;
+  color: #607d78;
+  font-size: 0.875rem;
+}
+
+.sign-media-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sign-media-options button[aria-pressed='true'] {
+  color: #fff;
+  background: #0d8278;
+  border-color: #0d8278;
+}
+
+.sign-media-video {
+  min-width: 0;
+}
+
+.sign-media-video video {
+  display: block;
+  width: 100%;
+  max-height: 560px;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #edf4f2;
+}
+
+.sign-media-message {
+  margin: 12px 0;
+}
+
+.sign-media-message p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}

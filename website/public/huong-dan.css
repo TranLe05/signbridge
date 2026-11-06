@@ -1,0 +1,210 @@
+
+:root {
+  --primary: #0f766e;
+  --primary-hover: #0b665f;
+  --dark: #064e46;
+  --text: #102522;
+  --text-secondary: #627471;
+  --background: #f5faf8;
+  --border: #d9e6e2;
+
+  font-family: system-ui, "Segoe UI", sans-serif;
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 4px;
+}
+
+/* Header */
+
+.guide-header {
+  padding: 20px 0;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.guide-container {
+  width: min(100% - 36px, 1000px);
+  margin: 0 auto;
+}
+
+.guide-brand {
+  color: var(--primary);
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+/* Main */
+
+.guide-main {
+  padding-top: 72px;
+  padding-bottom: 80px;
+  text-align: center;
+}
+
+.guide-heading {
+  max-width: 680px;
+  margin: 0 auto 45px;
+}
+
+.guide-eyebrow {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 100px;
+  background: #ccfbf1;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.guide-heading h1 {
+  margin: 18px 0 12px;
+  color: var(--dark);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.2;
+}
+
+.guide-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Device selection */
+
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.device-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 48px 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(6, 78, 70, 0.06);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.device-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--primary);
+  box-shadow: 0 18px 40px rgba(6, 78, 70, 0.12);
+}
+
+.device-card__icon {
+  display: grid;
+  width: 100px;
+  height: 100px;
+  place-items: center;
+  border-radius: 24px;
+  background: #ccfbf1;
+  color: var(--primary);
+}
+
+.device-card--ios .device-card__icon {
+  background: #e8f1ff;
+  color: #19579d;
+}
+
+.device-card h2 {
+  margin: 22px 0 8px;
+  color: var(--dark);
+  font-size: 1.7rem;
+}
+
+.device-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.device-card__button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 28px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.device-card:hover .device-card__button {
+  background: var(--primary-hover);
+}
+
+/* Back link */
+
+.guide-back {
+  display: inline-block;
+  margin-top: 38px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.guide-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  .guide-main {
+    padding-top: 44px;
+    padding-bottom: 56px;
+  }
+
+  .guide-heading {
+    margin-bottom: 30px;
+  }
+
+  .device-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .device-card {
+    padding: 34px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device-card {
+    transition: none;
+  }
+
+  .device-card:hover {
+    transform: none;
+  }
+}

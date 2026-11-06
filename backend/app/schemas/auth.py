@@ -1,9 +1,9 @@
 from datetime import datetime
-from typing import Optional
 
-from pydantic import EmailStr, Field, field_validator
+from pydantic import EmailStr, ConfigDict, Field, field_validator
 
 from app.schemas.common import CamelModel
+from typing import Literal, Optional
 
 
 class RegisterRequest(CamelModel):
@@ -41,9 +41,6 @@ class EmailRequest(CamelModel):
     email: EmailStr
 
 
-class VerifyEmailRequest(CamelModel):
-    token: str
-
 
 class ResetPasswordRequest(CamelModel):
     token: str
@@ -56,10 +53,16 @@ class UserSummary(CamelModel):
     display_name: Optional[str] = None
     auth_provider: str
     email_verified: bool
+    preferred_region: Optional[str] = None
+    user_mode: Optional[str] = None
+    role: str = "user"
+    reward_pro_until: Optional[datetime] = None
+    paid_pro_until: Optional[datetime] = None
+    is_pro: bool = False
+    pro_source: Optional[Literal["paid", "organization", "reward"]] = None
     created_at: datetime
 
-
-class TokenPair(CamelModel):
+class TokenPair(CamelModel):  
     access_token: str
     refresh_token: str
     token_type: str = "Bearer"
@@ -69,3 +72,21 @@ class TokenPair(CamelModel):
 
 class MessageResponse(CamelModel):
     message: str
+
+
+class UpdateProfileRequest(CamelModel):
+    model_config = ConfigDict(extra="forbid")
+
+    display_name: Optional[str] = Field(default=None, max_length=120)
+    preferred_region: Optional[str] = Field(default=None, max_length=20)
+    user_mode: Optional[str] = Field(default=None, max_length=30)
+
+    @field_validator("display_name")
+    @classmethod
+    def _display_name_not_blank(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            raise ValueError("displayName must not be blank (send null to clear it)")
+        return v

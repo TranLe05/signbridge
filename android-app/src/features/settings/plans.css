@@ -1,0 +1,36 @@
+.plans-page { display: grid; gap: 24px; padding-bottom: 16px; }
+.plans-topbar, .plans-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.plans-intro { text-align: center; }
+.plans-intro h1 { margin: 8px 0 12px; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -.025em; }
+.plans-intro > p:last-child { margin: 0; color: var(--muted); line-height: 1.6; }
+.plans-eyebrow { margin: 0; color: var(--primary); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.plans-back, .plans-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--primary); font-size: 14px; }
+.plans-back { text-decoration: none; }
+.plans-link { text-underline-offset: 3px; }
+.plans-switch { display: flex; justify-self: center; padding: 4px; border: 1px solid var(--border); border-radius: 30px; background: var(--surface); max-width: 100%; }
+.plans-switch button, .plans-cycle button { min-height: 44px; border: 0; padding: 10px 22px; border-radius: 24px; background: transparent; font: inherit; color: var(--muted); cursor: pointer; }
+.plans-switch button[aria-pressed="true"] { background: var(--primary); color: white; }
+.plans-cycle { display: flex; justify-content: center; gap: 8px; }
+.plans-cycle button { border-radius: 8px; padding: 8px 16px; }
+.plans-cycle button[aria-pressed="true"] { background: #def1ed; color: #006c65; font-weight: 700; }
+.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.plans-card { min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+.plans-card--featured { border: 2px solid var(--primary); }
+.plans-card h2 { margin: 16px 0 8px; font-size: 24px; }
+.plans-card p, .plans-note { color: var(--muted); line-height: 1.65; overflow-wrap: anywhere; }
+.plan-badge { display: inline-block; font-size: 12px; font-weight: 600; color: var(--primary); padding: 5px 10px; background: #e6f4f1; border-radius: 20px; }
+.plans-card .plan-price { color: var(--foreground, #102321); font-size: 30px; font-weight: 700; line-height: 1.35; margin: 24px 0; }
+.plan-price small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.plans-primary, .plans-secondary { display: flex; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box; min-height: 48px; width: 100%; border: 1px solid var(--primary); border-radius: 12px; padding: 12px 16px; font: inherit; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: center; text-decoration: none; cursor: pointer; }
+.plans-primary { background: var(--primary); color: white; }
+.plans-secondary { background: var(--surface); color: var(--primary); }
+.plans-primary:disabled, .plans-secondary:disabled { opacity: .55; cursor: not-allowed; }
+.plans-benefits { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; font-size: 14px; line-height: 1.6; }
+.plans-benefits li { display: flex; align-items: flex-start; gap: 10px; }
+.plans-benefits svg { flex-shrink: 0; margin-top: 3px; color: var(--primary); }
+.plans-message { text-align: center; padding: 20px; border: 1px solid var(--border); border-radius: 16px; line-height: 1.6; }
+.plans-message h2 { font-size: 18px; margin-top: 0; }
+.plans-message .plans-secondary { width: auto; margin: 0 auto; }
+.plans-footer { border-top: 1px solid var(--border); padding-top: 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.plan-organization { display: block; width: 100%; box-sizing: border-box; margin: 8px 0 20px; padding: 12px; font: inherit; border: 1px solid var(--border); border-radius: 8px; }
+.plans-page button:focus-visible, .plans-page a:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }

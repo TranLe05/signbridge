@@ -1,5 +1,7 @@
-.env
+# Python environment and local secrets
 .venv/
+.env
+.env.local
 __pycache__/
 *.pyc
 .pytest_cache/

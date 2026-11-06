@@ -17,21 +17,44 @@ from app.core.security import (
 )
 from app.models.user import AuthSession, User, UserToken
 from app.schemas.auth import TokenPair, UserSummary
-from app.services import email_service
 from app.services.google_auth import GoogleIdentity
+from sqlalchemy.exc import IntegrityError
+from app.services.entitlements import pro_status
+from app.services.organizations import entitlement_for
 
-EMAIL_VERIFICATION = "email_verification"
+# EMAIL_VERIFICATION = "email_verification"
 PASSWORD_RESET = "password_reset"
 
 
 # helpers
-def to_summary(user: User) -> UserSummary:
+def to_summary(user, db: Session = None) -> UserSummary:
+    # Nếu có db thì dùng entitlement_for, ngược lại fallback cơ bản
+    is_pro = False
+    pro_source = None
+    if db:
+        ent = entitlement_for(db, user)
+        is_pro = ent["isPro"]
+        # Xác định pro_source dựa trên ưu tiên (paid -> organization -> reward)
+        if ent["paid"]["status"] == "active":
+            pro_source = "paid"
+        elif ent["organization"]["status"] == "active":
+            pro_source = "organization"
+        elif ent["reward"]["status"] == "active":
+            pro_source = "reward"
+
     return UserSummary(
         id=str(user.id),
         email=user.email,
         display_name=user.display_name,
         auth_provider=user.auth_provider,
         email_verified=user.is_email_verified,
+        preferred_region=user.preferred_region,
+        user_mode=user.user_mode,
+        role=user.role,
+        reward_pro_until=user.reward_pro_until,
+        paid_pro_until=user.paid_pro_until,
+        is_pro=is_pro,
+        pro_source=pro_source,
         created_at=user.created_at,
     )
 
@@ -90,9 +113,9 @@ def _create_one_time_token(db: Session, user: User, purpose: str, ttl: timedelta
 
 def _consume_one_time_token(db: Session, raw: str, purpose: str) -> User:
     record = db.scalar(
-        select(UserToken).where(
-            UserToken.token_hash == hash_token(raw), UserToken.purpose == purpose
-        )
+        select(UserToken)
+        .where(UserToken.token_hash == hash_token(raw), UserToken.purpose == purpose)
+        .with_for_update()
     )
     if record is None or record.consumed_at is not None or as_utc(record.expires_at) <= now_utc():
         raise AppError(400, ErrorCode.INVALID_TOKEN, "Token is invalid, used or expired")
@@ -131,19 +154,59 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
         password_hash=hash_password(password),
         display_name=display_name,
         auth_provider="password",
+        # Tạm thời không bắt xác thực email (đã báo Leader). Muốn bật lại thì đặt None ở đây.
+        email_verified_at=now_utc(),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # 2 request đăng ký cùng email chạy song song
+        db.rollback()
+        raise ConflictError(
+            "This email is already registered",
+            details={"code": ErrorCode.EMAIL_ALREADY_REGISTERED},
+        )
     return to_summary(user)
 
 
 def login(db: Session, email: str, password: str, user_agent: str | None, ip: str | None) -> TokenPair:
     user = _get_by_email(db, email)
-    if user is None or user.password_hash is None or not verify_password(password, user.password_hash):
+    stored = user.password_hash if user and user.password_hash else _DUMMY_HASH
+    password_ok = verify_password(password, stored)  # luôn tốn thời gian như nhau
+    if user is None or user.password_hash is None or not password_ok:
         raise UnauthorizedError("Invalid email or password", code=ErrorCode.INVALID_CREDENTIALS)
     if not user.is_active:
-        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")    
+        raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")
     return _issue_session(db, user, user_agent, ip)
+
+
+def refresh(db: Session, raw_refresh: str, user_agent: str | None, ip: str | None) -> TokenPair:
+    session = db.scalar(
+        select(AuthSession)
+        .where(AuthSession.refresh_token_hash == hash_token(raw_refresh))
+        .with_for_update()
+    )
+    if session is None:
+        raise UnauthorizedError("Refresh token is invalid", code=ErrorCode.INVALID_TOKEN)
+
+    if session.revoked_at is not None:
+        _revoke_all_sessions(db, session.user_id)
+        db.commit()
+        raise UnauthorizedError("Refresh token was already used", code=ErrorCode.TOKEN_REVOKED)
+
+    if as_utc(session.expires_at) <= now_utc():
+        raise UnauthorizedError("Refresh token has expired", code=ErrorCode.TOKEN_EXPIRED)
+
+    user = db.get(User, session.user_id)
+    if user is None or not user.is_active:
+        raise UnauthorizedError("Account is not available", code=ErrorCode.UNAUTHORIZED)
+
+    session.revoked_at = now_utc()                    # revoke TRƯỚC
+    return _issue_session(db, user, user_agent, ip)   
+
+_DUMMY_HASH = hash_password("signbridge-dummy-password")   # tính một lần lúc import module
+
+
 
 
 def login_with_google(
@@ -167,7 +230,16 @@ def login_with_google(
             email_verified_at=now_utc(),
         )
         db.add(user)
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            user = db.scalar(select(User).where(User.google_sub == identity.sub))
+            if user is None:
+                raise ConflictError(
+                    "An account with this email already exists. Sign in with your password to link Google.",
+                    details={"code": ErrorCode.ACCOUNT_EXISTS_WITH_PASSWORD, "email": identity.email},
+                )
 
     if not user.is_active:
         raise AppError(403, ErrorCode.ACCOUNT_DISABLED, "Account is disabled")
@@ -176,29 +248,6 @@ def login_with_google(
     return _issue_session(db, user, user_agent, ip)
 
 
-def refresh(db: Session, raw_refresh: str, user_agent: str | None, ip: str | None) -> TokenPair:
-    session = db.scalar(
-        select(AuthSession).where(AuthSession.refresh_token_hash == hash_token(raw_refresh))
-    )
-    if session is None:
-        raise UnauthorizedError("Refresh token is invalid", code=ErrorCode.INVALID_TOKEN)
-
-    if session.revoked_at is not None:
-        _revoke_all_sessions(db, session.user_id)
-        db.commit()
-        raise UnauthorizedError("Refresh token was already used", code=ErrorCode.TOKEN_REVOKED)
-
-    if as_utc(session.expires_at) <= now_utc():
-        raise UnauthorizedError("Refresh token has expired", code=ErrorCode.TOKEN_EXPIRED)
-
-    user = db.get(User, session.user_id)
-    if user is None or not user.is_active:
-        raise UnauthorizedError("Account is not available", code=ErrorCode.UNAUTHORIZED)
-
-    pair = _issue_session(db, user, user_agent, ip)
-    session.revoked_at = now_utc()
-    db.commit()
-    return pair
 
 
 def logout(db: Session, user_id: uuid.UUID, raw_refresh: str | None, all_devices: bool) -> None:
@@ -217,15 +266,15 @@ def logout(db: Session, user_id: uuid.UUID, raw_refresh: str | None, all_devices
     db.commit()
 
 
-def forgot_password(db: Session, email: str) -> None:
+
+def forgot_password(db: Session, email: str) -> tuple[str, str] | None:
     user = _get_by_email(db, email)
     if user is None or not user.is_active or user.auth_provider == "google":
-        return 
+        return None
     raw = _create_one_time_token(
         db, user, PASSWORD_RESET, timedelta(minutes=settings.PASSWORD_RESET_EXPIRE_MINUTES)
     )
-    email_service.send_password_reset_email(user.email, raw)
-
+    return user.email, raw
 
 def reset_password(db: Session, token: str, new_password: str) -> None:
     user = _consume_one_time_token(db, token, PASSWORD_RESET)

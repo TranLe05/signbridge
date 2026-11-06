@@ -1,21 +1,22 @@
-import os
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-from dotenv import load_dotenv
+from sqlalchemy.orm import declarative_base, sessionmaker
 
+from app.core.config import settings
 
-load_dotenv()
+_kwargs: dict = {"pool_pre_ping": True}
+if not settings.DATABASE_URL.startswith("sqlite"):
+    _kwargs.update(
+        pool_size=settings.DB_POOL_SIZE,
+        max_overflow=settings.DB_MAX_OVERFLOW,
+        pool_timeout=settings.DB_POOL_TIMEOUT,
+        pool_recycle=1800,
+    )
 
-SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL")
-
-engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
-
-# Tao session de tuong tac voi CSDL
+engine = create_engine(settings.DATABASE_URL, **_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 Base = declarative_base()
 
-# Dependency dung cho FastAPI de lay session va tu dong dong sau khi dung xong
+
 def get_db():
     db = SessionLocal()
     try:

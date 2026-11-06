@@ -1,140 +1,239 @@
+import { PlanCheckoutPage } from './features/settings/pages/PlanCheckoutPage'
+import { SubscriptionSettingsPage } from './features/settings/pages/SubscriptionSettingsPage'
+import { OrganizationSettingsPage } from './features/settings/pages/OrganizationSettingsPage'
+import { PaymentResultPage } from './features/settings/pages/PaymentResultPage'
+import { TopicStudyPage } from './features/flashcards/pages/TopicStudyPage'
+import { SentenceStudyPage } from './features/flashcards/pages/SentenceStudyPage'
+import { lazy, Suspense } from 'react'
 import {
   Navigate,
   Route,
   Routes,
 } from 'react-router-dom'
 
+import { PwaUpdatePrompt } from './components/pwa/PwaUpdatePrompt'
+
+import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
+import { ResetPasswordPage } from './features/auth/pages/ResetPassword'
+
 import { ContributionHistoryPage } from './features/contribution/pages/ContributionHistoryPage'
 import { ContributionHubPage } from './features/contribution/pages/ContributionHubPage'
 import { RecordContributionPage } from './features/contribution/pages/RecordContributionPage'
 import { ReviewContributionPage } from './features/contribution/pages/ReviewContributionPage'
 import { SubmitContributionPage } from './features/contribution/pages/SubmitContributionPage'
+
 import { DictionaryPage } from './features/dictionary/pages/DictionaryPage'
 import { SignDetailPage } from './features/dictionary/pages/SignDetailPage'
+
 import { FlashcardHomePage } from './features/flashcards/pages/FlashcardHomePage'
 import { FlashcardPracticePage } from './features/flashcards/pages/FlashcardPracticePage'
 import { FlashcardResultPage } from './features/flashcards/pages/FlashcardResultPage'
+import { LearningProgressPage } from './features/flashcards/pages/LearningProgressPage'
+
 import { HomePage } from './features/home/pages/HomePage'
+import { ProfilePage } from './features/profile/ProfilePage'
+
 import { RecognitionResultPage } from './features/recognition/pages/RecognitionResultPage'
 import { SignToTextCameraPage } from './features/recognition/pages/SignToTextCameraPage'
+
 import { SettingsPage } from './features/settings/pages/SettingsPage'
+import { PlansPage } from './features/settings/pages/PlansPage'
+import { DisplaySettingsPage } from './features/settings/pages/DisplaySettingsPage'
+import { PrivacySettingsPage } from './features/settings/pages/PrivacySettingsPage'
+import { AboutSettingsPage } from './features/settings/pages/AboutSettingsPage'
+
 import { AvatarPlayerPage } from './features/text-to-sign/pages/AvatarPlayerPage'
+import { TextToSignFlowLayout } from './features/text-to-sign/pages/TextToSignFlowLayout'
+import { TextToSignResultPage } from './features/text-to-sign/pages/TextToSignResultPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
+
+import { ProtectedRoute } from './routes/ProtectedRoute'
+
+const MotionSamplePage = lazy(async () => {
+  const module = await import(
+    './features/motion/pages/MotionSamplePage'
+  )
+
+  return { default: module.MotionSamplePage }
+})
 
 export default function App() {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Navigate
-            to="/login"
-            replace
+    <>
+      <Routes>
+        {/* Public authentication routes */}
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
+
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPasswordPage />}
+        />
+
+        {/* Public dictionary */}
+        <Route
+          path="/dictionary"
+          element={<DictionaryPage />}
+        />
+
+        <Route
+          path="/sign-detail/:slug"
+          element={<SignDetailPage />}
+        />
+
+        {/* Routes requiring an authenticated session */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/home"
+            element={<HomePage />}
           />
-        }
-      />
 
-      <Route
-        path="/login"
-        element={<LoginPage />}
-      />
-
-      <Route
-        path="/register"
-        element={<RegisterPage />}
-      />
-
-      <Route
-        path="/home"
-        element={<HomePage />}
-      />
-
-      <Route
-        path="/camera"
-        element={<SignToTextCameraPage />}
-      />
-
-      <Route
-        path="/recognition-result"
-        element={<RecognitionResultPage />}
-      />
-
-      <Route
-        path="/text-to-sign"
-        element={<TextToSignInputPage />}
-      />
-
-      <Route
-        path="/avatar-player"
-        element={<AvatarPlayerPage />}
-      />
-
-      <Route
-        path="/dictionary"
-        element={<DictionaryPage />}
-      />
-
-      <Route
-        path="/sign-detail/:slug"
-        element={<SignDetailPage />}
-      />
-
-      <Route
-        path="/flashcards"
-        element={<FlashcardHomePage />}
-      />
-
-      <Route
-        path="/flashcards/practice"
-        element={<FlashcardPracticePage />}
-      />
-
-      <Route
-        path="/flashcards/result"
-        element={<FlashcardResultPage />}
-      />
-
-      <Route
-        path="/contribute"
-        element={<ContributionHubPage />}
-      />
-
-      <Route
-        path="/contribute/record"
-        element={<RecordContributionPage />}
-      />
-
-      <Route
-        path="/contribute/submit"
-        element={<SubmitContributionPage />}
-      />
-
-      <Route
-        path="/contribute/review"
-        element={<ReviewContributionPage />}
-      />
-
-      <Route
-        path="/contribute/history"
-        element={<ContributionHistoryPage />}
-      />
-
-      <Route
-        path="/settings"
-        element={<SettingsPage />}
-      />
-
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to="/login"
-            replace
+          <Route
+            path="/profile"
+            element={<ProfilePage />}
           />
-        }
-      />
-    </Routes>
+
+          <Route
+            path="/settings"
+            element={<SettingsPage />}
+          />
+
+          <Route
+            path="/settings/display"
+            element={<DisplaySettingsPage />}
+          />
+
+          <Route
+            path="/settings/privacy"
+            element={<PrivacySettingsPage />}
+          />
+
+          <Route
+            path="/settings/about"
+            element={<AboutSettingsPage />}
+          />
+
+          <Route path="/plans/checkout" element={<PlanCheckoutPage />} />
+          <Route path="/settings/subscription" element={<SubscriptionSettingsPage />} />
+          <Route path="/settings/organization" element={<OrganizationSettingsPage />} />
+
+          <Route path="/payment-result" element={<PaymentResultPage />} />
+
+          <Route
+            path="/plans"
+            element={<PlansPage />}
+          />
+
+          <Route
+            path="/learning/progress"
+            element={<LearningProgressPage />}
+          />
+
+          <Route
+            path="/flashcards"
+            element={<FlashcardHomePage />}
+          />
+
+          <Route path="/flashcards/study" element={<TopicStudyPage />} />
+          <Route path="/flashcards/sentences" element={<SentenceStudyPage />} />
+
+          <Route
+            path="/flashcards/practice"
+            element={<FlashcardPracticePage />}
+          />
+
+          <Route
+            path="/flashcards/result"
+            element={<FlashcardResultPage />}
+          />
+
+          <Route
+            path="/contribute"
+            element={<ContributionHubPage />}
+          />
+
+          <Route
+            path="/contribute/record"
+            element={<RecordContributionPage />}
+          />
+
+          <Route
+            path="/contribute/submit"
+            element={<SubmitContributionPage />}
+          />
+
+          <Route
+            path="/contribute/review"
+            element={<ReviewContributionPage />}
+          />
+
+          <Route
+            path="/contribute/history"
+            element={<ContributionHistoryPage />}
+          />
+
+          <Route
+            path="/camera"
+            element={<SignToTextCameraPage />}
+          />
+
+          <Route
+            path="/recognition-result"
+            element={<RecognitionResultPage />}
+          />
+
+          <Route path="/text-to-sign" element={<TextToSignFlowLayout />}>
+            <Route index element={<TextToSignInputPage />} />
+            <Route path="result" element={<TextToSignResultPage />} />
+          </Route>
+
+          <Route
+            path="/avatar-player"
+            element={<AvatarPlayerPage />}
+          />
+
+          <Route
+            path="/motion-sample"
+            element={
+              <Suspense
+                fallback={
+                  <p role="status">
+                    Đang tải trình phát chuyển động…
+                  </p>
+                }
+              >
+                <MotionSamplePage />
+              </Suspense>
+            }
+          />
+        </Route>
+
+        <Route
+          path="*"
+          element={<Navigate to="/login" replace />}
+        />
+      </Routes>
+
+      <PwaUpdatePrompt />
+    </>
   )
 }

@@ -9,6 +9,7 @@ class CategoryOut(CamelModel):
     name: str
     description: str | None
     sort_order: int
+    learning_free: bool = True      # False = học chủ đề này cần Pro
 
 
 class MotionOut(CamelModel):
@@ -25,10 +26,11 @@ class MotionOut(CamelModel):
     exit_pose_key: str | None
     face_track: bool
     validation_status: str
+    format_meta: dict | None = None
+    asset_url: str | None = None   # URL tải trực tiếp pose JSON / glb   
 
 
 class SignListItem(CamelModel):
-    #Dung cho danh sach (khong tra motion, tra it truong hon cho nhanh)
     id: str
     key: str
     word: str
@@ -40,7 +42,6 @@ class SignListItem(CamelModel):
 
 
 class SignDetail(SignListItem):
-    #Dung cho trang chi tiet: co them description + toan bo motion cua sign nay
     description: str | None
     source: str
     created_at: datetime

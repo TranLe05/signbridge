@@ -1,261 +1,202 @@
-import { useState } from 'react'
-import {
-  Camera,
-  Captions,
-  ChevronRight,
-  Cpu,
-  Gauge,
-  HandHeart,
-  LogOut,
-  Star,
-} from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, HandHeart, Info, LogOut, ShieldCheck, SlidersHorizontal, Star } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
+import { AuthExpiredError, getCurrentUser, logout } from '../../auth/auth.service'
+import type { AuthUser } from '../../auth/auth.type'
 
 import '../settings.css'
+import '../settings-navigation.css'
+import '../../profile/profile.css'
 
-const avatarSpeeds = [0.5, 1, 1.5]
-
-const captionSizes = [
-  'Mặc định',
-  'Lớn',
-  'Rất lớn',
+const settingsLinks = [
+  { to: '/settings/display', label: 'Hiển thị và phát lại', icon: SlidersHorizontal },
+  { to: '/settings/subscription', label: 'Gói của tôi', icon: Star },
+  { to: '/plans', label: 'Khám phá các gói', icon: Star },
+  { to: '/settings/organization', label: 'Tổ chức của tôi', icon: Star },
+  { to: '/contribute', label: 'Đóng góp cộng đồng', icon: HandHeart },
+  { to: '/settings/privacy', label: 'Quyền riêng tư', icon: ShieldCheck },
+  { to: '/settings/about', label: 'Thông tin ứng dụng', icon: Info },
 ]
+
+function getInitials(user: AuthUser): string {
+  const name = user.displayName?.trim()
+
+  if (!name) {
+    return user.email.charAt(0).toLocaleUpperCase('vi-VN')
+  }
+
+  return name
+    .split(/\s+/)
+    .slice(-2)
+    .map((part) => Array.from(part)[0] ?? '')
+    .join('')
+    .toLocaleUpperCase('vi-VN')
+}
 
 export function SettingsPage() {
   const navigate = useNavigate()
 
-  const [
-    localProcessingEnabled,
-    setLocalProcessingEnabled,
-  ] = useState(true)
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [profileLoading, setProfileLoading] = useState(true)
+  const [profileError, setProfileError] = useState('')
+  const [profileRetry, setProfileRetry] = useState(0)
 
-  const [
-    avatarSpeedIndex,
-    setAvatarSpeedIndex,
-  ] = useState(1)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
-  const [
-    captionSizeIndex,
-    setCaptionSizeIndex,
-  ] = useState(0)
+  const mountedRef = useRef(false)
+  const logoutBusyRef = useRef(false)
 
-  function changeAvatarSpeed() {
-    setAvatarSpeedIndex((currentValue) =>
-      currentValue === avatarSpeeds.length - 1
-        ? 0
-        : currentValue + 1,
-    )
-  }
+  useEffect(() => {
+    mountedRef.current = true
 
-  function changeCaptionSize() {
-    setCaptionSizeIndex((currentValue) =>
-      currentValue === captionSizes.length - 1
-        ? 0
-        : currentValue + 1,
-    )
-  }
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
-  function handleLogout() {
-    navigate('/login', {
-      replace: true,
-    })
+  useEffect(() => {
+    let active = true
+
+    async function loadProfile() {
+      try {
+        const currentUser = await getCurrentUser()
+
+        if (!active) return
+
+        setUser(currentUser)
+      } catch (error) {
+        if (!active) return
+
+        if (error instanceof AuthExpiredError) {
+          navigate('/login', { replace: true })
+          return
+        }
+
+        setProfileError(
+          'Không tải được thông tin tài khoản. Vui lòng thử lại.',
+        )
+      } finally {
+        if (active) setProfileLoading(false)
+      }
+    }
+
+    void loadProfile()
+
+    return () => {
+      active = false
+    }
+  }, [profileRetry, navigate])
+
+  async function handleLogout() {
+    if (logoutBusyRef.current) return
+
+    logoutBusyRef.current = true
+    setLoggingOut(true)
+    setLogoutError('')
+
+    try {
+      await logout()
+
+      if (mountedRef.current) {
+        navigate('/login', { replace: true })
+      }
+    } catch (error) {
+      if (!mountedRef.current) return
+
+      if (error instanceof AuthExpiredError) {
+        navigate('/login', { replace: true })
+        return
+      }
+
+      setLogoutError(
+        'Chưa đăng xuất được. Vui lòng kiểm tra kết nối và thử lại.',
+      )
+    } finally {
+      logoutBusyRef.current = false
+
+      if (mountedRef.current) setLoggingOut(false)
+    }
   }
 
   return (
     <AppScreen activeNavigation="profile">
-      <div className="settings-page">
-        <header className="settings-header">
-          <h1>Tài khoản &amp; Cài đặt</h1>
-        </header>
+      <div className="settings-page settings-overview">
+        <header className="settings-header"><h1>Tài khoản</h1></header>
 
         <section
           className="profile-card"
           aria-label="Thông tin tài khoản"
+          aria-busy={profileLoading}
         >
-          <div
-            className="profile-avatar"
-            aria-hidden="true"
-          >
-            AT
-          </div>
+          {profileLoading ? (
+            <p role="status">Đang tải tài khoản…</p>
+          ) : profileError ? (
+            <div>
+              <p role="alert">{profileError}</p>
 
-          <div className="profile-information">
-            <strong>Trịnh Thị Anh Thư</strong>
-            <span>anhthu@example.com</span>
-          </div>
-        </section>
-
-        <section
-          className="settings-section"
-          aria-labelledby="experience-title"
-        >
-          <h2 id="experience-title">
-            Quyền và trải nghiệm
-          </h2>
-
-          <div className="settings-list">
-            <div className="setting-item">
-              <span
-                className="setting-item__icon"
-                aria-hidden="true"
+              <button
+                className="logout-button"
+                type="button"
+                disabled={loggingOut}
+                onClick={() => {
+                  setProfileLoading(true)
+                  setProfileError('')
+                  setUser(null)
+                  setProfileRetry(value => value + 1)
+                }}
               >
-                <Camera size={19} />
-              </span>
-
-              <span className="setting-item__content">
-                <strong>Quyền Camera</strong>
-
-                <small>
-                  Cần cho nhận diện ký hiệu
-                </small>
-              </span>
-
-              <span className="setting-item__value setting-item__value--success">
-                Đã cấp
-              </span>
+                Thử tải lại
+              </button>
             </div>
+          ) : user ? (
+            <Link className="profile-card__edit" to="/profile" aria-label="Sửa hồ sơ">
+              <div className="profile-avatar" aria-hidden="true">
+                {getInitials(user)}
+              </div>
 
-            <button
-              className="setting-item setting-item--button"
-              type="button"
-              onClick={() =>
-                setLocalProcessingEnabled(
-                  (currentValue) => !currentValue,
-                )
-              }
-            >
-              <span
-                className="setting-item__icon"
-                aria-hidden="true"
-              >
-                <Cpu size={19} />
-              </span>
-
-              <span className="setting-item__content">
+              <div className="profile-information">
                 <strong>
-                  Xử lý trên thiết bị
+                  {user.displayName?.trim() || user.email}
                 </strong>
-
-                <small>
-                  Bảo vệ hình ảnh camera
-                </small>
-              </span>
-
-              <span className="setting-item__value">
-                {localProcessingEnabled
-                  ? 'Bật'
-                  : 'Tắt'}
-              </span>
-            </button>
-
-            <button
-              className="setting-item setting-item--button"
-              type="button"
-              onClick={changeAvatarSpeed}
-            >
-              <span
-                className="setting-item__icon"
-                aria-hidden="true"
-              >
-                <Gauge size={19} />
-              </span>
-
-              <span className="setting-item__content">
-                <strong>Tốc độ Avatar</strong>
-
-                <small>
-                  Điều chỉnh tốc độ phát
-                </small>
-              </span>
-
-              <span className="setting-item__value">
-                {avatarSpeeds[avatarSpeedIndex]}×
-              </span>
-            </button>
-
-            <button
-              className="setting-item setting-item--button"
-              type="button"
-              onClick={changeCaptionSize}
-            >
-              <span
-                className="setting-item__icon"
-                aria-hidden="true"
-              >
-                <Captions size={19} />
-              </span>
-
-              <span className="setting-item__content">
-                <strong>
-                  Phụ đề và chữ lớn
-                </strong>
-
-                <small>
-                  Tăng khả năng đọc
-                </small>
-              </span>
-
-              <span className="setting-item__value">
-                {captionSizes[captionSizeIndex]}
-              </span>
-            </button>
-          </div>
+                <span>{user.email}</span>
+                <span>
+                  Sửa hồ sơ
+                </span>
+              </div>
+              <ChevronRight size={20} aria-hidden="true" />
+            </Link>
+          ) : (
+            <p>Chưa có thông tin tài khoản.</p>
+          )}
         </section>
 
-        <section
-          className="settings-section"
-          aria-labelledby="contribution-title"
-        >
-          <h2 id="contribution-title">
-            Đóng góp cộng đồng
-          </h2>
+        <nav className="settings-menu" aria-label="Cài đặt và tiện ích">
+          {settingsLinks.map(({ to, label, icon: Icon }) => (
+            <Link className="settings-menu__link" to={to} key={to}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+              <ChevronRight size={19} aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
 
-          <button
-            className="contribution-entry"
-            type="button"
-            onClick={() => navigate('/contribute')}
-          >
-            <span
-              className="contribution-entry__icon"
-              aria-hidden="true"
-            >
-              <HandHeart size={21} />
-            </span>
-
-            <span className="contribution-entry__content">
-              <strong>Đóng góp dữ liệu</strong>
-
-              <small>
-                Giúp SignBridge cải thiện dữ liệu
-                Ngôn ngữ ký hiệu Việt Nam
-              </small>
-
-              <span className="contribution-entry__points">
-                <Star
-                  size={13}
-                  fill="currentColor"
-                />
-                32 điểm đóng góp
-              </span>
-            </span>
-
-            <ChevronRight
-              className="contribution-entry__arrow"
-              size={19}
-              aria-hidden="true"
-            />
-          </button>
-        </section>
+        {logoutError && (
+          <p role="alert" style={{ color: '#b91c1c', fontSize: 14 }}>
+            {logoutError}
+          </p>
+        )}
 
         <button
           className="logout-button"
           type="button"
-          onClick={handleLogout}
+          disabled={loggingOut}
+          onClick={() => void handleLogout()}
         >
           <LogOut size={17} />
-          <span>Đăng xuất</span>
+          <span>{loggingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
         </button>
       </div>
     </AppScreen>

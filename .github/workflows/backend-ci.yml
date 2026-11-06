@@ -1,0 +1,48 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: signbridge
+          POSTGRES_PASSWORD: signbridge
+          POSTGRES_DB: signbridge_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U signbridge"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ENV: local
+      JWT_SECRET: ci-secret-not-for-prod-0123456789abcdef
+      DATABASE_URL: postgresql+psycopg://signbridge:signbridge@localhost:5432/signbridge_test
+      CORS_ORIGINS: http://localhost:5173
+      GOOGLE_CLIENT_IDS: test-web-client-id.apps.googleusercontent.com
+      USAGE_API_FLUSH_EVERY: "0"
+      LOG_FORMAT: text
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Migrate an empty database
+        run: alembic upgrade head
+      - name: Models and migrations must match
+        run: alembic check
+      - name: Tests
+        run: python -m pytest -q

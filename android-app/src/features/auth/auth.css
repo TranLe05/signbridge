@@ -45,7 +45,7 @@
 .auth-heading h1 {
   margin: 0;
   color: var(--dark);
-  font-size: 29px;
+  font-size: var(--sb-text-hero);
   line-height: 1.2;
   letter-spacing: -0.025em;
 }
@@ -53,7 +53,7 @@
 .auth-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--sb-text-body);
   line-height: 1.55;
 }
 
@@ -63,7 +63,7 @@
   border: 1px solid var(--primary);
   border-radius: 2px;
   color: var(--primary);
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
 }
 
@@ -83,7 +83,7 @@
 
 .form-field > label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   font-weight: 500;
 }
 
@@ -114,7 +114,7 @@
   outline: 0;
   color: var(--dark);
   background: transparent;
-  font-size: 14px;
+  font-size: var(--sb-text-control);
 }
 
 .input-shell input::placeholder {
@@ -124,7 +124,7 @@
 
 .field-error {
   color: var(--danger);
-  font-size: 12px;
+  font-size: var(--sb-text-body);
   line-height: 1.35;
 }
 
@@ -136,7 +136,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: var(--sb-text-body);
   font-weight: 700;
 }
 
@@ -155,7 +155,7 @@
   align-items: center;
   gap: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--sb-text-body);
 }
 
 .auth-divider::before,
@@ -190,7 +190,7 @@
   border: 0;
   color: var(--primary);
   background: transparent;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -203,7 +203,7 @@
   margin: 14px 0 0;
   color: var(--muted);
   text-align: center;
-  font-size: 13px;
+  font-size: var(--sb-text-body);
 }
 
 .auth-switch a {
@@ -216,7 +216,7 @@
   margin: 14px 0 0;
   color: var(--muted);
   text-align: center;
-  font-size: 11px;
+  font-size: var(--sb-text-body);
   line-height: 1.45;
 }
 
@@ -239,3 +239,8 @@
   .auth-content { padding-top: 24px; }
   .login-heading { margin-bottom: 24px; }
 }
+
+.registration-plan { display: grid; gap: 10px; margin: 0; padding: 16px; border: 1px solid var(--border, #d7e3e0); border-radius: 12px; }
+.registration-plan legend { font-weight: 700; padding: 0 6px; }
+.registration-plan select, .registration-plan input { font: inherit; padding: 12px; min-height: 44px; border: 1px solid #cbdad6; border-radius: 8px; background: white; width: 100%; box-sizing: border-box; }
+.registration-plan small { line-height: 1.6; color: #657a77; }

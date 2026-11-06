@@ -1,5 +1,6 @@
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from app.core.config import settings
@@ -9,7 +10,10 @@ logger = logging.getLogger("app.email")
 
 def _send(to: str, subject: str, body: str) -> None:
     if not settings.SMTP_HOST:
-        logger.warning("SMTP chua cau hinh - email toi %s khong duoc gui (subject=%s)", to, subject)
+        logger.warning(
+            "SMTP not configured - email not sent (subject=%s)",
+            subject,
+        )
         if settings.ENV == "local":
             logger.info("[DEV ONLY] %s", body)
         return
@@ -20,31 +24,55 @@ def _send(to: str, subject: str, body: str) -> None:
     message["Subject"] = subject
     message.set_content(body)
 
-    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as smtp:
-        if settings.SMTP_STARTTLS:
-            smtp.starttls()
+    context = ssl.create_default_context()
+
+    if settings.SMTP_PORT == 465:
+        connection = smtplib.SMTP_SSL(
+            settings.SMTP_HOST,
+            settings.SMTP_PORT,
+            timeout=15,
+            context=context,
+        )
+    else:
+        if not settings.SMTP_STARTTLS:
+            raise RuntimeError(
+                "SMTP requires TLS: use port 465 or enable SMTP_STARTTLS."
+            )
+
+        connection = smtplib.SMTP(
+            settings.SMTP_HOST,
+            settings.SMTP_PORT,
+            timeout=15,
+        )
+
+    with connection as smtp:
+        if settings.SMTP_PORT != 465:
+            smtp.ehlo()
+            smtp.starttls(context=context)
+            smtp.ehlo()
+
         if settings.SMTP_USER:
-            smtp.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            smtp.login(
+                settings.SMTP_USER,
+                settings.SMTP_PASSWORD,
+            )
+
         smtp.send_message(message)
-    logger.info("Da gui email '%s' toi %s", subject, to)
 
-
-def send_verification_email(to: str, token: str) -> None:
-    link = f"{settings.FRONTEND_BASE_URL}/verify-email?token={token}"
-    _send(
-        to,
-        "Xac thuc tai khoan SignBridge",
-        f"Nhan vao lien ket de xac thuc tai khoan:\n{link}\n"
-        f"Lien ket het han sau {settings.EMAIL_VERIFICATION_EXPIRE_HOURS} gio.",
-    )
+    logger.info("Sent email '%s'", subject)
 
 
 def send_password_reset_email(to: str, token: str) -> None:
-    link = f"{settings.FRONTEND_BASE_URL}/reset-password?token={token}"
+    link = (
+        f"{settings.FRONTEND_BASE_URL}"
+        f"/reset-password?token={token}"
+    )
+
     _send(
         to,
-        "Dat lai mat khau SignBridge",
-        f"Nhan vao lien ket de dat lai mat khau:\n{link}\n"
-        f"Lien ket het han sau {settings.PASSWORD_RESET_EXPIRE_MINUTES} phut.\n"
-        "Neu ban khong yeu cau, hay bo qua email nay.",
+        "SignBridge Password Reset",
+        f"Click the link below to reset your password:\n{link}\n"
+        f"This link will expire in "
+        f"{settings.PASSWORD_RESET_EXPIRE_MINUTES} minutes.\n"
+        "If you did not request this, please ignore this email.",
     )

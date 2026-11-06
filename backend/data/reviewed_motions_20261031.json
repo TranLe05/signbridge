@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "batch": "drive-20261031",
+  "review": {
+    "status": "accepted",
+    "reviewer": "Trân",
+    "confirmationSource": "reported_by_user",
+    "region": "south",
+    "regionConfirmedBy": "user"
+  },
+  "assetBaseUrl": "https://app.signbridge.id.vn/motion/retargeting/",
+  "motions": [
+    {
+      "word": "an",
+      "label": "Ăn",
+      "signKey": "ou2026_south_an_b8216256c432b8ce",
+      "signId": "afeed44a-6670-436e-9c88-d7ad094ce906",
+      "region": "south",
+      "file": "an_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1GPr8m4Nr9xe-IX3GuTt7_HYBUyHkklo2/view?usp=drivesdk",
+      "sha256": "d6e11c3e4241da5f5118f17f6f6c698f30d4e91dcb17c0e3bc6227affcf64ca7"
+    },
+    {
+      "word": "bac_si",
+      "label": "Bác sĩ",
+      "signKey": "ou2026_south_bac-si_32b88ebf0168d408",
+      "signId": "185e772c-c774-4898-ae13-c0d58672de8d",
+      "region": "south",
+      "file": "bac_si_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1rg5jHAbSUlaArOh-Usw4Nx6HsvsXWQZ9/view?usp=drivesdk",
+      "sha256": "2e37199d7160df4e446eaf4185081a64df0dbb66a3f4d496d5672ee5478ba74d"
+    },
+    {
+      "word": "ban",
+      "label": "Bạn",
+      "signKey": "ou2026_south_ban_a2e15d9d7a8d92f1",
+      "signId": "fb768a93-7e4e-4078-867d-708e97acefce",
+      "region": "south",
+      "file": "ban_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1xjiJSZDYKRrEAjBdN4CBy6J2YMCLy8Z_/view?usp=drivesdk",
+      "sha256": "099b0c5ed087491ba5eb1ab71f1aa79d90f6ac051470ecc9f40332a7cb8e445b"
+    },
+    {
+      "word": "di",
+      "label": "Đi",
+      "signKey": "ou2026_south_di_471b15800a0e807a",
+      "signId": "502da2db-4a17-423f-9846-431222f25dae",
+      "region": "south",
+      "file": "di_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1IuZ8FTC2VURyX2pJs2srHzYlVct6YwRz/view?usp=drivesdk",
+      "sha256": "5ef6e7ce4c2d3f359b1419211b17de976f26e83d3c3ebdbe6d2a905cf84f3c44"
+    },
+    {
+      "word": "doc_sach",
+      "label": "Đọc sách",
+      "signKey": "ou2026_south_doc-sach_951d7ff07ad5bd7f",
+      "signId": "c5a7c027-60bc-411c-9b0b-26ce5d1f1565",
+      "region": "south",
+      "file": "doc_sach_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1-4H5B4CQbSbYp9gBE2zSIBsNwxeRPvFG/view?usp=drivesdk",
+      "sha256": "506b91713210743353b91efcb7428c11235c7ac97d1dea1e6f06f9a628dad52a"
+    },
+    {
+      "word": "lam_viec",
+      "label": "Làm việc",
+      "signKey": "ou2026_south_lam-viec_835f9275cfbc0445",
+      "signId": "f0593060-904b-493a-bd27-b5580681ce42",
+      "region": "south",
+      "file": "lam_viec_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1yo5sFUoi4jBdj4HlJuyjhcrmGJbW9P0R/view?usp=drivesdk",
+      "sha256": "09f966ebd1e96b2ac0a6fe4aacb28bcf28e6781d211e43d94ea7d2f97e3dd284"
+    },
+    {
+      "word": "mua_sam",
+      "label": "Mua sắm",
+      "signKey": "ou2026_south_mua-sam_a9297c6c81d9c85b",
+      "signId": "b75f4111-4a59-4d0c-ae32-bf8f5bf949da",
+      "region": "south",
+      "file": "mua_sam_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1SnD_wm2XMS6CEnuclUsAPF454_Dw9B9_/view?usp=drivesdk",
+      "sha256": "d807c24fa491e51b48b437e379ed5c16a01b019797b992aea920b964a20c417c"
+    },
+    {
+      "word": "toi",
+      "label": "Tôi",
+      "signKey": "ou2026_south_toi_e530a4ec95132d4f",
+      "signId": "e59116ca-401a-42a2-abc2-98625da5710e",
+      "region": "south",
+      "policy": "preserve_existing_newer_version"
+    },
+    {
+      "word": "truong_hoc",
+      "label": "Trường học",
+      "signKey": "ou2026_south_truong-hoc_61e2f157d1e5aca1",
+      "signId": "ac391f86-d450-449f-80ff-3346b4f8ec01",
+      "region": "south",
+      "file": "truong_hoc_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/16NsMxcFy0Ax49tRsNcIWIAfE11veTWWL/view?usp=drivesdk",
+      "sha256": "853fcfd71e69db5a98a8b054a2d6b90ddf4b82be9da9506198999e48d8e809cc"
+    },
+    {
+      "word": "xin_chao",
+      "label": "Xin chào",
+      "signKey": "ou2026_south_xin-chao_8aaecd06d85c7f74",
+      "signId": "ea27681f-4f4e-441e-9116-495866a74da0",
+      "region": "south",
+      "file": "xin_chao_pose.json",
+      "sourceUrl": "https://drive.google.com/file/d/1DsP2RQvQYt7S3fcrZBBek4erkKLkY9TR/view?usp=drivesdk",
+      "sha256": "d3bd2066f6e8d427e798052cb574b3308c9442953e4ce7cf210244b5e115d94b"
+    }
+  ],
+  "preservationNote": "Tôi đang dùng là bản mới hơn theo xác nhận của người dùng; không sửa bản ghi hoặc file."
+}

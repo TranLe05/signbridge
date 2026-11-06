@@ -1,54 +1,363 @@
-import { useCallback } from 'react'
-import { ChevronLeft } from 'lucide-react'
+import { Camera, CameraOff, ChevronLeft, SwitchCamera, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { AppScreen } from '../../../components/layout/AppScreen'
-import type { Prediction, RecognitionState } from '../engine/types'
-import { useSignRecognition } from '../useSignRecognition'
+import { RecognitionRuntimePanel } from '../components/RecognitionRuntimePanel'
 
 import '../recognition.css'
 
-const STATE_TEXT: Record<RecognitionState, string> = {
-  loading: 'Đang theo dõi chuyển động…',
-  no_hand: 'Chưa thấy tay trong khung hình',
-  idle: 'Hãy bắt đầu ký hiệu',
-  low_confidence: 'Chưa chắc chắn, hãy ký lại chậm hơn',
-  unknown: 'Chưa nhận ra ký hiệu này',
-  recognized: 'Đã nhận diện',
-  model_error: 'Có lỗi khi nhận diện, hãy thử lại',
+type CameraState = 'idle' | 'opening' | 'active'
+
+interface CameraDevice {
+  id: string
+  label: string
+}
+
+function stopStream(stream: MediaStream | null): void {
+  stream?.getTracks().forEach((track) => {
+    track.onended = null
+    track.stop()
+  })
+}
+
+function getCameraError(error: unknown): string {
+  if (error instanceof DOMException) {
+    switch (error.name) {
+      case 'NotAllowedError':
+        return (
+          'Chưa được cấp quyền camera. Hãy cho phép trang ' +
+          'sử dụng camera trong cài đặt trình duyệt rồi thử lại.'
+        )
+
+      case 'NotFoundError':
+        return 'Không tìm thấy camera đã chọn. Hãy thử mở camera lại.'
+
+      case 'NotReadableError':
+        return (
+          'Không mở được camera. Hãy đóng ứng dụng đang ' +
+          'sử dụng camera rồi thử lại.'
+        )
+
+      case 'OverconstrainedError':
+        return (
+          'Không sử dụng được camera đã chọn. ' +
+          'Bạn có thể mở lại camera mặc định.'
+        )
+
+      case 'SecurityError':
+        return 'Trình duyệt đang chặn quyền truy cập camera.'
+    }
+  }
+
+  return 'Không mở được camera. Vui lòng thử lại.'
 }
 
 export function SignToTextCameraPage() {
   const navigate = useNavigate()
-  const onRecognized = useCallback(
-    (prediction: Prediction) => navigate('/recognition-result', { state: { prediction } }),
-    [navigate],
-  )
-  const { videoRef, status, state, message, start, stop } = useSignRecognition(onRecognized)
-  const running = status === 'running'
-  const devSource = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('source') : null
 
-  const statusText =
-    status === 'starting'
-      ? 'Đang mở camera và tải mô hình…'
-      : status === 'denied' || status === 'error'
-        ? message
-        : running
-          ? STATE_TEXT[state ?? 'loading']
-          : 'Sẵn sàng nhận diện'
+  const [state, setState] = useState<CameraState>('idle')
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [error, setError] = useState('')
+  const [devices, setDevices] = useState<CameraDevice[]>([])
+  const [deviceId, setDeviceId] = useState('')
+  const [cameraLabel, setCameraLabel] = useState('')
+  const [deviceMessage, setDeviceMessage] = useState('')
+  const [canSelectDevice, setCanSelectDevice] = useState(false)
+  const [canSelectFacing, setCanSelectFacing] = useState(false)
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user')
+
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const requestRef = useRef(0)
+  const openingRef = useRef(false)
+
+  function stopCamera() {
+    requestRef.current += 1
+    openingRef.current = false
+
+    stopStream(streamRef.current)
+    streamRef.current = null
+
+    setStream(null)
+    setDeviceId('')
+    setCameraLabel('')
+    setState('idle')
+  }
+
+  useEffect(() => {
+    return () => {
+      requestRef.current += 1
+      stopStream(streamRef.current)
+      streamRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const video = videoRef.current
+
+    if (!video || !stream) return
+
+    video.srcObject = stream
+
+    void video.play().catch(() => {
+      // Có thể phát thủ công bằng điều khiển video.
+    })
+
+    return () => {
+      video.pause()
+      video.srcObject = null
+    }
+  }, [stream])
+
+  useEffect(() => {
+    if (!stream) return
+
+    const mediaDevices = navigator.mediaDevices
+    let active = true
+    let sequence = 0
+
+    async function refreshDevices() {
+      const currentSequence = ++sequence
+
+      if (!mediaDevices.enumerateDevices) {
+        setDevices([])
+        setDeviceMessage(
+          'Trình duyệt chưa cung cấp danh sách camera. ' +
+          'Bạn vẫn có thể dùng camera hiện tại.',
+        )
+        return
+      }
+
+      try {
+        const available = await mediaDevices.enumerateDevices()
+
+        if (
+          !active ||
+          currentSequence !== sequence ||
+          streamRef.current !== stream
+        ) {
+          return
+        }
+
+        const unique = new Map<string, CameraDevice>()
+
+        available.forEach((device) => {
+          if (
+            device.kind !== 'videoinput' ||
+            !device.deviceId ||
+            unique.has(device.deviceId)
+          ) {
+            return
+          }
+
+          unique.set(device.deviceId, {
+            id: device.deviceId,
+            label: device.label.trim() || `Camera ${unique.size + 1}`,
+          })
+        })
+
+        const cameras = [...unique.values()]
+        setDevices(cameras)
+
+        setDeviceMessage(
+          cameras.length < 2
+            ? 'Trình duyệt hiện chỉ cung cấp tối đa một camera để chọn.'
+            : '',
+        )
+      } catch {
+        if (
+          !active ||
+          currentSequence !== sequence ||
+          streamRef.current !== stream
+        ) {
+          return
+        }
+
+        setDevices([])
+        setDeviceMessage(
+          'Chưa lấy được danh sách camera. ' +
+          'Bạn vẫn có thể dùng camera hiện tại.',
+        )
+      }
+    }
+
+    function handleDeviceChange() {
+      void refreshDevices()
+    }
+
+    void refreshDevices()
+    mediaDevices.addEventListener('devicechange', handleDeviceChange)
+
+    return () => {
+      active = false
+      mediaDevices.removeEventListener(
+        'devicechange',
+        handleDeviceChange,
+      )
+    }
+  }, [stream])
+
+  async function openCamera(requestedDeviceId?: string, requestedFacing?: 'user' | 'environment') {
+    if (openingRef.current) return
+    if (!requestedDeviceId && !requestedFacing && streamRef.current) return
+    if (requestedDeviceId === deviceId && streamRef.current) return
+
+    setError('')
+
+    if (!window.isSecureContext) {
+      setError('Hãy mở ứng dụng bằng HTTPS hoặc localhost để dùng camera.')
+      return
+    }
+
+    const mediaDevices = navigator.mediaDevices
+
+    if (!mediaDevices?.getUserMedia) {
+      setError('Trình duyệt này chưa hỗ trợ truy cập camera.')
+      return
+    }
+
+    const supportsDeviceSelection = Boolean(
+      mediaDevices.getSupportedConstraints?.().deviceId,
+    )
+
+    setCanSelectDevice(supportsDeviceSelection)
+    setCanSelectFacing(Boolean(mediaDevices.getSupportedConstraints?.().facingMode))
+
+    if (requestedDeviceId && !supportsDeviceSelection) {
+      setError('Trình duyệt chưa hỗ trợ chọn camera cụ thể.')
+      return
+    }
+
+    openingRef.current = true
+    const requestId = ++requestRef.current
+
+    stopStream(streamRef.current)
+    streamRef.current = null
+
+    setStream(null)
+    setDeviceId('')
+    setCameraLabel('')
+    setDevices([])
+    setDeviceMessage('')
+    setState('opening')
+
+    try {
+      const nextStream = await mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          ...(requestedDeviceId
+            ? { deviceId: { exact: requestedDeviceId } }
+            : { facingMode: requestedFacing ? { exact: requestedFacing } : { ideal: 'user' } }),
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
+      })
+
+      if (requestId !== requestRef.current) {
+        stopStream(nextStream)
+        return
+      }
+
+      const liveTracks = nextStream.getVideoTracks().filter(
+        (track) => track.readyState === 'live',
+      )
+
+      const track = liveTracks[0]
+
+      if (!track) {
+        stopStream(nextStream)
+        setError('Camera chưa cung cấp hình ảnh. Vui lòng thử lại.')
+        setState('idle')
+        return
+      }
+
+      const settings = track.getSettings()
+      setFacingMode(settings.facingMode === 'environment' ? 'environment' : settings.facingMode === 'user' ? 'user' : requestedFacing ?? 'user')
+
+      if (
+        requestedDeviceId &&
+        settings.deviceId &&
+        settings.deviceId !== requestedDeviceId
+      ) {
+        stopStream(nextStream)
+
+        throw new DOMException(
+          'Camera selection was not applied',
+          'OverconstrainedError',
+        )
+      }
+
+      streamRef.current = nextStream
+
+      liveTracks.forEach((liveTrack) => {
+        liveTrack.onended = () => {
+          if (streamRef.current !== nextStream) return
+
+          stopCamera()
+          setError('Camera đã ngắt kết nối. Vui lòng mở lại.')
+        }
+      })
+
+      setDeviceId(settings.deviceId || requestedDeviceId || '')
+      setCameraLabel(track.label || 'Camera đang sử dụng')
+      setStream(nextStream)
+      setState('active')
+    } catch (cause) {
+      if (requestId !== requestRef.current) return
+
+      stopStream(streamRef.current)
+      streamRef.current = null
+
+      setStream(null)
+      setDeviceId('')
+      setCameraLabel('')
+      setState('idle')
+      setError(getCameraError(cause))
+    } finally {
+      if (requestId === requestRef.current) {
+        openingRef.current = false
+      }
+    }
+  }
+
+  function switchCamera() {
+    if (state !== 'active') return
+    if (!canSelectDevice || devices.length < 2) {
+      if (canSelectFacing) void openCamera(undefined, facingMode === 'user' ? 'environment' : 'user')
+      return
+    }
+
+    const currentIndex = devices.findIndex(
+      (device) => device.id === deviceId,
+    )
+
+    const nextIndex =
+      currentIndex < 0 ? 0 : (currentIndex + 1) % devices.length
+
+    const nextDevice = devices[nextIndex]
+
+    if (nextDevice) {
+      void openCamera(nextDevice.id)
+    }
+  }
+
+  const statusLabel =
+    state === 'opening'
+      ? 'Đang mở camera…'
+      : state === 'active'
+        ? 'Camera đã bật'
+        : 'Camera chưa bật'
 
   return (
     <AppScreen activeNavigation="camera">
-      <div className="camera-page">
+      <div className="camera-page camera-page--focused">
         <header className="camera-header">
           <button
             className="camera-back-button"
             type="button"
             aria-label="Quay lại trang chủ"
-            onClick={() => {
-              stop()
-              navigate('/home')
-            }}
+            onClick={() => navigate('/home')}
           >
             <ChevronLeft size={22} strokeWidth={2.4} />
           </button>
@@ -56,38 +365,160 @@ export function SignToTextCameraPage() {
           <h1>Nhận diện ký hiệu</h1>
         </header>
 
-        <div className={`recognition-status ${running ? 'is-active' : ''}`} role="status" aria-live="polite">
-          <span className="recognition-status__dot" />
-          <span>{statusText}</span>
+        <div className="recognition-status" role="status">
+          <span
+            className="recognition-status__dot"
+            style={{
+              background:
+                state === 'active'
+                  ? '#18a878'
+                  : state === 'opening'
+                    ? '#d49a20'
+                    : '#83938f',
+            }}
+          />
+
+          <span>{statusLabel}</span>
         </div>
 
-        <section className="camera-preview" aria-label="Khung xem trước camera">
-          <video ref={videoRef} className="camera-video" playsInline muted aria-hidden="true" />
-          <span className="camera-preview__label">{running ? 'CAMERA ĐANG BẬT' : 'CAMERA LIVE VIEW'}</span>
+        <section
+          className="camera-preview"
+          aria-label="Khung xem trước camera"
+          style={{
+            height: 'clamp(300px, 55vh, 480px)',
+            minHeight: 300,
+            padding: 0,
+            background: '#111827',
+          }}
+        >
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            aria-label="Hình ảnh camera trực tiếp"
+            onError={() => {
+              if (!streamRef.current) return
 
-          <div className="camera-guide">
+              stopCamera()
+              setError('Không hiển thị được camera. Vui lòng mở lại.')
+            }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'contain',
+            }}
+          />
+
+          <span
+            className="camera-preview__label"
+            style={{
+              position: 'absolute',
+              top: 16,
+              left: 16,
+              padding: '6px 10px',
+              borderRadius: 8,
+              background: 'rgba(0, 0, 0, 0.5)',
+              pointerEvents: 'none',
+            }}
+          >
+            {state === 'active'
+              ? 'CAMERA TRỰC TIẾP'
+              : state === 'opening'
+                ? 'ĐANG MỞ CAMERA'
+                : 'CAMERA CHƯA BẬT'}
+          </span>
+
+          <div
+            className="camera-guide"
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              pointerEvents: 'none',
+            }}
+          >
             <span className="camera-guide__corner camera-guide__corner--top-left" />
             <span className="camera-guide__corner camera-guide__corner--top-right" />
             <span className="camera-guide__corner camera-guide__corner--bottom-left" />
             <span className="camera-guide__corner camera-guide__corner--bottom-right" />
 
-            <p>Đặt phần thân trên và hai tay trong khung hình</p>
+            {state !== 'active' && (
+              <p>
+                {state === 'opening'
+                  ? 'Vui lòng chờ mở camera'
+                  : 'Mở camera để xem hình ảnh trực tiếp'}
+              </p>
+            )}
           </div>
-
-          <span className="camera-hold-hint">Giữ ký hiệu trong 2–3 giây</span>
         </section>
 
-        <button
-          className="camera-action-button"
-          type="button"
-          disabled={status === 'starting'}
-          onClick={() => (running ? stop() : void start(devSource ?? undefined))}
-        >
-          {running ? 'Dừng nhận diện' : 'Bắt đầu nhận diện'}
-        </button>
+        <p className="camera-privacy-note camera-privacy-note--compact">
+          Giữ hai tay, mặt và phần thân trên trong khung hình đủ sáng.
+        </p>
 
-        <p className="camera-privacy-note">
-          Camera xử lý trên thiết bị. Bạn có thể dừng bất cứ lúc nào.
+        {error && (
+          <p role="alert" style={{ color: '#b91c1c' }}>
+            {error}
+          </p>
+        )}
+
+        {state === 'active' && <p className="camera-privacy-note" role="status">
+          {cameraLabel}{deviceMessage ? ` · ${deviceMessage}` : ''}
+        </p>}
+
+        <div className="camera-primary-controls" role="group" aria-label="Điều khiển camera">
+          {state === 'idle' && (
+            <button
+              className="camera-icon-button camera-icon-button--primary"
+              type="button"
+              aria-label={error ? 'Thử mở camera lại' : 'Mở camera'}
+              title={error ? 'Thử mở camera lại' : 'Mở camera'}
+              onClick={() => void openCamera()}
+            >
+              <Camera size={25} aria-hidden="true" />
+            </button>
+          )}
+          {state === 'opening' && (
+            <button className="camera-icon-button" type="button"
+              aria-label="Hủy mở camera" title="Hủy mở camera" onClick={stopCamera}>
+              <X size={24} aria-hidden="true" />
+            </button>
+          )}
+          {state === 'active' && (
+            <>
+              {(
+                <button className="camera-icon-button" type="button"
+                  aria-label="Đổi camera" title="Đổi camera" onClick={switchCamera}
+                  disabled={!(canSelectDevice && devices.length > 1) && !canSelectFacing}>
+                  <SwitchCamera size={24} aria-hidden="true" />
+                </button>
+              )}
+              <button className="camera-icon-button" type="button"
+                aria-label="Tắt camera" title="Tắt camera" onClick={stopCamera}>
+                <CameraOff size={24} aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {state === 'active' && (
+          <>
+            {stream && (
+              <RecognitionRuntimePanel
+                key={stream.id}
+                videoRef={videoRef}
+              />
+            )}
+          </>
+        )}
+
+        <p className="camera-privacy-note camera-privacy-note--compact">
+          Camera tự tắt khi rời trang. Nhận diện chỉ bắt đầu khi bạn chủ động bật.
         </p>
       </div>
     </AppScreen>
