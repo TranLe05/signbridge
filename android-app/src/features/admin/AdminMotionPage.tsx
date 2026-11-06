@@ -20,7 +20,7 @@ export function AdminMotionPage() {
   useEffect(() => {
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      const request = tab === 'videos' ? listAdminVideos(status, q, region, page, controller.signal).then(setVideos) : listMotionJobs(jobStatus, page, controller.signal).then(setJobs)
+      const request = tab === 'videos' ? listAdminVideos(status, q, region, page, controller.signal).then(rows => { if (!controller.signal.aborted) setVideos(rows) }) : listMotionJobs(jobStatus, page, controller.signal).then(rows => { if (!controller.signal.aborted) setJobs(rows) })
       void request.catch(failure => { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Chưa tải được dữ liệu.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     }, 250)
     return () => { clearTimeout(timer); controller.abort() }

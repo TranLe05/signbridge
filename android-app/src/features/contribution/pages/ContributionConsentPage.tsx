@@ -7,6 +7,7 @@ import '../contribution.css'
 
 export function ContributionConsentPage() {
   const { id = '' } = useParams()
+  const [loadedId, setLoadedId] = useState('')
   const [notice, setNotice] = useState<ContributionNotice | null>(null)
   const [values, setValues] = useState<Record<string, boolean>>({})
   const [error, setError] = useState('')
@@ -22,12 +23,12 @@ export function ContributionConsentPage() {
     void Promise.all([loadContributionNotice(controller.signal), apiRequest<{ consents: Record<string, boolean> }>(`/contributions/${encodeURIComponent(id)}/consents`, { signal: controller.signal })]).then(([policy, data]) => {
       if (controller.signal.aborted) return
       if (!data?.consents || !Object.values(data.consents).every(value => typeof value === 'boolean')) throw new Error('Lựa chọn sử dụng video không hợp lệ.')
-      setNotice(policy); setValues(data.consents)
+      setNotice(policy); setValues(data.consents); setLoadedId(id)
     }).catch(failure => { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Chưa tải được lựa chọn của bạn.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [id, attempt])
   async function save() {
-    if (lock.current || !notice) return
+    if (lock.current || !notice || loadedId !== id || loading) return
     lock.current = true; setBusy(true); setError(''); setMessage('')
     try {
       // False is explicit withdrawal, never silently re-enable a purpose.
@@ -40,11 +41,11 @@ export function ContributionConsentPage() {
   const known: Record<string, string> = { storage: 'Lưu trữ video', qa_review: 'Kiểm định chất lượng', training: 'Huấn luyện mô hình', commercial: 'Sử dụng thương mại', motion_publication: 'Công bố chuyển động avatar trong từ điển' }
   return <AppScreen activeNavigation="profile"><div className="plans-page"><Link to="/contribute/history">← Lịch sử đóng góp</Link><h1>Quyền sử dụng video</h1>
     <p>Bạn có thể thay đổi từng mục đích. Rút đồng ý có thể dừng kiểm định, xử lý motion hoặc sử dụng dữ liệu trong các lần tiếp theo. Dữ liệu đã thuộc bộ huấn luyện đóng băng có thể không thu hồi được.</p>
-    {loading && <p role="status">Đang tải lựa chọn…</p>}
+    {(loading || loadedId !== id) && !error && <p role="status">Đang tải lựa chọn…</p>}
     {error && <p role="alert">{error}<button className="catalog-button" disabled={busy} onClick={() => { setError(''); setLoading(true); setAttempt(x => x + 1) }}>Tải lại dữ liệu</button></p>}
-    {notice && !loading && <><p>Chính sách: {notice.policyVersion}</p>{[...new Set([...notice.purposes.map(p => p.purpose), ...Object.keys(values)])].filter(purpose => purpose in known).map(purpose => {
+    {notice && !loading && loadedId === id && <><p>Chính sách: {notice.policyVersion}</p>{[...new Set([...notice.purposes.map(p => p.purpose), ...Object.keys(values)])].filter(purpose => purpose in known).map(purpose => {
       const item = notice.purposes.find(row => row.purpose === purpose)
-      return <label key={purpose} className="contribution-consent"><input type="checkbox" disabled={busy} checked={values[purpose] === true} onChange={event => setValues(current => ({ ...current, [purpose]: event.target.checked }))} /><span><strong>{known[purpose]}</strong><br />{item?.description}</span></label>
+      return <label key={purpose} className="contribution-consent"><input type="checkbox" disabled={busy || (!item && values[purpose] !== true)} checked={values[purpose] === true} onChange={event => setValues(current => ({ ...current, [purpose]: event.target.checked }))} /><span><strong>{known[purpose]}</strong><br />{item?.description}</span></label>
     })}<button className="plans-primary" disabled={busy} onClick={() => void save()}>{busy ? 'Đang lưu…' : 'Lưu lựa chọn sử dụng video'}</button></>}
     {message && <p role="status">{message}</p>}
   </div></AppScreen>

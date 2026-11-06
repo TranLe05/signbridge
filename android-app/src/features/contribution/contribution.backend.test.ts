@@ -45,6 +45,7 @@ describe('real contribution API wiring', () => {
     const input = submission(); const options = { signal: new AbortController().signal, onProgress: vi.fn() }
     await expect(contributionUploadBackendAdapter.submitIdempotently(input, options)).rejects.toThrow()
     expect(await contributionUploadBackendAdapter.submitIdempotently(input, options)).toMatchObject({ id: 'contribution', status: 'pending' })
+    expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith('/consents'))).toHaveLength(1)
     expect(FakeXHR.calls).toHaveLength(1)
     expect(FakeXHR.calls[0].headers).toEqual({ 'Content-Type': 'video/webm' })
     const consentCall = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/consents'))!

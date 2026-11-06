@@ -25,7 +25,7 @@ export async function loadContributionUploadConfiguration(signal: AbortSignal): 
 
 interface Created { id: string; lifecycleStatus: string; createdAt: string }
 interface Presign { uploadUrl: string; mediaId: string; method: string; headers: Record<string, string>; expiresIn: number }
-interface UploadAttempt { signature: string; media?: Presign; uploaded: boolean; expiresAt: number }
+interface UploadAttempt { signature: string; consented: boolean; media?: Presign; uploaded: boolean; expiresAt: number }
 const attempts = new Map<string, UploadAttempt>()
 function receipt(row: Created): ContributionReceipt {
   if (!row || typeof row.id !== 'string' || !['uploaded', 'in_review', 'accepted', 'rejected'].includes(row.lifecycleStatus) || !Number.isFinite(Date.parse(row.createdAt))) throw new Error('Máy chủ chưa xác nhận video đã gửi. Hãy thử lại cùng lượt gửi.')
@@ -68,7 +68,7 @@ export const contributionUploadBackendAdapter: ContributionUploadAdapter = {
     const signed = await signature(submission); const digest = signed.fingerprint; signal.throwIfAborted()
     let attempt = attempts.get(key)
     if (attempt && attempt.signature !== digest) throw new Error('Nội dung lượt gửi đã thay đổi. Hãy tạo lượt gửi mới.')
-    if (!attempt) { attempt = { signature: digest, uploaded: false, expiresAt: 0 }; attempts.set(key, attempt); if (attempts.size > 30) attempts.delete(attempts.keys().next().value!) }
+    if (!attempt) { attempt = { signature: digest, consented: false, uploaded: false, expiresAt: 0 }; attempts.set(key, attempt); if (attempts.size > 30) attempts.delete(attempts.keys().next().value!) }
     const notice = await loadContributionNotice(signal)
     if (notice.policyVersion !== submission.policyVersion) throw new Error('Chính sách đã thay đổi. Hãy tải lại trước khi gửi.')
     const allowedPurposes = new Set(notice.purposes.map(p => p.purpose))
@@ -76,7 +76,10 @@ export const contributionUploadBackendAdapter: ContributionUploadAdapter = {
     if (!created || typeof created.id !== 'string') throw new Error('Chưa xác nhận được lượt đóng góp.')
     if (created.lifecycleStatus !== 'draft') return receipt(created)
     const path = `/contributions/${encodeURIComponent(created.id)}`
-    await apiRequest(path + '/consents', { method: 'POST', body: { consents: toBackendConsents(submission.consents).consents.filter(item => allowedPurposes.has(item.purpose)), policyVersion: submission.policyVersion }, signal })
+    if (!attempt.consented) {
+      await apiRequest(path + '/consents', { method: 'POST', body: { consents: toBackendConsents(submission.consents).consents.filter(item => allowedPurposes.has(item.purpose)), policyVersion: submission.policyVersion }, signal })
+      attempt.consented = true
+    }
     if (!attempt.uploaded) {
       if (!attempt.media || Date.now() >= attempt.expiresAt) {
         attempt.media = await apiRequest<Presign>(path + '/media/presign', { method: 'POST', body: { contentType: submission.video.type.split(';')[0] || 'video/webm', sizeBytes: submission.video.size }, signal })
