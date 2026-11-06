@@ -1,6 +1,9 @@
 import argparse
 import json
 import sys
+import boto3
+from botocore.client import Config
+from botocore.exceptions import ClientError
 
 from app.core.config import settings
 
@@ -36,19 +39,27 @@ def main() -> int:
     if not args.apply:
         return 0
 
-    from botocore.exceptions import ClientError
-    from app.services.storage_service import _client
+    # Khởi tạo trực tiếp client với cấu hình signature_version="s3v4" bắt buộc của R2
+    s3 = boto3.client(
+        "s3",
+        endpoint_url=settings.S3_ENDPOINT_URL,
+        aws_access_key_id=settings.S3_ACCESS_KEY,
+        aws_secret_access_key=settings.S3_SECRET_KEY,
+        region_name=settings.S3_REGION,
+        config=Config(signature_version="s3v4"),
+    )
 
-    s3 = _client()
     s3.put_bucket_cors(Bucket=settings.S3_BUCKET, CORSConfiguration=cors)
     s3.put_bucket_lifecycle_configuration(Bucket=settings.S3_BUCKET, LifecycleConfiguration=lifecycle)
+    
     try:
         s3.put_public_access_block(Bucket=settings.S3_BUCKET, PublicAccessBlockConfiguration={
             "BlockPublicAcls": True, "IgnorePublicAcls": True,
             "BlockPublicPolicy": True, "RestrictPublicBuckets": True})
     except ClientError as exc:  # R2/MinIO không hỗ trợ thao tác này; bucket mặc định đã private
         print(f"Bỏ qua public access block: {exc}")
-    print("Đã áp dụng.")
+        
+    print("Đã áp dụng thành công!")
     return 0
 
 
