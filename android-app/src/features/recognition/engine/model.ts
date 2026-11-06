@@ -46,5 +46,13 @@ export async function loadModel(baseUrl: string): Promise<SignModel> {
   ])
   const weights = new Float32Array(buf)
   if (weights.length !== meta.floats) throw new Error('weights.bin không khớp meta.json')
+  // crypto.subtle chỉ có ở secure context (https/localhost/Capacitor); thiếu thì bỏ qua, độ dài đã kiểm ở trên.
+  if (meta.weightsSha256 && globalThis.crypto?.subtle && (await sha256Hex(buf)) !== meta.weightsSha256)
+    throw new Error('weights.bin sai checksum so với meta.json')
   return createModel(meta, weights)
+}
+
+export async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', buf))
+  return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('')
 }

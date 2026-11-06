@@ -40,6 +40,8 @@ export interface ModelMeta {
   datasetVersion: string
   T: number
   dim: number
+  /** SHA-256 của weights.bin do export-web ghi; FE từ chối model nếu không khớp. */
+  weightsSha256?: string
   classes: string[]
   names: string[]
   layout: { mean: number; scale: number; coef: number; intercept: number }
