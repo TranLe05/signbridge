@@ -2,7 +2,7 @@ name: Package SignBridge frontend for cPanel
 on:
   push:
     branches:
-      - ops/package-fe-180df3d
+      - main
 permissions:
   contents: read
 jobs:
