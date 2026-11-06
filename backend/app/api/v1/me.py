@@ -14,22 +14,30 @@ from app.schemas.auth import UpdateProfileRequest
 from app.services import auth_service
 from app.services.eligibility import data_summary
 from app.schemas.contribution import DataSummaryOut
+from app.services.organizations import org_pro_until
 
+from app.services.access import feature_summary
+from app.services.organizations import org_pro_until
 
 router = APIRouter(tags=["profile"])
 
 
 @router.get("/me/entitlements")
-def get_entitlements(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    points = db.scalar(
-        select(func.coalesce(func.sum(PointLedger.delta), 0)).where(
-            PointLedger.user_id == current_user.id
-        )
+def get_entitlements(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    # 1. Tính toán ngày hết hạn gói organization (chỉ gọi 1 lần)
+    org_until = org_pro_until(db, current_user.id)
+    
+    # 2. Xây dựng summary và thay points bằng current_user.contribution_points
+    summary = build_entitlement_summary(
+        reward_pro_until=current_user.reward_pro_until, 
+        contribution_points=int(current_user.contribution_points or 0), 
+        paid_pro_until=current_user.paid_pro_until,
+        org_pro_until=org_until,
     )
-    response = success(build_entitlement_summary(current_user.reward_pro_until, int(points or 0), paid_pro_until=current_user.paid_pro_until))
+    
+    summary["features"] = feature_summary(summary["accessLevel"] == "pro")
+    
+    response = success(summary)
     response.headers["Cache-Control"] = "no-store"
     return response
 

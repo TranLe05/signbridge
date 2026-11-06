@@ -16,18 +16,16 @@ from app.db.database import get_db
 from app.models.catalog import MotionAsset, Sign
 from app.models.learning import LearningProgress
 from app.models.user import User
-from app.services.catalog_media import catalog_video, catalog_motion
 from app.schemas.learning import (
     AnswerOut, AnswerReq, LearningOption, LearningQuestion,
     ProgressItem, ProgressSummary, ReviewOut, ReviewReq,
 )
+from app.services.access import can_access_learning, is_free_category, raise_paywall
+from app.services.catalog_media import catalog_motion, catalog_video
+from app.services.organizations import entitlement_for
+
 
 router = APIRouter(prefix="/learning", tags=["learning"])
-
-
-def _require_sign(db: Session, sign_id: uuid.UUID) -> None:
-    if db.scalar(select(Sign.id).where(Sign.id == sign_id)) is None:
-        raise NotFoundError("Sign not found")
 
 
 def _lock_progress(db: Session, user_id: uuid.UUID, sign_id: uuid.UUID) -> LearningProgress:
@@ -58,15 +56,35 @@ def _catalog_learning_media(db: Session, signs: list[Sign]) -> dict:
     }
 
 
+def _is_pro(db: Session, user: User) -> bool:
+    return entitlement_for(db, user)["isPro"]
+
+
+def _require_learnable(db: Session, sign_id: uuid.UUID, is_pro: bool) -> None:
+    sign = db.get(Sign, sign_id)          # Sign đã được nạp sẵn category (lazy="joined")
+    if sign is None:
+        raise NotFoundError("Sign not found")
+    if not can_access_learning(sign.category.slug, is_pro):
+        raise_paywall(db, "learning")
+
+
 @router.get("/deck")
 def get_deck(
     limit: int = Query(default=10, ge=1, le=50),
+    category: str | None = Query(default=None, description="Slug chủ đề muốn học"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     user_id = current_user.id
+    is_pro = _is_pro(db, current_user)
 
-    pool = db.scalars(select(Sign)).all()  # same catalog as Dictionary
+    # Chạm đúng chủ đề Pro thì mới gặp paywall; học chủ đề Free không bị chặn.
+    if category and not can_access_learning(category, is_pro):
+        raise_paywall(db, "learning_category")
+
+    pool = db.scalars(select(Sign)).all()
+    if not is_pro:
+        pool = [s for s in pool if is_free_category(s.category.slug)]
     media = _catalog_learning_media(db, pool)
     remembered = set(db.scalars(
         select(LearningProgress.sign_id).where(
@@ -74,10 +92,11 @@ def get_deck(
         )
     ).all())
 
-    # Both avatar and real-person Dictionary videos can be studied.
     targets = [s for s in pool if media[s.id][0] or media[s.id][1]]
+    if category:
+        targets = [s for s in targets if s.category.slug == category]
     random.shuffle(targets)
-    targets.sort(key=lambda s: s.id in remembered)  # sort ổn định
+    targets.sort(key=lambda s: s.id in remembered)
     targets = targets[:limit]
 
     questions: list[LearningQuestion] = []
@@ -113,8 +132,11 @@ def submit_answer(
     current_user: User = Depends(get_current_user),
 ):
     user_id = current_user.id
-    _require_sign(db, req.sign_id)
-    _require_sign(db, req.selected_sign_id)
+    is_pro = _is_pro(db, current_user)
+    
+    # Kích hoạt Paywall (chặn 403) nếu User Free đang lách luật gửi đáp án câu hỏi Pro
+    _require_learnable(db, req.sign_id, is_pro)
+    _require_learnable(db, req.selected_sign_id, is_pro)
 
     correct = req.sign_id == req.selected_sign_id  # server chấm, FE không tự chấm
     progress = _lock_progress(db, user_id, req.sign_id)
@@ -140,7 +162,10 @@ def submit_review(
     current_user: User = Depends(get_current_user),
 ):
     user_id = current_user.id
-    _require_sign(db, req.sign_id)
+    is_pro = _is_pro(db, current_user)
+    
+    # Kích hoạt Paywall (chặn 403) nếu User Free đang cố lưu tiến độ câu hỏi Pro
+    _require_learnable(db, req.sign_id, is_pro)
 
     progress = _lock_progress(db, user_id, req.sign_id)
     progress.remembered = req.remembered
@@ -168,8 +193,13 @@ def get_progress(
             func.coalesce(func.sum(LearningProgress.incorrect_count), 0),
         ).where(mine)
     ).one()
+    
+    is_pro = _is_pro(db, current_user)
     pool = db.scalars(select(Sign)).all()
+    if not is_pro:
+        pool = [s for s in pool if is_free_category(s.category.slug)]
     media = _catalog_learning_media(db, pool)
+    
     # The same eligibility as deck, including enough distinct answer labels.
     labels = {s.word.strip().casefold() for s in pool}
     total_signs = sum(bool(motion or video) for motion, video in media.values()) if len(labels) > 1 else 0

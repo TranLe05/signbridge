@@ -11,17 +11,17 @@ from app.models.catalog import MotionAsset, Sign, SignCategory
 from app.schemas.catalog import CategoryOut, MotionOut, SignDetail, SignListItem
 from app.services import storage_service
 
+from app.services.access import is_free_category
+
 router = APIRouter(tags=["dictionary"])
 
 
 # helpers
 def _to_category_out(category: SignCategory) -> CategoryOut:
     return CategoryOut(
-        id=str(category.id),
-        slug=category.slug,
-        name=category.name,
-        description=category.description,
-        sort_order=category.sort_order,
+        id=str(category.id), slug=category.slug, name=category.name,
+        description=category.description, sort_order=category.sort_order,
+        learning_free=is_free_category(category.slug),
     )
 
 

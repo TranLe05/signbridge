@@ -8,7 +8,13 @@ from uuid import UUID
 from app.models.catalog import MotionAsset, Sign, SignCategory
 from app.services import catalog_media
 from tests.test_learning import make_catalog
+from app.core.config import settings
+from datetime import datetime, timedelta, timezone
 
+
+def make_pro(db, user):
+    user.paid_pro_until = datetime.now(timezone.utc) + timedelta(days=30)
+    db.commit()
 
 def _video(sign):
     return {"signId": str(sign.id), "signKey": sign.key, "region": "south",
@@ -95,6 +101,7 @@ def test_full_dictionary_video_registry_unblocks_215_signs(client, db, make_user
     category = SignCategory(slug="shared-video-catalog", name="Video catalog")
     db.add(category)
     db.flush()
+    settings.FREE_LEARNING_CATEGORIES += ",shared-video-catalog"
     for item in catalog_media.video_registry().values():
         db.add(Sign(id=UUID(item["signId"]), key=item["signKey"], word=item["signKey"],
                     gloss=item["signKey"], region=item["region"], category_id=category.id))

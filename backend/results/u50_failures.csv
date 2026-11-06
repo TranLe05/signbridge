@@ -1,1 +1,3 @@
 Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,me/entitlements,HTTPError('500 Server Error: Internal Server Error for url: me/entitlements'),64,2026-11-05T23:40:27Z,2026-11-05T23:43:22Z
+POST,auth/login,HTTPError('429 Client Error: Too Many Requests for url: auth/login'),180,2026-11-05T23:40:27Z,2026-11-05T23:40:35Z

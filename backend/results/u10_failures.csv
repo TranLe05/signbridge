@@ -1,1 +1,2 @@
 Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,me/entitlements,HTTPError('500 Server Error: Internal Server Error for url: me/entitlements'),62,2026-11-05T23:34:26Z,2026-11-05T23:37:21Z

@@ -9,6 +9,7 @@ class CategoryOut(CamelModel):
     name: str
     description: str | None
     sort_order: int
+    learning_free: bool = True      # False = học chủ đề này cần Pro
 
 
 class MotionOut(CamelModel):

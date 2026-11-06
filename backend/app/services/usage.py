@@ -14,6 +14,7 @@ logger = logging.getLogger("app.usage")
 UPLOAD_BYTES = "upload_bytes"
 UPLOAD_OBJECTS = "upload_objects"
 API_REQUESTS = "api_requests"
+PAYWALL_HITS = "paywall_hits"
 
 _lock = threading.Lock()
 _buffer: Counter = Counter()

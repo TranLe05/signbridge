@@ -12,6 +12,11 @@ from app.models.user import AuthSession, User
 from app.core.errors import AppError, ErrorCode
 from app.services.entitlements import pro_status
 
+from fastapi import status as fastapi_status  
+from app.services.organizations import entitlement_for
+from app.services.access import raise_paywall
+
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -60,8 +65,18 @@ def get_current_qa(current_user: User = Depends(get_current_user)) -> User:
 
 
 
-def require_pro_status(current_user: User = Depends(get_current_user)) -> User:
-    status = pro_status(current_user.paid_pro_until, current_user.reward_pro_until)
-    if not status["isPro"]:
-        raise AppError(403, ErrorCode.FORBIDDEN, "This feature requires a Pro plan. Please upgrade.")
+
+
+def require_pro_status(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    if not entitlement_for(db, current_user)["isPro"]:
+        raise_paywall(db, "pro_feature")
+    return current_user
+
+
+def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
+    if current_user.role != "admin":
+        raise AppError(403, ErrorCode.FORBIDDEN, "Requires admin role")
     return current_user

@@ -1,6 +1,7 @@
 import uuid
-
+from datetime import datetime, timedelta, timezone
 from app.models.catalog import MotionAsset, Sign, SignCategory
+from app.core.config import settings
 
 DECK = "/api/v1/learning/deck"
 ANSWERS = "/api/v1/learning/answers"
@@ -8,10 +9,20 @@ REVIEWS = "/api/v1/learning/reviews"
 PROGRESS = "/api/v1/learning/progress"
 
 
+
+
+
+def make_pro(db, user):
+    user.paid_pro_until = datetime.now(timezone.utc) + timedelta(days=30)
+    db.commit()
+
+
 def make_catalog(db, n=4, with_motion=True) -> list[Sign]:
-    cat = SignCategory(slug=f"c-{uuid.uuid4().hex[:6]}", name="c")
+    slug_name = f"c-{uuid.uuid4().hex[:6]}" # <-- Define it here
+    cat = SignCategory(slug=slug_name, name="c")
     db.add(cat)
     db.commit()
+    settings.FREE_LEARNING_CATEGORIES += f",{slug_name}"
     signs = []
     for i in range(n):
         s = Sign(key=f"k-{uuid.uuid4().hex[:6]}", word=f"word{i}", gloss=f"G{i}", category_id=cat.id)
