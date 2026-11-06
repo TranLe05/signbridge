@@ -37,7 +37,12 @@ export async function downloadOfflineAssets(manifest: OfflineManifest, signal: A
 export async function offlineAssetsReady(manifest: OfflineManifest) {
   if (!('caches' in globalThis)) return false
   const cache = await caches.open(PUBLIC_CACHE)
-  for (const entry of manifest.entries) { if (!await cache.match(new URL(import.meta.env.BASE_URL + entry.path, location.origin).href)) return false }
+  for (const entry of manifest.entries) {
+    const response = await cache.match(new URL(import.meta.env.BASE_URL + entry.path, location.origin).href)
+    if (!response) return false
+    const bytes = await response.arrayBuffer()
+    if (bytes.byteLength !== entry.size || await sha256(bytes) !== entry.sha256) return false
+  }
   return true
 }
 export async function clearOfflineAssets() {

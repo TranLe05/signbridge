@@ -33,6 +33,14 @@ describe('public offline asset download', () => {
     expect(await offlineAssetsReady(manifest)).toBe(false)
     expect([...maps.keys()].filter(key => key.includes('-download-'))).toEqual([])
   })
+  it('does not report ready when cached bytes no longer match the manifest', async () => {
+    const manifest = await fixture()
+    vi.mocked(fetch).mockResolvedValue(new Response('model payload'))
+    await downloadOfflineAssets(manifest, new AbortController().signal, vi.fn())
+    const cache = await caches.open(PUBLIC_CACHE)
+    await cache.put('https://app.test/models/signtext/weights.bin', new Response('other payload'))
+    expect(await offlineAssetsReady(manifest)).toBe(false)
+  })
   it('cancels without committing assets and clears only its public caches', async () => {
     const manifest = await fixture(); const controller = new AbortController()
     vi.mocked(fetch).mockImplementation(async () => { controller.abort(); return new Response('model payload') })
