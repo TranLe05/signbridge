@@ -14,7 +14,7 @@ from pathlib import Path
 from app.services.vsl_table_rules import TABLE_VERSION, apply_table_rules
 
 DATASET_VERSION = 'dataset-2026-11-01'
-VERSION = TABLE_VERSION + '-context-v2'
+VERSION = TABLE_VERSION + '-context-v2-school-v1'
 DATASET_PATH = Path(__file__).resolve().parents[1] / 'resources' / 'text_simplifier.v1.json'
 
 
@@ -107,13 +107,20 @@ def _pattern_gloss(key: str) -> str | None:
 
 
 def resolve_rule(source: str) -> RuleDecision:
-    candidates = _candidate_keys(source)
+    # The product's requested shorthand: standalone "trường", or a school
+    # destination. Never replace substrings in "thị trường", "chiến trường",
+    # "hiệu trưởng", a person's name, or an already complete "trường học".
+    expanded = re.sub(r'(?i)^(trường)([.!?]*)$', r'trường học\2', source.strip())
+    expanded = re.sub(r'(?i)\b(đi|đến|tới|về|ở) trường(?=\s*(?:[.!?]|$))', r'\1 trường học', expanded)
+    if expanded != source.strip() and normalize_key(expanded) == 'trường học':
+        return RuleDecision(source, 'Trường học', 'lexical-context')
+    candidates = _candidate_keys(expanded)
     pairs = _pairs()
     # The owner's QT table is authoritative for bounded simple clauses.
     # Polite variants retain the same gloss; older sample mappings are fallback.
     for candidate in candidates:
         # Preserve source casing for names/foreign words (candidate keys are lowercased).
-        original = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', source)).strip()
+        original = re.sub(r'\s+', ' ', unicodedata.normalize('NFC', expanded)).strip()
         if candidate != candidates[0]:
             original = re.sub(r'[!?.,;:。]+$', '', original).strip()
             original = ' '.join(original.split()[:len(candidate.split())])
@@ -163,3 +170,10 @@ def rank_proposals(proposals: list[dict], official_gloss: str | None) -> dict:
             status, leader = ('community_preferred_unreviewed', closest[0]['id']) if len(closest) == 1 else ('needs_review', None)
     return {'proposals': scores, 'leaderProposalId': leader, 'rankingStatus': status,
             'ruleReferenceAvailable': official_gloss is not None, 'totalVotes': total}
+
+
+def standard_from_gloss(text: str) -> str | None:
+    """Only invert a unique sample pair. Word order cannot be guessed safely."""
+    matches = {normalize_key(source): source for source, gloss in _pairs().items()
+               if gloss and normalize_key(gloss) == normalize_key(text)}
+    return next(iter(matches.values())) if len(matches) == 1 else None

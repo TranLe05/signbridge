@@ -4,6 +4,7 @@ Privacy: No text is sent to an LLM; requests belong to the JWT user; raw
 history is never returned to another user. No automated training.
 """
 import uuid
+from typing import Literal
 from collections import Counter
 
 from fastapi import APIRouter, Depends, Query
@@ -21,7 +22,7 @@ from app.models.translation import TranslationHistory, TranslationProposal, Tran
 from app.models.user import User
 from app.schemas.common import CamelModel
 from app.services.text_to_sign import normalize as catalog_normalize, resolve_text
-from app.services.translation_rules import normalize_key, rank_proposals, resolve_rule
+from app.services.translation_rules import normalize_key, rank_proposals, resolve_rule, standard_from_gloss
 
 router = APIRouter(prefix='/translations', tags=['translations'])
 limit_translate = RateLimiter('translations:resolve', 40, 60)
@@ -36,6 +37,30 @@ class TranslateIn(CamelModel):
 
 class CorrectionIn(CamelModel):
     gloss: str = Field(min_length=1, max_length=200)
+
+
+class TextModesIn(CamelModel):
+    text: str = Field(min_length=1, max_length=200)
+    input_mode: Literal['standard', 'gloss'] = 'standard'
+
+
+@router.post('/text-modes', dependencies=[Depends(limit_translate)])
+def text_modes(body: TextModesIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Stateless: viewing a recognition result must not silently create history.
+    text = body.text.strip()
+    if not text:
+        raise AppError(422, ErrorCode.VALIDATION_ERROR, 'Text must not be blank')
+    if body.input_mode == 'gloss':
+        standard, gloss = standard_from_gloss(text), text
+    else:
+        standard, gloss = text, resolve_rule(text).gloss
+        if gloss is None:
+            candidate = resolve_text(db, text)
+            if len(candidate) == 1 and candidate[0].sign:
+                sign = candidate[0].sign
+                if catalog_normalize(sign.word) == catalog_normalize(text) or candidate[0].match_type == 'alias':
+                    gloss = sign.word
+    return success({'textStandard': standard, 'textVsl': gloss})
 
 
 def _history(row: TranslationHistory) -> dict:
@@ -93,7 +118,7 @@ def translate(body: TranslateIn, db: Session = Depends(get_db), user: User = Dep
         # Existing dictionary term with an exact approved label can be previewed;
         # never map unrestricted text directly into a sequence.
         candidate = resolve_text(db, text, body.region)
-        if len(candidate) == 1 and candidate[0].sign and catalog_normalize(candidate[0].sign.word) == catalog_normalize(text):
+        if len(candidate) == 1 and candidate[0].sign and (catalog_normalize(candidate[0].sign.word) == catalog_normalize(text) or candidate[0].match_type == 'alias'):
             gloss, kind = candidate[0].sign.word, 'catalog-term'
             tokens = candidate
     if gloss and not tokens:

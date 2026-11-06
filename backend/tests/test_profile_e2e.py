@@ -126,7 +126,8 @@ def test_patch_me_cannot_touch_email_password_or_provider(client):
     assert client.get(ME, headers=_auth(data)).json()["data"]["user"]["email"] == "duy@example.com"
 
 
-def test_user_mode_is_accepted_when_configured(client):
+def test_user_mode_is_accepted_when_configured(client, monkeypatch):
+    monkeypatch.setattr(settings, "ALLOWED_USER_MODES", "deaf,hearing")
     data = _login(client)
     r = client.patch(ME, json={"userMode": "deaf"}, headers=_auth(data))
     assert r.status_code == 200

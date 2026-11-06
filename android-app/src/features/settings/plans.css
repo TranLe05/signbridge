@@ -16,3 +16,8 @@
 .plans-card strong, .plans-policy strong { color: var(--foreground, #102321); }
 .plans-policy { border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
 .plans-policy h2 { margin: 0; font-size: var(--sb-text-section); }
+
+.plan-selector { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.plan-selector label { display: flex; gap: 8px; align-items: center; min-height: 44px; flex: 1 1 130px; cursor: pointer; }
+.plan-organization { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; font: inherit; border: 1px solid var(--border); border-radius: 8px; }
+.plan-price { font-size: 24px !important; color: var(--primary) !important; font-weight: 700; }

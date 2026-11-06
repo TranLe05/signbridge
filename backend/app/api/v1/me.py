@@ -71,6 +71,14 @@ def update_me(
         elif mode not in allowed:
             errors.append({"field": "userMode", "message": f"Must be one of: {', '.join(allowed)}"})
 
+    for field in ('account_type', 'billing_cycle'):
+        if field in changes and changes[field] is None:
+            errors.append({'field': field, 'message': 'Must not be null'})
+    if 'organization_name' in changes:
+        changes['organization_name'] = (changes['organization_name'] or '').strip() or None
+    if changes.get('account_type', current_user.account_type) == 'business' and not changes.get('organization_name', current_user.organization_name):
+        errors.append({'field': 'organizationName', 'message': 'Business accounts require an organization name'})
+
     if errors:
         raise AppError(422, ErrorCode.VALIDATION_ERROR, "Request validation failed", errors)
 

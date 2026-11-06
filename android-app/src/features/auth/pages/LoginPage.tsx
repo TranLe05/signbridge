@@ -20,6 +20,7 @@ const PROTECTED_PATHS = [
   '/home',
   '/settings',
   '/plans',
+  '/payment-result',
   '/profile',
   '/learning/progress',
   '/flashcards',

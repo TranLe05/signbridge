@@ -27,5 +27,8 @@ class PaymentStatusOut(CamelModel):
 
 class PlanOut(CamelModel):
     id: str
-    amount: int
+    amount: Optional[int] = None
     days: int
+    account_type: str = "personal"
+    billing_cycle: str = "monthly"
+    available: bool = False

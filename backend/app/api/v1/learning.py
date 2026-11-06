@@ -1,5 +1,6 @@
 import random
 import uuid
+import json
 from collections import defaultdict
 
 from fastapi import APIRouter, Depends, Query
@@ -13,16 +14,43 @@ from app.core.envelope import success
 from app.core.errors import NotFoundError
 from app.core.security import now_utc
 from app.db.database import get_db
-from app.models.catalog import MotionAsset, Sign
+from app.models.catalog import MotionAsset, Sign, SignCategory
 from app.models.learning import LearningProgress
 from app.models.user import User
 from app.services.catalog_media import catalog_video, catalog_motion
+from app.services.translation_rules import DATASET_PATH, resolve_rule
 from app.schemas.learning import (
     AnswerOut, AnswerReq, LearningOption, LearningQuestion,
     ProgressItem, ProgressSummary, ReviewOut, ReviewReq,
 )
 
 router = APIRouter(prefix="/learning", tags=["learning"])
+
+
+def _sentence_examples():
+    return json.loads(DATASET_PATH.read_text(encoding='utf-8'))['entries']
+
+
+@router.get('/sentence-topics')
+def sentence_topics(user: User = Depends(get_current_user)):
+    grouped = defaultdict(int)
+    for row in _sentence_examples():
+        grouped[(row['domain'], row['topic'])] += 1
+    return success([{'domain': domain, 'topic': topic, 'total': total}
+                    for (domain, topic), total in sorted(grouped.items())])
+
+
+@router.get('/sentences')
+def sentence_lessons(topic: str = Query(min_length=1, max_length=150),
+                     domain: str = Query(min_length=1, max_length=150),
+                     page: int = Query(default=1, ge=1, le=10000),
+                     user: User = Depends(get_current_user)):
+    rows = [row for row in _sentence_examples() if row['topic'] == topic and row['domain'] == domain]
+    if not rows:
+        raise NotFoundError('Sentence topic not found')
+    return success({'total': len(rows), 'page': page, 'pageSize': 10,
+                    'items': [{'text': row['vi'], 'gloss': resolve_rule(row['vi']).gloss,
+                               'kind': row['kind']} for row in rows[(page-1)*10:page*10]]})
 
 
 def _require_sign(db: Session, sign_id: uuid.UUID) -> None:
@@ -58,9 +86,23 @@ def _catalog_learning_media(db: Session, signs: list[Sign]) -> dict:
     }
 
 
+@router.get("/topics")
+def get_topics(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    pool = db.scalars(select(Sign)).all()
+    media = _catalog_learning_media(db, pool)
+    counts = defaultdict(int)
+    distinct_labels = {s.word.strip().casefold() for s in pool}
+    for sign in pool:
+        if len(distinct_labels) > 1 and (media[sign.id][0] or media[sign.id][1]):
+            counts[sign.category_id] += 1
+    categories = db.scalars(select(SignCategory).order_by(SignCategory.sort_order, SignCategory.name)).all()
+    return success([{'slug': c.slug, 'name': c.name, 'totalCards': counts[c.id]} for c in categories])
+
+
 @router.get("/deck")
 def get_deck(
     limit: int = Query(default=10, ge=1, le=50),
+    category: str | None = Query(default=None, max_length=100),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -75,7 +117,10 @@ def get_deck(
     ).all())
 
     # Both avatar and real-person Dictionary videos can be studied.
-    targets = [s for s in pool if media[s.id][0] or media[s.id][1]]
+    if category and not db.scalar(select(SignCategory.id).where(SignCategory.slug == category)):
+        raise NotFoundError("Learning topic not found")
+    targets = [s for s in pool if (not category or s.category.slug == category)
+               and (media[s.id][0] or media[s.id][1])]
     random.shuffle(targets)
     targets.sort(key=lambda s: s.id in remembered)  # sort ổn định
     targets = targets[:limit]

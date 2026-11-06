@@ -23,11 +23,11 @@ import {
   type RecognitionFeedbackSubmission,
 } from '../recognition.feedback'
 
-import { convertVslToVietnamese } from '../../text-to-sign/vsl-simplifier'
+import { convertRecognitionText } from '../../text-to-sign/translation.api'
 
 import '../recognition.css'
 
-type TextMode = 'gloss' | 'standard' | 'simplified'
+type TextMode = 'gloss' | 'standard' | 'vsl' | 'simplified'
 type FeedbackChoice = 'correct' | 'incorrect' | null
 type FeedbackPhase = 'idle' | 'sending' | 'failed' | 'blocked' | 'expired'
 
@@ -35,6 +35,7 @@ const TEXT_MODE_LABELS: Record<TextMode, string> = {
   gloss: 'Chuỗi ký hiệu gốc',
   standard: 'Tiếng Việt chuẩn',
   simplified: 'Tiếng Việt dễ hiểu',
+  vsl: 'Cú pháp ký hiệu (VSL)',
 }
 
 const STATE_LABELS: Record<RecognitionRuntimeState, string> = {
@@ -143,39 +144,47 @@ function RecognitionTextOutput({
   result: RecognitionResult
   fontSize: number
 }) {
-  const [mode, setMode] = useState<TextMode>('gloss')
+  const [mode, setMode] = useState<TextMode>('standard')
   const [datasetStandard, setDatasetStandard] = useState<string | null>(null)
   const [lookupFinished, setLookupFinished] = useState(false)
+  const [textVsl, setTextVsl] = useState<string | null>(null)
+  const [conversionError, setConversionError] = useState('')
 
   const rawText = result.rawTokens.length > 0
     ? result.rawTokens.join(' ')
     : result.signName ?? ''
 
-  // No inferred sentence generation: only exact, unambiguous dataset pairs.
   useEffect(() => {
-    if (!rawText || result.textStandard) return
+    if (!rawText) return
     const controller = new AbortController()
-    void convertVslToVietnamese(rawText, controller.signal)
+    const standard = result.textStandard || (result.rawTokens.length <= 1 ? result.signName : null)
+    void convertRecognitionText(standard || rawText, standard ? 'standard' : 'gloss', controller.signal)
       .then(value => {
         if (controller.signal.aborted) return
-        setDatasetStandard(value)
+        setDatasetStandard(value.textStandard)
+        setTextVsl(value.textVsl)
         setLookupFinished(true)
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setLookupFinished(true)
+      .catch(error => {
+        if (!controller.signal.aborted) {
+          setLookupFinished(true)
+          setConversionError(error instanceof Error ? error.message : 'Chưa chuyển được văn bản.')
+        }
       })
     return () => controller.abort()
-  }, [rawText, result.textStandard])
+  }, [rawText, result.textStandard, result.rawTokens.length, result.signName])
 
   const singleLabel = result.rawTokens.length <= 1 ? result.signName : null
   const texts: Record<TextMode, string | null> = {
     gloss: rawText || null,
     standard: result.textStandard || datasetStandard || singleLabel,
     simplified: result.textSimplified,
+    vsl: textVsl,
   }
   const options: Array<{ value: TextMode; label: string }> = [
     { value: 'gloss', label: 'Ký hiệu gốc' },
     { value: 'standard', label: 'Tiếng Việt chuẩn' },
+    { value: 'vsl', label: 'Cú pháp ký hiệu (VSL)' },
     { value: 'simplified', label: 'Tiếng Việt dễ hiểu' },
   ]
   const selected = texts[mode]
@@ -184,9 +193,8 @@ function RecognitionTextOutput({
     <section className="result-feedback" aria-labelledby="recognition-text-title">
       <h3 id="recognition-text-title">Chọn loại văn bản</h3>
       <p className="feedback-message" style={{ fontSize, lineHeight: 1.7 }}>
-        Kết quả ký hiệu gốc luôn có thể xem. Tiếng Việt chuẩn dùng nhãn của một ký hiệu hoặc
-        cặp câu có trong bộ dữ liệu đã đối chiếu; bản dễ hiểu chỉ hiện khi có bộ chuẩn hóa hỗ trợ.
-        Không suy diễn câu hoàn chỉnh từ một ký hiệu nhận diện đơn lẻ.
+        Chuyển giữa tiếng Việt thông thường và cú pháp ký hiệu (VSL).
+        Nhận diện hiện hỗ trợ từng ký hiệu; câu ngoài quy tắc có thể chưa chuyển được.
       </p>
       <div role="group" aria-label="Chọn loại văn bản" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {options.map(option => (
@@ -206,7 +214,9 @@ function RecognitionTextOutput({
             whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{selected}</p>
         ) : (
           <p role="status" style={{ fontSize, lineHeight: 1.7, margin: '8px 0 0' }}>
-            {mode === 'simplified'
+            {mode === 'vsl'
+              ? !lookupFinished ? 'Đang chuyển sang cú pháp ký hiệu…' : 'Chưa có bản cú pháp ký hiệu phù hợp cho kết quả này.'
+              : mode === 'simplified'
               ? 'Chưa có bản tiếng Việt dễ hiểu đã được chuẩn hóa cho kết quả này.'
               : mode === 'standard' && !lookupFinished && !result.textStandard
                 ? 'Đang kiểm tra cặp câu chuẩn trong bộ dữ liệu…'
@@ -214,6 +224,7 @@ function RecognitionTextOutput({
           </p>
         )}
       </div>
+      {conversionError && <p role="alert" className="feedback-message">{conversionError}</p>}
       {result.rawTokens.length > 0 && (
         <details style={{ marginTop: 12, fontSize }}>
           <summary>Xem từng token nhận diện</summary>

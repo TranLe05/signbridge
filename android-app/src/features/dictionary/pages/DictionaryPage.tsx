@@ -209,6 +209,8 @@ export function DictionaryPage() {
           <button type="submit">Tìm</button>
         </form>
 
+        <details className="dictionary-topics">
+          <summary>Chủ đề: {categories.find(item => item.slug === category)?.name ?? (category || 'Tất cả')}</summary>
         <div
           className="dictionary-filters"
           role="group"
@@ -235,6 +237,8 @@ export function DictionaryPage() {
             </button>
           ))}
         </div>
+
+        </details>
 
         {categoryStatus === 'loading' && (
           <AsyncState

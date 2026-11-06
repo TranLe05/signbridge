@@ -64,6 +64,8 @@ export function SignToTextCameraPage() {
   const [cameraLabel, setCameraLabel] = useState('')
   const [deviceMessage, setDeviceMessage] = useState('')
   const [canSelectDevice, setCanSelectDevice] = useState(false)
+  const [canSelectFacing, setCanSelectFacing] = useState(false)
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user')
 
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -196,9 +198,9 @@ export function SignToTextCameraPage() {
     }
   }, [stream])
 
-  async function openCamera(requestedDeviceId?: string) {
+  async function openCamera(requestedDeviceId?: string, requestedFacing?: 'user' | 'environment') {
     if (openingRef.current) return
-    if (!requestedDeviceId && streamRef.current) return
+    if (!requestedDeviceId && !requestedFacing && streamRef.current) return
     if (requestedDeviceId === deviceId && streamRef.current) return
 
     setError('')
@@ -220,6 +222,7 @@ export function SignToTextCameraPage() {
     )
 
     setCanSelectDevice(supportsDeviceSelection)
+    setCanSelectFacing(Boolean(mediaDevices.getSupportedConstraints?.().facingMode))
 
     if (requestedDeviceId && !supportsDeviceSelection) {
       setError('Trình duyệt chưa hỗ trợ chọn camera cụ thể.')
@@ -245,7 +248,7 @@ export function SignToTextCameraPage() {
         video: {
           ...(requestedDeviceId
             ? { deviceId: { exact: requestedDeviceId } }
-            : { facingMode: { ideal: 'user' } }),
+            : { facingMode: requestedFacing ? { exact: requestedFacing } : { ideal: 'user' } }),
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
@@ -270,6 +273,7 @@ export function SignToTextCameraPage() {
       }
 
       const settings = track.getSettings()
+      setFacingMode(settings.facingMode === 'environment' ? 'environment' : settings.facingMode === 'user' ? 'user' : requestedFacing ?? 'user')
 
       if (
         requestedDeviceId &&
@@ -318,11 +322,9 @@ export function SignToTextCameraPage() {
   }
 
   function switchCamera() {
-    if (
-      state !== 'active' ||
-      !canSelectDevice ||
-      devices.length < 2
-    ) {
+    if (state !== 'active') return
+    if (!canSelectDevice || devices.length < 2) {
+      if (canSelectFacing) void openCamera(undefined, facingMode === 'user' ? 'environment' : 'user')
       return
     }
 
@@ -465,6 +467,10 @@ export function SignToTextCameraPage() {
           </p>
         )}
 
+        {state === 'active' && <p className="camera-privacy-note" role="status">
+          {cameraLabel}{deviceMessage ? ` · ${deviceMessage}` : ''}
+        </p>}
+
         <div className="camera-primary-controls" role="group" aria-label="Điều khiển camera">
           {state === 'idle' && (
             <button
@@ -485,9 +491,10 @@ export function SignToTextCameraPage() {
           )}
           {state === 'active' && (
             <>
-              {canSelectDevice && devices.length > 1 && (
+              {(
                 <button className="camera-icon-button" type="button"
-                  aria-label="Đổi camera" title="Đổi camera" onClick={switchCamera}>
+                  aria-label="Đổi camera" title="Đổi camera" onClick={switchCamera}
+                  disabled={!(canSelectDevice && devices.length > 1) && !canSelectFacing}>
                   <SwitchCamera size={24} aria-hidden="true" />
                 </button>
               )}

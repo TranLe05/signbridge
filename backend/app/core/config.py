@@ -80,6 +80,14 @@ class Settings(BaseSettings):
     AVATAR_VERSION: str = ""
 
 
+    # New subscription offers are visible but cannot be purchased until priced
+    # and deliberately enabled. Registering a preference never grants Pro.
+    SUBSCRIPTION_SALES_ENABLED: bool = False
+    PERSONAL_MONTHLY_PRICE: int | None = Field(default=None, gt=0)
+    PERSONAL_YEARLY_PRICE: int | None = Field(default=None, gt=0)
+    BUSINESS_MONTHLY_PRICE: int | None = Field(default=None, gt=0)
+    BUSINESS_YEARLY_PRICE: int | None = Field(default=None, gt=0)
+
     VNPAY_TMN_CODE: str = ""
     VNPAY_HASH_SECRET: str = ""
     VNPAY_PAYMENT_URL: str = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"

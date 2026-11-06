@@ -1,3 +1,4 @@
+import { samplePoseFrame } from './motion.sampling'
 import type {
   SequenceClipReference,
   SequencePlayback,
@@ -269,7 +270,7 @@ export function createRetargetingSequenceAdapter(
 
           camera.position.set(
             focusCenter.x,
-            focusCenter.y,
+            focusCenter.y - distance * Math.tan(THREE.MathUtils.degToRad(4)),
             focusCenter.z + distance,
           )
 
@@ -349,7 +350,7 @@ export function createRetargetingSequenceAdapter(
 
           if (
             clipIndex !== renderedClip ||
-            frameIndex !== renderedFrame
+            frameIndex !== renderedFrame || state === 'playing'
           ) {
             if (clipIndex !== renderedClip) {
               retargeter.setVideoDimensions(
@@ -358,7 +359,7 @@ export function createRetargetingSequenceAdapter(
               )
             }
 
-            retargeter.applyFrame(pose.frames[frameIndex])
+            retargeter.applyFrame(samplePoseFrame(pose, localTime))
             renderedClip = clipIndex
             renderedFrame = frameIndex
           }

@@ -1,78 +1,68 @@
-import { ChevronLeft } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-
 import { AppScreen } from '../../../components/layout/AppScreen'
 import { EntitlementPanel } from '../components/EntitlementPanel'
-
+import { getCurrentUser } from '../../auth/auth.service'
+import { createSubscriptionPayment, getSubscriptionPlans, saveAccountPreferences, type SubscriptionPlan } from '../subscriptions.api'
 import '../settings.css'
 import '../plans.css'
 
 export function PlansPage() {
-  return (
-    <AppScreen activeNavigation="profile">
-      <div className="plans-page">
-        <header className="plans-header">
-          <Link className="plans-back" to="/settings" aria-label="Về Tài khoản và Cài đặt">
-            <ChevronLeft size={22} aria-hidden="true" />
-          </Link>
-          <h1>Gói và quyền sử dụng</h1>
-        </header>
-
-        <EntitlementPanel showPlansLink={false} />
-
-        <section className="plans-options" aria-labelledby="plans-options-title">
-          <h2 id="plans-options-title">Quyền lợi và chính sách sử dụng</h2>
-
-          <article className="plans-card" aria-labelledby="free-title">
-            <h3 id="free-title">Free — Miễn phí</h3>
-            <p>Phù hợp để bắt đầu làm quen và học ký hiệu trên SignBridge.</p>
-            <ul className="plans-benefits">
-              <li>Tra cứu các ký hiệu hiện có trong Từ điển SignBridge.</li>
-              <li>Học và ôn tập với Flashcard cơ bản, theo phạm vi dữ liệu đã phát hành.</li>
-              <li>Thử nghiệm Ký hiệu → Văn bản theo những lớp mà mô hình hiện hỗ trợ; kết quả có thể sai.</li>
-              <li>Văn bản → Ký hiệu đang thử nghiệm và hiện không giới hạn <strong>số lượt tra cứu</strong>; chỉ các từ/cụm có motion mới phát được avatar.</li>
-            </ul>
-            <p><strong>Hạn mức:</strong> Hạn mức dành cho Ký hiệu → Văn bản và Flashcard đang được hoàn thiện phía máy chủ. Chưa có số lượt/ngày hoặc kỳ đặt lại chính thức để công bố.</p>
-          </article>
-
-          <article className="plans-card" aria-labelledby="pro-title">
-            <h3 id="pro-title">Paid Pro — Dự kiến mở đăng ký</h3>
-            <p>Gói trả phí <strong>chưa mở bán</strong>. Những quyền lợi dưới đây là <strong>định hướng sản phẩm</strong>, chưa phải tính năng đang được cấp cho tài khoản:</p>
-            <ul className="plans-benefits">
-              <li>Hạn mức cao hơn cho nhận diện Ký hiệu → Văn bản và Flashcard, theo chính sách sử dụng hợp lý sẽ công bố.</li>
-              <li>Trải nghiệm không quảng cáo nếu SignBridge triển khai quảng cáo trong tương lai.</li>
-              <li>Nội dung học, luyện tập nâng cao và gói tình huống/chuyên môn khi được phát hành.</li>
-              <li>Thống kê và lịch sử học tập nâng cao; cá nhân hóa, phản hồi AI nâng cao theo lộ trình.</li>
-            </ul>
-            <p id="paid-pro-availability" role="status"><strong>Chưa thể mua gói:</strong> Thanh toán chưa kết nối hoàn chỉnh với Backend. Giá bán chính thức, thời hạn, gia hạn, hủy gói và hoàn tiền sẽ được công bố rõ trước khi mở thanh toán.</p>
-            <button className="catalog-button" type="button" disabled aria-describedby="paid-pro-availability">
-              Đăng ký Paid Pro — Chưa mở
-            </button>
-            <p>Quyền Paid Pro chỉ được kích hoạt sau khi Backend xác minh giao dịch thành công và trả về thời hạn quyền sử dụng. Không cấp quyền dựa vào giao diện hoặc trang chuyển hướng thanh toán.</p>
-          </article>
-
-          <article className="plans-card" aria-labelledby="reward-title">
-            <h3 id="reward-title">Reward Pro — Quyền thưởng đóng góp</h3>
-            <p>Khác với Paid Pro, Reward Pro được cấp bằng điểm đóng góp: video cần được gửi với sự đồng ý phù hợp và qua kiểm duyệt trước khi có thể nhận điểm.</p>
-            <ul className="plans-benefits">
-              <li>Quy tắc hiện tại ở Backend: mỗi video được chấp nhận có thể nhận 10 điểm trong giới hạn chương trình thí điểm.</li>
-              <li>Mốc đổi theo cấu hình Backend hiện tại: 50 điểm để nhận 30 ngày Reward Pro.</li>
-              <li>Số dư, mức điểm đổi và thời hạn thực tế phải đọc từ Backend; không bảo đảm cộng điểm ngay khi tải video lên.</li>
-            </ul>
-            <Link className="plans-link" to="/contribute">Xem quy trình đóng góp và điểm thưởng</Link>
-            <p>Việc đổi điểm trên giao diện đang chờ hoàn thiện và nghiệm thu; không đồng nghĩa đã mua hoặc kích hoạt Paid Pro.</p>
-          </article>
-
-          <section className="plans-policy" aria-labelledby="plans-policy-title">
-            <h2 id="plans-policy-title">Điều cần biết trước khi đăng ký</h2>
-            <ul className="plans-benefits">
-              <li>Chỉ những quyền đang hiển thị trong mục <strong>Quyền sử dụng hiện tại</strong> và được Backend xác nhận mới có hiệu lực.</li>
-              <li>Không tự động gia hạn hoặc thu tiền khi chức năng thanh toán chưa mở. Chính sách gia hạn, hủy và hoàn tiền phải được công bố trước khi nhận thanh toán.</li>
-              <li>Đăng ký Pro không bảo đảm độ chính xác nhận diện hoặc dịch ngữ pháp VSL. Các tính năng thử nghiệm luôn cần người dùng kiểm tra kết quả.</li>
-            </ul>
-          </section>
-        </section>
-      </div>
-    </AppScreen>
-  )
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([])
+  const [kind, setKind] = useState<'personal' | 'business'>('personal')
+  const [cycle, setCycle] = useState<'monthly' | 'yearly'>('monthly')
+  const [organization, setOrganization] = useState('')
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const lock = useRef(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    void Promise.all([getSubscriptionPlans(controller.signal), getCurrentUser()]).then(([rows, user]) => {
+      if (controller.signal.aborted) return
+      setPlans(rows); setKind(user.accountType || 'personal'); setCycle(user.billingCycle || 'monthly'); setOrganization(user.organizationName || '')
+    }).catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Chưa tải được gói.') })
+    return () => controller.abort()
+  }, [attempt])
+  const selected = plans.find(plan => plan.accountType === kind && plan.billingCycle === cycle)
+  async function proceed(purchase: boolean) {
+    if (lock.current || (purchase && !selected?.available)) return
+    if (kind === 'business' && !organization.trim()) { setError('Vui lòng nhập tên doanh nghiệp.'); return }
+    lock.current = true; setBusy(true); setError(''); setNotice('')
+    try {
+      await saveAccountPreferences({ accountType: kind, billingCycle: cycle, organizationName: kind === 'business' ? organization.trim() : null })
+      if (purchase && selected) {
+        const payment = await createSubscriptionPayment(selected.id)
+        window.location.assign(payment.paymentUrl)
+      } else setNotice('Đã lưu lựa chọn. Quyền trả phí chỉ có hiệu lực sau thanh toán thành công.')
+    } catch (e) { setError(e instanceof Error ? e.message : 'Chưa xử lý được yêu cầu.') }
+    finally { lock.current = false; setBusy(false) }
+  }
+  return <AppScreen activeNavigation="profile"><div className="plans-page">
+    <header className="plans-header"><Link className="plans-back" to="/settings">←</Link><h1>Chọn gói sử dụng</h1></header>
+    <EntitlementPanel showPlansLink={false} />
+    {error && <p role="alert">{error} {!plans.length && <button onClick={() => { setError(''); setAttempt(x => x + 1) }}>Tải lại</button>}</p>}
+    {!plans.length && !error && <p role="status">Đang tải gói…</p>}
+    <fieldset className="plan-selector" disabled={busy}><legend>Loại gói</legend>
+      {(['personal', 'business'] as const).map(value => <label key={value}><input type="radio" name="plan-type" checked={kind === value} onChange={() => setKind(value)} />{value === 'personal' ? 'Cá nhân' : 'Doanh nghiệp'}</label>)}
+    </fieldset>
+    <fieldset className="plan-selector" disabled={busy}><legend>Chu kỳ thanh toán</legend>
+      {(['monthly', 'yearly'] as const).map(value => <label key={value}><input type="radio" name="plan-cycle" checked={cycle === value} onChange={() => setCycle(value)} />{value === 'monthly' ? 'Theo tháng' : 'Theo năm'}</label>)}
+    </fieldset>
+    {kind === 'business' && <label>Tên doanh nghiệp<input className="plan-organization" autoComplete="organization" value={organization} maxLength={150} disabled={busy} onChange={e => setOrganization(e.target.value)} /></label>}
+    {selected && <article className="plans-card"><h2>{kind === 'personal' ? 'Cá nhân' : 'Doanh nghiệp'} · {cycle === 'monthly' ? 'Tháng' : 'Năm'}</h2>
+      <p className="plan-price">{selected.amount === null ? 'Chưa công bố giá' : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(selected.amount)}</p>
+      <p>Thời hạn {selected.days} ngày. Không tự động gia hạn.</p>
+      {kind === 'business' && <p>Gói được ghi nhận cho tài khoản này. Quản lý thành viên và phân quyền tổ chức chưa được phát hành.</p>}
+      {!selected.available && <p role="status">Gói chưa mở bán. Bạn vẫn có thể lưu lựa chọn và dùng các chức năng miễn phí.</p>}
+      <button className="catalog-button" disabled={!selected.available || busy} onClick={() => void proceed(true)}>{busy ? 'Đang xử lý…' : 'Tiếp tục thanh toán'}</button>
+    </article>}
+    <button className="catalog-button" disabled={busy || !selected} onClick={() => void proceed(false)}>Lưu lựa chọn gói</button>
+    {notice && <p role="status">{notice}</p>}
+    <Link className="plans-link" to="/home">Tiếp tục với tài khoản miễn phí</Link>
+    <section className="plans-policy"><h2>Quyền sử dụng</h2><p>Quyền trả phí chỉ được kích hoạt khi máy chủ xác minh giao dịch thành công. Chọn gói không thay đổi độ chính xác của nhận diện hay độ đầy đủ của thư viện ký hiệu.</p>
+      <Link className="plans-link" to="/contribute">Đóng góp và Reward Pro</Link>
+    </section>
+  </div></AppScreen>
 }

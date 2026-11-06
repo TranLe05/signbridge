@@ -4,7 +4,7 @@ export interface TranslationEntry {
   id: string
   sourceText: string
   gloss: string | null
-  matchKind: 'rule-table' | 'dataset' | 'dataset-particle' | 'draft-pattern' | 'catalog-term' | 'unsupported'
+  matchKind: 'rule-table' | 'dataset' | 'dataset-particle' | 'draft-pattern' | 'catalog-term' | 'lexical-context' | 'unsupported'
   ruleVersion: string
   complete: boolean
   missingTokens: Array<{ token: string; status: string }>
@@ -75,3 +75,12 @@ export const deleteTranslation = (id: string) =>
   request<{ deleted: boolean }>(`/translations/history/${encodeURIComponent(id)}`, 'DELETE')
 export const deleteAllTranslationData = () =>
   request<{ deleted: boolean }>('/translations/my-data', 'DELETE')
+
+export async function convertRecognitionText(text: string, inputMode: 'standard' | 'gloss', signal: AbortSignal) {
+  const value = await request<{ textStandard: string | null; textVsl: string | null }>(
+    '/translations/text-modes', 'POST', { text, inputMode }, AbortSignal.any([signal, AbortSignal.timeout(15_000)]))
+  if (!value || ![value.textStandard, value.textVsl].every(item => item === null || typeof item === 'string')) {
+    throw new Error('Dữ liệu chuyển văn bản không hợp lệ.')
+  }
+  return value
+}

@@ -37,6 +37,8 @@ def to_summary(user: User) -> UserSummary:
         preferred_region=user.preferred_region,
         user_mode=user.user_mode,
         created_at=user.created_at,
+        account_type=user.account_type, billing_cycle=user.billing_cycle,
+        organization_name=user.organization_name, paid_plan_id=user.paid_plan_id,
         role=user.role,
         reward_pro_until=user.reward_pro_until,
         paid_pro_until=user.paid_pro_until,
@@ -121,7 +123,8 @@ def _revoke_all_sessions(db: Session, user_id: uuid.UUID) -> None:
 
 
 # flows
-def register(db: Session, email: str, password: str, display_name: str | None) -> UserSummary:
+def register(db: Session, email: str, password: str, display_name: str | None, account_type: str = 'personal',
+             billing_cycle: str = 'monthly', organization_name: str | None = None) -> UserSummary:
     email = email.lower()
     existing = _get_by_email(db, email)
     if existing is not None:
@@ -139,6 +142,7 @@ def register(db: Session, email: str, password: str, display_name: str | None) -
         email=email,
         password_hash=hash_password(password),
         display_name=display_name,
+        account_type=account_type, billing_cycle=billing_cycle, organization_name=organization_name,
         auth_provider="password",
         # Tạm thời không bắt xác thực email (đã báo Leader). Muốn bật lại thì đặt None ở đây.
         email_verified_at=now_utc(),

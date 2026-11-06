@@ -1,3 +1,6 @@
+import { PaymentResultPage } from './features/settings/pages/PaymentResultPage'
+import { TopicStudyPage } from './features/flashcards/pages/TopicStudyPage'
+import { SentenceStudyPage } from './features/flashcards/pages/SentenceStudyPage'
 import { lazy, Suspense } from 'react'
 import {
   Navigate,
@@ -126,6 +129,8 @@ export default function App() {
             element={<AboutSettingsPage />}
           />
 
+          <Route path="/payment-result" element={<PaymentResultPage />} />
+
           <Route
             path="/plans"
             element={<PlansPage />}
@@ -140,6 +145,9 @@ export default function App() {
             path="/flashcards"
             element={<FlashcardHomePage />}
           />
+
+          <Route path="/flashcards/study" element={<TopicStudyPage />} />
+          <Route path="/flashcards/sentences" element={<SentenceStudyPage />} />
 
           <Route
             path="/flashcards/practice"

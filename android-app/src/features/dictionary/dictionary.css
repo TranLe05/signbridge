@@ -267,3 +267,8 @@
 .catalog-pagination button:focus-visible { outline: 3px solid #0c6b6140; outline-offset: 2px; }
 .catalog-pagination__status { min-width: 0; text-align: center; color: var(--muted); font: inherit; white-space: nowrap; }
 @media (max-width: 360px) { .catalog-pagination button { padding-inline: 8px; } .catalog-pagination { font-size: var(--sb-text-caption); } }
+
+
+.dictionary-topics { margin: 12px 0; border: 1px solid #d7e3e0; border-radius: 12px; padding: 0 12px; }
+.dictionary-topics > summary { cursor: pointer; padding: 14px 0; font-weight: 600; color: #0c756b; }
+.dictionary-topics .dictionary-filters { max-height: 220px; overflow-y: auto; margin-top: 0; }
