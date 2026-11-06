@@ -20,14 +20,28 @@ from app.schemas.auth import TokenPair, UserSummary
 from app.services.google_auth import GoogleIdentity
 from sqlalchemy.exc import IntegrityError
 from app.services.entitlements import pro_status
+from app.services.organizations import entitlement_for
 
 # EMAIL_VERIFICATION = "email_verification"
 PASSWORD_RESET = "password_reset"
 
 
 # helpers
-def to_summary(user: User) -> UserSummary:
-    pro = pro_status(user.paid_pro_until, user.reward_pro_until)
+def to_summary(user, db: Session = None) -> UserSummary:
+    # Nếu có db thì dùng entitlement_for, ngược lại fallback cơ bản
+    is_pro = False
+    pro_source = None
+    if db:
+        ent = entitlement_for(db, user)
+        is_pro = ent["isPro"]
+        # Xác định pro_source dựa trên ưu tiên (paid -> organization -> reward)
+        if ent["paid"]["status"] == "active":
+            pro_source = "paid"
+        elif ent["organization"]["status"] == "active":
+            pro_source = "organization"
+        elif ent["reward"]["status"] == "active":
+            pro_source = "reward"
+
     return UserSummary(
         id=str(user.id),
         email=user.email,
@@ -36,12 +50,12 @@ def to_summary(user: User) -> UserSummary:
         email_verified=user.is_email_verified,
         preferred_region=user.preferred_region,
         user_mode=user.user_mode,
-        created_at=user.created_at,
         role=user.role,
         reward_pro_until=user.reward_pro_until,
         paid_pro_until=user.paid_pro_until,
-        is_pro=pro["isPro"],
-        pro_source=pro["source"],
+        is_pro=is_pro,
+        pro_source=pro_source,
+        created_at=user.created_at,
     )
 
 

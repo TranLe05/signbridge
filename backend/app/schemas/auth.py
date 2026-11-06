@@ -59,7 +59,7 @@ class UserSummary(CamelModel):
     reward_pro_until: Optional[datetime] = None
     paid_pro_until: Optional[datetime] = None
     is_pro: bool = False
-    pro_source: Optional[Literal["paid", "reward"]] = None
+    pro_source: Optional[Literal["paid", "organization", "reward"]] = None
     created_at: datetime
 
 class TokenPair(CamelModel):  

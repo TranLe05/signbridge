@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-
+from app.core.config import settings
 from app.models.catalog import MotionAsset, Sign, SignCategory
 from app.scripts import register_reviewed_motions as importer
 from app.services.text_to_sign import resolve_text
@@ -23,6 +23,7 @@ def seed(db, assets, with_toi=True):
     category = SignCategory(slug="reviewed-motion-test", name="Motion test")
     db.add(category)
     db.flush()
+    settings.FREE_LEARNING_CATEGORIES += ",reviewed-motion-test"
     for asset in assets:
         db.add(Sign(id=UUID(asset["signId"]), key=asset["signKey"], word=asset["label"],
                     gloss=asset["label"], category_id=category.id, region="south"))
@@ -238,3 +239,11 @@ def test_web_source_checksum_must_match(assets, monkeypatch):
     monkeypatch.setattr(importer.urllib.request, "urlopen", lambda *args, **kwargs: Response())
     with pytest.raises(ValueError, match="differs"):
         importer.verify_http_assets(assets)
+
+
+
+from datetime import datetime, timedelta, timezone
+
+def make_pro(db, user):
+    user.paid_pro_until = datetime.now(timezone.utc) + timedelta(days=30)
+    db.commit()

@@ -13,6 +13,7 @@ from app.models.usage import UsageDaily
 from app.models.user import AuthSession, User, UserToken
 from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote
 from app.models.payment import PaymentTransaction
+from app.models.organization import Organization, OrganizationMember, OrgSubscription
 
 __all__ = [
     "Base",
@@ -23,5 +24,5 @@ __all__ = [
     "DatasetVersion", "DatasetItem", "ModelVersion",
     "LearningProgress", "RecognitionFeedback", "UsageDaily",
     "TranslationHistory", "TranslationProposal", "TranslationVote",
-    "PaymentTransaction"
+    "PaymentTransaction", "Organization", "OrganizationMember", "OrgSubscription",
 ]

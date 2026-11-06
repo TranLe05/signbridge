@@ -16,44 +16,62 @@ from app.models.user import User
 from app.schemas.payment import CreatePaymentReq, PaymentCreateOut, PaymentStatusOut, PlanOut
 from app.services.entitlements import extend_until
 from app.services.vnpay_service import get_vnpay_url, verify_vnpay_ipn
+from app.services import organizations
+from app.core.config import settings
+
 
 router = APIRouter(prefix="/payment", tags=["payment"])
 
-PLANS = {
-    "pro_1m": {"amount": 50_000, "days": 30},
-    "pro_3m": {"amount": 135_000, "days": 90},
-}
+
+
+
+from app.models.organization import Organization, OrgSubscription
+from app.services.plans import get_plans
 
 
 @router.get("/plans")
 def list_plans():
-    return success([PlanOut(id=k, amount=v["amount"], days=v["days"]) for k, v in PLANS.items()])
+    return success([PlanOut(id=p.id, kind=p.kind, label=p.label, amount=p.amount, days=p.days,
+                            seat_limit=p.seat_limit, self_serve=p.self_serve)
+                    for p in get_plans().values()])
 
 
 @router.post("/create", dependencies=[Depends(limit_payment)])
-def create_payment_url(
-    body: CreatePaymentReq,
-    request: Request,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    plan = PLANS.get(body.plan_id)
+def create_payment_url(body: CreatePaymentReq, request: Request,
+                       db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    plan = get_plans().get(body.plan_id)
     if plan is None:
         raise AppError(422, ErrorCode.VALIDATION_ERROR, "Invalid plan",
                        [{"field": "planId", "message": "Unknown plan"}])
+    if not plan.self_serve:
+        raise AppError(403, ErrorCode.FORBIDDEN,
+                       "This plan is sold via a service proposal. Please contact sales.")
+
+    org_id = None
+    if plan.kind == "organization":
+        if body.organization_id is None:
+            raise AppError(422, ErrorCode.VALIDATION_ERROR, "organizationId is required",
+                           [{"field": "organizationId", "message": "Required for organization plans"}])
+        org = db.get(Organization, body.organization_id)
+        if org is None or org.owner_user_id != current_user.id:
+            raise NotFoundError("Organization not found")
+        if plan.id == "b2b_pilot" and db.scalar(select(OrgSubscription.id).where(
+                OrgSubscription.organization_id == org.id, OrgSubscription.plan_id == "b2b_pilot")):
+            raise AppError(409, ErrorCode.CONFLICT, "The pilot plan can only be purchased once")
+        org_id = org.id
+    elif body.organization_id is not None:
+        raise AppError(422, ErrorCode.VALIDATION_ERROR, "organizationId is not allowed for this plan")
+
     _, ip = client_info(request)
     order_id = f"ORD{uuid.uuid4().hex[:20]}"
-    db.add(PaymentTransaction(
-        user_id=current_user.id, order_id=order_id, plan_id=body.plan_id,
-        amount=plan["amount"], grant_days=plan["days"], status="pending",
-    ))
+    db.add(PaymentTransaction(user_id=current_user.id, order_id=order_id, plan_id=plan.id,
+                              amount=plan.amount, grant_days=plan.days, status="pending",
+                              organization_id=org_id))
     db.commit()
-    url = get_vnpay_url(order_id, plan["amount"], ip or "127.0.0.1",
-                        f"Thanh toan goi {body.plan_id} don {order_id}")
-    return success(PaymentCreateOut(
-        payment_url=url, order_id=order_id,
-        expires_at=now_utc() + timedelta(minutes=15),
-    ))
+    url = get_vnpay_url(order_id, plan.amount, ip or "127.0.0.1",
+                        f"Payment for {plan.id} order {order_id}")
+    return success(PaymentCreateOut(payment_url=url, order_id=order_id,
+                                    expires_at=now_utc() + timedelta(minutes=15)))
 
 
 @router.get("/status/{order_id}")
@@ -101,9 +119,15 @@ def vnpay_ipn(request: Request, db: Session = Depends(get_db)):
     ok = params.get("vnp_ResponseCode") == "00" and params.get("vnp_TransactionStatus") == "00"
     if ok:
         txn.status, txn.paid_at = "success", now_utc()
-        user = db.scalar(select(User).where(User.id == txn.user_id).with_for_update())
-        user.paid_pro_until = extend_until(user.paid_pro_until, txn.grant_days)
-    else:
-        txn.status = "failed"
+        plan = get_plans().get(txn.plan_id)
+        if plan is not None and plan.kind == "organization" and txn.organization_id:
+            organizations.activate_subscription(
+                db, txn.organization_id, plan_id=plan.id, days=txn.grant_days,
+                seat_limit=plan.seat_limit or settings.B2B_PILOT_SEATS,
+                amount=txn.amount, order_id=txn.order_id)
+        else:
+            user = db.scalar(select(User).where(User.id == txn.user_id).with_for_update())
+            if user is not None:                       # tránh lỗi khi user đã bị xóa
+                user.paid_pro_until = extend_until(user.paid_pro_until, txn.grant_days)
     db.commit()
     return {"RspCode": "00", "Message": "Confirm Success"}
