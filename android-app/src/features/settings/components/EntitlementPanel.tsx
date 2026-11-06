@@ -158,6 +158,7 @@ export function EntitlementPanel({ showPlansLink = true }: { showPlansLink?: boo
 
           {data.paidProSupported && <GrantRow title="Paid Pro" grant={data.paidPro} />}
           <GrantRow title="Reward Pro" grant={data.rewardPro} />
+          {data.organizationPro !== undefined && <GrantRow title="Organization Pro" grant={data.organizationPro} />}
 
           <div className="setting-item">
             <span className="setting-item__content">

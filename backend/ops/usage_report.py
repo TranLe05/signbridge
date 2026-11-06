@@ -9,7 +9,7 @@ from app.db.database import SessionLocal
 from app.models.contribution import ContributionMedia
 from app.models.usage import UsageDaily
 
-METRICS = ("upload_bytes", "upload_objects", "api_requests")
+METRICS = ("upload_bytes", "upload_objects", "api_requests", "paywall_hits")
 
 
 def main() -> None:

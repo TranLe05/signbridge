@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+
 from app.api.v1 import (
     auth,
     catalog,
@@ -14,6 +15,7 @@ from app.api.v1 import (
     rewards,
     text_to_sign,
     translations,
+    organizations,
 )
 
 api_router = APIRouter()
@@ -31,3 +33,4 @@ api_router.include_router(recognition.router)
 api_router.include_router(translations.router)
 api_router.include_router(payment.router)
 api_router.include_router(policies.router)
+api_router.include_router(organizations.router)

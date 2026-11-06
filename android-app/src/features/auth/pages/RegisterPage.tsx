@@ -1,4 +1,3 @@
-import { saveAccountPreferences } from '../../settings/subscriptions.api'
 
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -12,7 +11,6 @@ interface RegisterErrors {
   fullName?: string
   email?: string
   password?: string
-  organizationName?: string
 }
 
 export function RegisterPage() {
@@ -23,7 +21,6 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [accountType, setAccountType] = useState<'personal' | 'business'>('personal')
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly')
-  const [organizationName, setOrganizationName] = useState('')
 
   const [errors, setErrors] = useState<RegisterErrors>({})
   const [formError, setFormError] = useState('')
@@ -83,8 +80,6 @@ export function RegisterPage() {
       nextErrors.password = 'Mật khẩu cần có chữ và số.'
     }
 
-    if (accountType === 'business' && !organizationName.trim()) nextErrors.organizationName = 'Vui lòng nhập tên doanh nghiệp.'
-
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) return
@@ -100,7 +95,7 @@ export function RegisterPage() {
       await register({
         displayName: normalizedName,
         email: normalizedEmail,
-        password, accountType, billingCycle, organizationName,
+        password,
       })
 
       setPassword('')
@@ -121,9 +116,6 @@ export function RegisterPage() {
   // Dang ky / dang nhap bang Google
   async function handleGoogleCredential(idToken: string) {
     if (submittingRef.current || isSuccess) return
-    if (accountType === 'business' && !organizationName.trim()) {
-      setErrors({ organizationName: 'Vui lòng nhập tên doanh nghiệp.' }); return
-    }
 
     submittingRef.current = true
     setIsSubmitting(true)
@@ -138,8 +130,7 @@ export function RegisterPage() {
       // Neu da co tai khoan Google, Backend dang nhap.
       await loginWithGoogle(idToken)
 
-      await saveAccountPreferences({ accountType, billingCycle, organizationName: accountType === 'business' ? organizationName.trim() : null })
-      navigate('/plans', { replace: true })
+      navigate(`/plans?type=${accountType}&cycle=${billingCycle}`, { replace: true })
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -178,7 +169,7 @@ export function RegisterPage() {
           <Link
             className="primary-button"
             to="/login"
-            state={{ from: '/plans' }}
+            state={{ from: `/plans?type=${accountType}&cycle=${billingCycle}` }}
           >
             Đăng nhập để xem gói đã chọn
           </Link>
@@ -200,13 +191,8 @@ export function RegisterPage() {
             <select id="billing-cycle" value={billingCycle} onChange={event => setBillingCycle(event.target.value as 'monthly' | 'yearly')}>
               <option value="monthly">Theo tháng</option><option value="yearly">Theo năm</option>
             </select>
-            {accountType === 'business' && <>
-              <label htmlFor="organization-name">Tên doanh nghiệp</label>
-              <input id="organization-name" value={organizationName} maxLength={150} autoComplete="organization" required
-                aria-invalid={!!errors.organizationName} onChange={event => { setOrganizationName(event.target.value); clearError('organizationName') }} />
-              {errors.organizationName && <small role="alert" className="field-error">{errors.organizationName}</small>}
-            </>}
-            <small>Bạn có thể xem giá và mua gói sau khi đăng nhập. Đăng ký tài khoản không thu tiền.</small>
+            {accountType === 'personal' && billingCycle === 'yearly' && <small>Gói cá nhân theo năm chưa có trên hệ thống. Bạn có thể xem các gói hiện có sau đăng nhập.</small>}
+            <small>Lựa chọn này dùng để mở trang gói sau đăng nhập. Đăng ký tài khoản không thu tiền.</small>
           </fieldset>
 
           {/* Ho va ten */}

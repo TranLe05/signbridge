@@ -17,11 +17,6 @@ class User(Base):
     preferred_region = Column(String(20), nullable=True)
     user_mode = Column(String(30), nullable=True)
 
-    account_type = Column(String(20), default="personal", server_default="personal", nullable=False)
-    billing_cycle = Column(String(20), default="monthly", server_default="monthly", nullable=False)
-    organization_name = Column(String(150), nullable=True)
-    paid_plan_id = Column(String(30), nullable=True)
-
     auth_provider = Column(String(20), default="password", nullable=False)
     google_sub = Column(String(255), unique=True, index=True, nullable=True)
 

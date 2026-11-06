@@ -118,9 +118,6 @@ export async function login(
   return body.data
 }
 export interface RegisterRequest {
-  accountType: 'personal' | 'business'
-  billingCycle: 'monthly' | 'yearly'
-  organizationName?: string
   displayName: string
   email: string
   password: string
@@ -150,9 +147,6 @@ export async function register(
           displayName: credentials.displayName.trim(),
           email: credentials.email.trim(),
           password: credentials.password,
-          accountType: credentials.accountType,
-          billingCycle: credentials.billingCycle,
-          organizationName: credentials.accountType === 'business' ? credentials.organizationName?.trim() : undefined,
         }),
         signal: AbortSignal.timeout(15_000),
       },

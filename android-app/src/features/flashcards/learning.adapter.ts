@@ -35,8 +35,8 @@ export const learningBackendAdapter: LearningAdapter = {
           totalCards: totalSigns,
           canPractice: totalSigns > 0,
         },
-        ...topics.map(topic => ({ id: `topic:${topic.slug}`, title: topic.name, categoryName: topic.name,
-          totalCards: topic.totalCards, canPractice: topic.totalCards > 0 })),
+        ...topics.map(topic => ({ id: `topic:${topic.slug}`, title: topic.canPractice ? topic.name : `${topic.name} · Pro`, categoryName: topic.name,
+          totalCards: topic.totalCards, canPractice: topic.canPractice && topic.totalCards > 0 })),
       ],
       progress: {
         learned: studiedSigns,

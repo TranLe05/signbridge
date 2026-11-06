@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Optional
+import uuid
 
 from pydantic import Field
 
@@ -8,6 +9,7 @@ from app.schemas.common import CamelModel
 
 class CreatePaymentReq(CamelModel):
     plan_id: str = Field(min_length=1, max_length=30)
+    organization_id: Optional[uuid.UUID] = None
 
 
 class PaymentCreateOut(CamelModel):
@@ -27,8 +29,9 @@ class PaymentStatusOut(CamelModel):
 
 class PlanOut(CamelModel):
     id: str
-    amount: Optional[int] = None
+    kind: str
+    label: str
+    amount: int
     days: int
-    account_type: str = "personal"
-    billing_cycle: str = "monthly"
-    available: bool = False
+    seat_limit: Optional[int] = None
+    self_serve: bool

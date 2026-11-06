@@ -1,14 +1,18 @@
 import { ensureAuthSession, AuthExpiredError, recoverAuthSessionAfter401 } from '../auth/auth.service'
 
 export interface SubscriptionPlan {
-  id: string; amount: number | null; days: number
-  accountType: 'personal' | 'business'; billingCycle: 'monthly' | 'yearly'; available: boolean
+  id: string; kind: 'individual' | 'organization'; label: string
+  amount: number; days: number; seatLimit: number | null; selfServe: boolean
+}
+export interface MyOrganization {
+  id: string; name: string; role: string; joinCode: string | null
+  planId: string | null; seatLimit: number | null; seatsUsed: number
 }
 export interface PaymentStatus {
   orderId: string; status: 'pending' | 'success' | 'failed'; planId: string; amount: number
   paidProUntil: string | null
 }
-async function request<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal, allowNotFound = false): Promise<T> {
   let session = await ensureAuthSession()
   const base = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
   if (!base) throw new Error('Chưa cấu hình địa chỉ API.')
@@ -23,26 +27,44 @@ async function request<T>(path: string, method = 'GET', body?: unknown, signal?:
     response = await send()
   }
   if (response.status === 401) throw new AuthExpiredError()
-  if (response.status === 409) throw new Error('Gói chưa mở bán hoặc chưa được cấu hình giá.')
+  if (response.status === 404 && allowNotFound) return null as T
+  if (response.status === 403) throw new Error('Bạn không có quyền thực hiện thao tác này, hoặc gói được bán qua hợp đồng.')
+  if (response.status === 409) throw new Error('Tổ chức đã tồn tại hoặc gói thí điểm đã được sử dụng. Hãy tải lại để kiểm tra.')
+  if (response.status === 422) throw new Error('Thông tin gói hoặc tổ chức chưa hợp lệ. Vui lòng kiểm tra lại.')
   if (!response.ok) throw new Error(`Chưa xử lý được yêu cầu gói (${response.status}).`)
   const value: unknown = await response.json()
   if (!value || typeof value !== 'object' || !('data' in value)) throw new Error('Phản hồi gói không hợp lệ.')
   return value.data as T
 }
-export async function getSubscriptionPlans(signal: AbortSignal): Promise<SubscriptionPlan[]> {
-  const rows = await request<SubscriptionPlan[]>('/payment/plans', 'GET', undefined, signal)
+export function parseSubscriptionPlans(rows: unknown): SubscriptionPlan[] {
   if (!Array.isArray(rows) || !rows.every(row => row && typeof row.id === 'string'
-    && ['personal', 'business'].includes(row.accountType) && ['monthly', 'yearly'].includes(row.billingCycle)
-    && (row.amount === null || Number.isSafeInteger(row.amount) && row.amount > 0)
-    && typeof row.available === 'boolean' && Number.isSafeInteger(row.days) && row.days > 0)) {
-    throw new Error('Danh sách gói không hợp lệ.')
-  }
+    && ['individual', 'organization'].includes(row.kind) && typeof row.label === 'string'
+    && Number.isSafeInteger(row.amount) && row.amount > 0 && Number.isSafeInteger(row.days) && row.days > 0
+    && (row.seatLimit === null || Number.isSafeInteger(row.seatLimit) && row.seatLimit > 0)
+    && typeof row.selfServe === 'boolean')) throw new Error('Danh sách gói không hợp lệ.')
   return rows
 }
-export const saveAccountPreferences = (body: { accountType: 'personal' | 'business'; billingCycle: 'monthly' | 'yearly'; organizationName: string | null }) =>
-  request('/me', 'PATCH', body)
-export async function createSubscriptionPayment(planId: string) {
-  const data = await request<{ paymentUrl: string; orderId: string }>('/payment/create', 'POST', { planId })
+export async function getSubscriptionPlans(signal: AbortSignal): Promise<SubscriptionPlan[]> {
+  return parseSubscriptionPlans(await request<unknown>('/payment/plans', 'GET', undefined, signal))
+}
+export async function getMyOrganization(signal: AbortSignal): Promise<MyOrganization | null> {
+  const row = await request<MyOrganization | null>('/organizations/me', 'GET', undefined, signal, true)
+  if (row === null) return null
+  if (!row || typeof row.id !== 'string' || typeof row.name !== 'string' || typeof row.role !== 'string'
+    || !(row.joinCode === null || typeof row.joinCode === 'string')
+    || !(row.planId === null || typeof row.planId === 'string')
+    || !(row.seatLimit === null || Number.isSafeInteger(row.seatLimit) && row.seatLimit > 0)
+    || !Number.isSafeInteger(row.seatsUsed) || row.seatsUsed < 0) throw new Error('Thông tin tổ chức không hợp lệ.')
+  return row
+}
+export async function createOrganization(name: string) {
+  const data = await request<{ id: string }>('/organizations', 'POST', { name: name.trim() })
+  if (!data || typeof data.id !== 'string') throw new Error('Chưa xác nhận được tổ chức đã tạo. Hãy tải lại trước khi thử lại.')
+  return data
+}
+export async function createSubscriptionPayment(planId: string, organizationId?: string) {
+  const data = await request<{ paymentUrl: string; orderId: string }>('/payment/create', 'POST',
+    { planId, ...(organizationId ? { organizationId } : {}) })
   const url = new URL(data.paymentUrl)
   if (url.protocol !== 'https:' || !['sandbox.vnpayment.vn', 'pay.vnpay.vn'].includes(url.hostname) || typeof data.orderId !== 'string') {
     throw new Error('Địa chỉ thanh toán không hợp lệ.')

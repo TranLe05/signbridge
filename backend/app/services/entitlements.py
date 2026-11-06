@@ -25,30 +25,50 @@ def _state(exp, now):
     return "inactive" if exp is None else ("active" if exp > now else "expired")
 
 
-def pro_status(paid_until, reward_until, *, now=None):
+def pro_status(paid_until, reward_until, *, org_until=None, now=None):
     n = _utc(now) if now else datetime.now(timezone.utc)
-    paid, reward = _utc(paid_until), _utc(reward_until)
-    ps, rs = _state(paid, n), _state(reward, n)
-    active = [e for e, s in ((paid, ps), (reward, rs)) if s == "active"]
+    paid, reward, org = _utc(paid_until), _utc(reward_until), _utc(org_until)
+    ps, rs, os_ = _state(paid, n), _state(reward, n), _state(org, n)
+    active = [e for e, s in ((paid, ps), (org, os_), (reward, rs)) if s == "active"]
     return {
         "isPro": bool(active),
-        "source": "paid" if ps == "active" else "reward" if rs == "active" else None,
+        # ưu tiên: trả tiền > tổ chức > thưởng điểm
+        "source": "paid" if ps == "active" else "organization" if os_ == "active"
+                  else "reward" if rs == "active" else None,
         "proUntil": max(active) if active else None,
         "paid": {"status": ps, "expiresAt": paid},
+        "organization": {"status": os_, "expiresAt": org},
         "reward": {"status": rs, "expiresAt": reward},
     }
 
 
-def build_entitlement_summary(reward_pro_until, contribution_points, *, paid_pro_until=None, now=None):
+def build_entitlement_summary(
+    reward_pro_until, 
+    contribution_points, 
+    *, 
+    paid_pro_until=None, 
+    org_pro_until=None, 
+    now=None
+):
     if isinstance(contribution_points, bool) or not isinstance(contribution_points, int) or contribution_points < 0:
         raise ValueError("Contribution balance must be a non-negative integer")
-    s = pro_status(paid_pro_until, reward_pro_until, now=now)
-    label = "Pro" if s["paid"]["status"] == "active" else "Reward Pro" if s["isPro"] else "Free"
+    
+    s = pro_status(paid_pro_until, reward_pro_until, org_until=org_pro_until, now=now)
+    
+    # Xác định nhãn theo đúng phân cấp ưu tiên
+    label = (
+        "Pro" if s["paid"]["status"] == "active"
+        else "Organization Pro" if s["organization"]["status"] == "active"
+        else "Reward Pro" if s["isPro"]
+        else "Free"
+    )
+    
     return {
         "accessLevel": "pro" if s["isPro"] else "free",
         "planLabel": label,
         "paidPro": s["paid"],
         "paidProSupported": True,
         "rewardPro": s["reward"],
+        "organizationPro": s["organization"],  
         "contributionPoints": contribution_points,
     }

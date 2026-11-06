@@ -291,12 +291,14 @@ export function FlashcardHomePage() {
                         lineHeight: 1.7,
                       }}
                     >
-                      Bộ thẻ này chưa sẵn sàng để luyện tập.
+                      Bộ thẻ này chưa có nội dung phù hợp hoặc cần quyền Pro.
                     </p>
                   </>
                 )}
               </section>
             )}
+
+            <Link className="plans-link" to="/plans">Xem gói và quyền học theo chủ đề</Link>
 
             <section
               className="flashcard-progress-section"

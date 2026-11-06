@@ -43,8 +43,7 @@ def _send_reset_safe(to: str, token: str) -> None:
 
 @router.post("/register", dependencies=[Depends(limit_register)])
 def register(body: RegisterRequest, db: Session = Depends(get_db)):
-    user = auth_service.register(db, body.email, body.password, body.display_name,
-                                 body.account_type, body.billing_cycle, body.organization_name)
+    user = auth_service.register(db, body.email, body.password, body.display_name)
     return success({"user": user, "verificationRequired": False}, status_code=201)
 
 

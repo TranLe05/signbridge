@@ -296,6 +296,8 @@ async function requestLearning<T>(
     }
 
     if (response.status === 403) {
+      const body = await response.json().catch(() => null)
+      if (body?.error?.code === 'PRO_REQUIRED') throw new LearningProRequiredError()
       throw new Error(
         'Tài khoản không có quyền thực hiện thao tác này.',
       )
@@ -459,11 +461,11 @@ export function fetchLearningProgress(
   )
 }
 
-export interface LearningTopic { slug: string; name: string; totalCards: number }
+export interface LearningTopic { slug: string; name: string; totalCards: number; canPractice: boolean }
 export function fetchLearningTopics(signal?: AbortSignal): Promise<LearningTopic[]> {
   return requestLearning('/learning/topics', (value): value is LearningTopic[] =>
     Array.isArray(value) && value.every(item => isRecord(item) && hasString(item.slug)
-      && hasString(item.name) && isNonnegativeNumber(item.totalCards)), { signal })
+      && hasString(item.name) && isNonnegativeNumber(item.totalCards) && typeof item.canPractice === 'boolean'), { signal })
 }
 
 export interface SentenceTopic { domain: string; topic: string; total: number }
@@ -479,4 +481,8 @@ export function fetchSentenceLessons(topic: SentenceTopic, page: number, signal:
       isRecord(value) && isNonnegativeNumber(value.total) && isNonnegativeNumber(value.page) && value.pageSize === 10
       && Array.isArray(value.items) && value.items.every(row => isRecord(row) && hasString(row.text)
         && hasString(row.kind) && (row.gloss === null || hasString(row.gloss))), { signal })
+}
+
+export class LearningProRequiredError extends Error {
+  constructor() { super('Chủ đề này cần quyền Pro. Bạn có thể chọn chủ đề miễn phí hoặc xem gói sử dụng.'); this.name = 'LearningProRequiredError' }
 }

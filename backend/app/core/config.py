@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     COMMERCIAL_ELIGIBILITY_ENABLED: bool = False
     POLICY_VERSION: str = "v1"
 
-    # BR-01 (chưa freeze -> đổi qua .env, không sửa code)
+    # BR-01 
     POINTS_PER_ACCEPTED: int = Field(default=10, gt=0)
     REDEEM_COST: int = Field(default=50, gt=0)
     REWARD_PRO_DAYS: int = Field(default=30, gt=0)
@@ -80,27 +80,34 @@ class Settings(BaseSettings):
     AVATAR_VERSION: str = ""
 
 
-    # New subscription offers are visible but cannot be purchased until priced
-    # and deliberately enabled. Registering a preference never grants Pro.
-    SUBSCRIPTION_SALES_ENABLED: bool = False
-    PERSONAL_MONTHLY_PRICE: int | None = Field(default=None, gt=0)
-    PERSONAL_YEARLY_PRICE: int | None = Field(default=None, gt=0)
-    BUSINESS_MONTHLY_PRICE: int | None = Field(default=None, gt=0)
-    BUSINESS_YEARLY_PRICE: int | None = Field(default=None, gt=0)
-
     VNPAY_TMN_CODE: str = ""
     VNPAY_HASH_SECRET: str = ""
     VNPAY_PAYMENT_URL: str = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
     VNPAY_RETURN_URL: str = "http://localhost:5173/payment-result"
 
 
-    REDEEM_COST: int = 50
-    REDEEM_DAYS: int = 30
-
-
     DB_POOL_SIZE: int = Field(default=10, ge=1)
     DB_MAX_OVERFLOW: int = Field(default=10, ge=0)
     DB_POOL_TIMEOUT: int = Field(default=10, ge=1)
+
+
+    # Gói cá nhân & B2B: giá là giả định thử nghiệm 
+    PRO_PRICE_VND: int = Field(default=79_000, gt=0)
+    PRO_DAYS: int = Field(default=30, gt=0)
+    B2B_PILOT_PRICE_VND: int = Field(default=1_490_000, gt=0)
+    B2B_PILOT_DAYS: int = Field(default=30, gt=0)
+    B2B_PILOT_SEATS: int = Field(default=25, gt=0)
+    B2B_ANNUAL_PRICE_VND: int = Field(default=24_000_000, gt=0)  # chỉ để tham chiếu/hiển thị
+
+
+    FREE_LEARNING_CATEGORIES: str = (
+        "bang-chu-cai,so-dem,giao-tiep-co-ban,hoat-dong-hang-ngay,"
+        "nha-gia-dinh,nguy-hiem,cong-nghe"
+    )
+
+    @property
+    def free_learning_categories(self) -> List[str]:
+        return self._csv(self.FREE_LEARNING_CATEGORIES)
 
 
     @staticmethod

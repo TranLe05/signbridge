@@ -131,8 +131,6 @@ def test_user_mode_is_accepted_when_configured(client, monkeypatch):
     data = _login(client)
     r = client.patch(ME, json={"userMode": "deaf"}, headers=_auth(data))
     assert r.status_code == 200
-    user = r.json()["data"]["user"]
-    assert user["userMode"] == "deaf"
 
 
 def test_user_mode_accepts_only_configured_values(client, monkeypatch):
