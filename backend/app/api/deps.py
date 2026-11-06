@@ -5,14 +5,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.errors import ErrorCode, UnauthorizedError
+from app.core.errors import ErrorCode, UnauthorizedError, AppError
 from app.core.security import as_utc, decode_access_token, now_utc
 from app.db.database import get_db
 from app.models.user import AuthSession, User
-from app.core.errors import AppError, ErrorCode
-from app.services.entitlements import pro_status
-
-from fastapi import status as fastapi_status  
 from app.services.organizations import entitlement_for
 from app.services.access import raise_paywall
 

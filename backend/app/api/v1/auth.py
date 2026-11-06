@@ -98,5 +98,5 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)):
 
 
 @router.get("/me", deprecated=True)
-def me(current_user: User = Depends(get_current_user)):
-    return success(build_me_payload(current_user))
+def me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return success(build_me_payload(current_user, db))

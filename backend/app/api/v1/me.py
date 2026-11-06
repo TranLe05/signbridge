@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
@@ -8,48 +7,39 @@ from app.core.envelope import success
 from app.core.errors import AppError, ErrorCode
 from app.db.database import get_db
 from app.models.user import User
-from app.models.flywheel import PointLedger
-from app.services.entitlements import build_entitlement_summary
 from app.schemas.auth import UpdateProfileRequest
-from app.services import auth_service
-from app.services.eligibility import data_summary
 from app.schemas.contribution import DataSummaryOut
-from app.services.organizations import org_pro_until
-
+from app.services import auth_service
 from app.services.access import feature_summary
+from app.services.eligibility import data_summary
+from app.services.entitlements import build_entitlement_summary
 from app.services.organizations import org_pro_until
+from app.services.points import get_balance
 
 router = APIRouter(tags=["profile"])
 
 
+
 @router.get("/me/entitlements")
 def get_entitlements(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    # 1. Tính toán ngày hết hạn gói organization (chỉ gọi 1 lần)
-    org_until = org_pro_until(db, current_user.id)
-    
-    # 2. Xây dựng summary và thay points bằng current_user.contribution_points
     summary = build_entitlement_summary(
-        reward_pro_until=current_user.reward_pro_until, 
-        contribution_points=int(current_user.contribution_points or 0), 
+        reward_pro_until=current_user.reward_pro_until,
+        contribution_points=max(0, get_balance(db, current_user.id)),
         paid_pro_until=current_user.paid_pro_until,
-        org_pro_until=org_until,
+        org_pro_until=org_pro_until(db, current_user.id),
     )
-    
     summary["features"] = feature_summary(summary["accessLevel"] == "pro")
-    
     response = success(summary)
     response.headers["Cache-Control"] = "no-store"
     return response
 
 
-def build_me_payload(user: User) -> dict:
-    return {"user": auth_service.to_summary(user)}
-
+def build_me_payload(user: User, db: Session) -> dict:
+    return {"user": auth_service.to_summary(user, db)}
 
 @router.get("/me")
-def get_me(current_user: User = Depends(get_current_user)):
-    return success(build_me_payload(current_user))
-
+def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return success(build_me_payload(current_user, db))
 
 @router.patch("/me")
 def update_me(
@@ -86,7 +76,7 @@ def update_me(
         setattr(current_user, name, value)
     db.commit()
     db.refresh(current_user)
-    return success(build_me_payload(current_user))
+    return success(build_me_payload(current_user, db))
 
 
 @router.get("/me/data-summary")
