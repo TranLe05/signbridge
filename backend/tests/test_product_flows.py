@@ -11,6 +11,11 @@ from tests.test_learning import make_catalog
 @pytest.mark.parametrize('source, expected', [
     ('trường', 'Trường học'), ('Trường!', 'Trường học'),
     ('Tôi đi trường', 'Tôi trường học đi'),
+    ('Tôi đi tới trường', 'Tôi trường học đi'),
+    ('Tôi đi đến trường học', 'Tôi trường học đi'),
+    ('Tôi không đi tới trường', 'Tôi trường học đi không'),
+    ('Bạn đi tới đâu?', 'Bạn đi đâu?'),
+    ('Tôi tới trường', 'Tôi trường học tới'),
     ('Tôi đến trường học', 'Tôi trường học đến'),
     ('Tôi không đi trường', 'Tôi trường học đi không'),
     ('Bạn đi trường học đúng không?', 'Bạn trường học đi đúng không?'),

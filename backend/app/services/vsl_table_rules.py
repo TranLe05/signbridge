@@ -6,7 +6,7 @@ resolved separately; a successful gloss does not imply a complete animation.
 import re
 import unicodedata
 
-TABLE_VERSION = 'qt1-qt5-2026-11-03-v1'
+TABLE_VERSION = 'qt1-qt5-2026-11-06-v2'
 VERBS = sorted([
     'yêu cầu', 'cung cấp', 'báo cáo', 'đăng ký', 'kiểm tra', 'xác nhận',
     'thanh toán', 'tiếp nhận', 'giải quyết', 'hướng dẫn', 'chuẩn bị',
@@ -14,7 +14,7 @@ VERBS = sorted([
     'mua', 'bán', 'thích', 'ghét', 'yêu', 'nhớ', 'biết', 'hiểu', 'gặp',
     'giúp', 'làm', 'xem', 'nghe', 'nói', 'hỏi', 'trả lời', 'nộp', 'nhận',
     'gửi', 'lấy', 'mang', 'mở', 'đóng', 'đo', 'tiêm', 'đau', 'cần',
-    'muốn', 'có', 'đi', 'đến', 'về', 'ở',
+    'muốn', 'có', 'đi tới', 'đi đến', 'đi', 'đến', 'tới', 'về', 'ở',
 ], key=len, reverse=True)
 _NUMBER = r'(?:một|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|trăm|nghìn|ngàn|triệu|tỷ|linh|lẻ)'
 _QUANTITY = re.compile(rf'^(\d+(?:[.,]\d+)?|{_NUMBER}(?:\s+{_NUMBER})*)\s+(.+)$', re.I)
@@ -69,6 +69,12 @@ def apply_table_rules(source: str) -> str | None:
         gloss = _quantity(text)
         return gloss[:1].upper() + gloss[1:] if gloss != text else None
     subject, verb, obj = found
+    # In "đi tới/đến + destination", the direction belongs to the motion
+    # predicate. Preserve standalone "tới" (arrival) and negation/questions.
+    if verb.lower() in ('đi tới', 'đi đến'):
+        if not (obj or ask):
+            return None
+        verb = 'đi'
     # Predicate words inside known compound nouns are not another clause.
     object_predicates = re.sub(r'(?i)\b(trường học|học sinh|sinh viên|bài học|sách học|phòng khám|nhà ở)\b', 'DANH_TU', obj)
     if any(re.search(rf'(?:^| ){re.escape(v)}(?: |$)', object_predicates, re.I) for v in VERBS):

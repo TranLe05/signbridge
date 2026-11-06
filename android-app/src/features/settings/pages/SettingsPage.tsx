@@ -12,7 +12,9 @@ import '../../profile/profile.css'
 
 const settingsLinks = [
   { to: '/settings/display', label: 'Hiển thị và phát lại', icon: SlidersHorizontal },
-  { to: '/plans', label: 'Gói sử dụng', icon: Star },
+  { to: '/settings/subscription', label: 'Gói của tôi', icon: Star },
+  { to: '/plans', label: 'Khám phá các gói', icon: Star },
+  { to: '/settings/organization', label: 'Tổ chức của tôi', icon: Star },
   { to: '/contribute', label: 'Đóng góp cộng đồng', icon: HandHeart },
   { to: '/settings/privacy', label: 'Quyền riêng tư', icon: ShieldCheck },
   { to: '/settings/about', label: 'Thông tin ứng dụng', icon: Info },

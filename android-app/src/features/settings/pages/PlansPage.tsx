@@ -1,90 +1,48 @@
-import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppScreen } from '../../../components/layout/AppScreen'
-import { EntitlementPanel } from '../components/EntitlementPanel'
-import { createOrganization, createSubscriptionPayment, getMyOrganization, getSubscriptionPlans, type MyOrganization, type SubscriptionPlan } from '../subscriptions.api'
+import { displayPlanName, formatPlanPrice, planPeriod, usePlanCatalog } from '../plan-catalog'
 import '../settings.css'
 import '../plans.css'
 
 export function PlansPage() {
-  const [params] = useSearchParams()
-  const [plans, setPlans] = useState<SubscriptionPlan[]>([])
-  const [kind, setKind] = useState<'individual' | 'organization'>(() => params.get('type') === 'business' ? 'organization' : 'individual')
-  const [cycle, setCycle] = useState<'monthly' | 'yearly'>(() => params.get('cycle') === 'yearly' ? 'yearly' : 'monthly')
-  const [organization, setOrganization] = useState<MyOrganization | null>(null)
-  const [organizationName, setOrganizationName] = useState('')
-  const [orgReady, setOrgReady] = useState(false)
-  const [orgError, setOrgError] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  const lock = useRef(false)
-  useEffect(() => {
-    const controller = new AbortController()
-    void getSubscriptionPlans(controller.signal).then(rows => {
-      if (!controller.signal.aborted) setPlans(rows)
-    }).catch(e => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : 'Chưa tải được gói.') })
-    void getMyOrganization(controller.signal).then(org => {
-      if (!controller.signal.aborted) { setOrganization(org); setOrgReady(true) }
-    }).catch(e => { if (!controller.signal.aborted) setOrgError(e instanceof Error ? e.message : 'Chưa tải được tổ chức.') })
-    return () => controller.abort()
-  }, [attempt])
-  const matching = plans.filter(plan => plan.kind === kind && (cycle === 'yearly' ? plan.days >= 300 : plan.days < 300))
-  async function makeOrganization() {
-    if (lock.current || organizationName.trim().length < 2 || !orgReady) return
-    lock.current = true; setBusy(true); setError('')
-    try {
-      await createOrganization(organizationName)
-      const org = await getMyOrganization(new AbortController().signal)
-      setOrganization(org)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Chưa tạo được tổ chức.')
-      // A timed-out POST may have succeeded. Require a fresh GET before retry.
-      setOrgReady(false)
-    } finally { lock.current = false; setBusy(false) }
+  const [params, setParams] = useSearchParams()
+  const business = params.get('type') === 'business'
+  const yearly = params.get('cycle') === 'yearly'
+  const { plans, error, loading, retry } = usePlanCatalog()
+  const matching = plans.filter(plan => plan.kind === (business ? 'organization' : 'individual') && (yearly ? plan.days >= 300 : plan.days < 300))
+  function select(key: string, value: string) {
+    setParams(current => { const next = new URLSearchParams(current); next.set(key, value); return next }, { replace: true })
   }
-  async function purchase(plan: SubscriptionPlan) {
-    if (lock.current || !plan.selfServe) return
-    if (plan.kind === 'organization' && (!orgReady || !organization || organization.role !== 'owner')) return
-    lock.current = true; setBusy(true); setError('')
-    try {
-      const payment = await createSubscriptionPayment(plan.id, plan.kind === 'organization' ? organization!.id : undefined)
-      window.location.assign(payment.paymentUrl)
-    } catch (e) { setError(e instanceof Error ? e.message : 'Chưa tạo được đơn. Vui lòng kiểm tra trước khi thử lại.') }
-    finally { lock.current = false; setBusy(false) }
-  }
-  return <AppScreen activeNavigation="profile"><div className="plans-page">
-    <header className="plans-header"><Link className="plans-back" to="/settings" aria-label="Về cài đặt">←</Link><h1>Chọn gói sử dụng</h1></header>
-    <EntitlementPanel showPlansLink={false} />
-    {error && <p role="alert">{error}</p>}
-    {!plans.length && !error && <p role="status">Đang tải gói…</p>}
-    <fieldset className="plan-selector" disabled={busy}><legend>Loại gói</legend>
-      {(['individual', 'organization'] as const).map(value => <label key={value}><input type="radio" name="plan-type" checked={kind === value} onChange={() => setKind(value)} />{value === 'individual' ? 'Cá nhân' : 'Doanh nghiệp'}</label>)}
-    </fieldset>
-    <fieldset className="plan-selector" disabled={busy}><legend>Thời hạn</legend>
-      {(['monthly', 'yearly'] as const).map(value => <label key={value}><input type="radio" name="plan-cycle" checked={cycle === value} onChange={() => setCycle(value)} />{value === 'monthly' ? 'Theo tháng / thí điểm' : 'Theo năm'}</label>)}
-    </fieldset>
-    {kind === 'organization' && <section className="plans-card"><h2>Tổ chức của bạn</h2>
-      {orgError && <p role="alert">{orgError}</p>}
-      {!orgReady && !orgError && <p role="status">Đang kiểm tra tổ chức…</p>}
-      {organization ? <><strong>{organization.name}</strong><p>{organization.role === 'owner' ? 'Chủ tổ chức' : 'Thành viên'} · {organization.seatsUsed} học viên{organization.seatLimit !== null ? ` / ${organization.seatLimit}` : ''}</p>
-        {organization.role === 'owner' && organization.joinCode && <p>Mã tham gia: <strong>{organization.joinCode}</strong></p>}
-      </> : orgReady && <><label>Tên doanh nghiệp<input className="plan-organization" autoComplete="organization" value={organizationName} maxLength={200} disabled={busy} onChange={e => setOrganizationName(e.target.value)} /></label>
-        <button className="catalog-button" disabled={busy || organizationName.trim().length < 2} onClick={() => void makeOrganization()}>Tạo tổ chức</button></>}
-    </section>}
-    {!!plans.length && !matching.length && <p role="status">Hệ thống chưa cung cấp gói {kind === 'individual' ? 'cá nhân' : 'doanh nghiệp'} theo thời hạn này. Hãy chọn thời hạn khác.</p>}
-    {matching.map(plan => <article className="plans-card" key={plan.id}><h2>{plan.label}</h2>
-      <p className="plan-price">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(plan.amount)}</p>
-      <p>Thời hạn {plan.days} ngày.{plan.seatLimit !== null ? ` Tối đa ${plan.seatLimit} học viên.` : ''} Không tự động gia hạn.</p>
-      {plan.selfServe ? <><button className="catalog-button" disabled={busy || plan.kind === 'organization' && (!orgReady || organization?.role !== 'owner')}
-        onClick={() => void purchase(plan)}>{busy ? 'Đang xử lý…' : 'Tiếp tục thanh toán'}</button>
-        {plan.kind === 'organization' && organization?.role !== 'owner' && <p>Chủ tổ chức thực hiện mua gói. Nếu chưa có tổ chức, hãy tạo trước.</p>}
-      </> : <p>Gói qua hợp đồng, không thanh toán trực tiếp trong ứng dụng. Liên hệ SignBridge để thống nhất phạm vi và số học viên.</p>}
-    </article>)}
-    <button className="catalog-button" disabled={busy} onClick={() => { setError(''); setOrgError(''); setOrgReady(false); setAttempt(x => x + 1) }}>Tải lại thông tin gói và tổ chức</button>
-    <Link className="plans-link" to="/home">Tiếp tục dùng các chức năng miễn phí</Link>
-    <section className="plans-policy"><h2>Quyền sử dụng</h2><p>Máy chủ xác minh giao dịch và quyền tổ chức. Chọn gói hoặc quay lại từ trang thanh toán chưa đồng nghĩa đã được cấp quyền.</p>
-      <Link className="plans-link" to="/contribute">Đóng góp và Reward Pro</Link>
-    </section>
+  return <AppScreen activeNavigation="profile" wide><div className="plans-page">
+    <nav className="plans-topbar" aria-label="Điều hướng gói">
+      <Link className="plans-back" to="/settings"><ArrowLeft size={18} /> Tài khoản</Link>
+      <Link className="plans-link" to="/settings/subscription">Gói của tôi</Link>
+    </nav>
+    <header className="plans-intro"><p className="plans-eyebrow">SIGNBRIDGE</p><h1>Chọn gói phù hợp với bạn</h1><p>Học và giao tiếp bằng ký hiệu, theo nhu cầu của bạn.</p></header>
+    <nav className="plans-switch" aria-label="Đối tượng sử dụng">
+      <button type="button" aria-pressed={!business} onClick={() => select('type', 'personal')}>Cá nhân</button>
+      <button type="button" aria-pressed={business} onClick={() => select('type', 'business')}>Doanh nghiệp</button>
+    </nav>
+    <div className="plans-cycle" role="group" aria-label="Thời hạn gói">
+      <button type="button" aria-pressed={!yearly} onClick={() => select('cycle', 'monthly')}>Theo tháng</button>
+      <button type="button" aria-pressed={yearly} onClick={() => select('cycle', 'yearly')}>Theo năm</button>
+    </div>
+    {loading && <p role="status" className="plans-message">Đang tải các gói…</p>}
+    {error && <section role="alert" className="plans-message"><h2>Chưa tải được gói nâng cấp</h2><p>{error}</p><button className="plans-secondary" onClick={retry}>Thử lại</button></section>}
+    <div className="plans-grid">
+      {!business && <article className="plans-card"><span className="plan-badge">Bắt đầu tại đây</span><h2>Miễn phí</h2><p>Khám phá ký hiệu mỗi ngày.</p><p className="plan-price">0 ₫<small> / không giới hạn thời hạn</small></p><Link className="plans-secondary" to="/home">Tiếp tục miễn phí</Link>
+        <ul className="plans-benefits">{['Tra từ điển ký hiệu', 'Xem video và motion có sẵn', 'Học các chủ đề miễn phí'].map(item => <li key={item}><Check size={17} aria-hidden="true" />{item}</li>)}</ul>
+      </article>}
+      {!loading && !error && matching.map(plan => <article className="plans-card plans-card--featured" key={plan.id}>
+        <span className="plan-badge">{business ? 'Dành cho đội ngũ' : 'Học nhiều hơn'}</span><h2>{displayPlanName(plan)}</h2>
+        <p>{business ? 'Học ký hiệu cùng tổ chức của bạn.' : 'Mở rộng nội dung học và luyện tập.'}</p>
+        <p className="plan-price">{formatPlanPrice(plan)}<small> / {planPeriod(plan)}</small></p>
+        <Link className="plans-primary" to={`/plans/checkout?plan=${encodeURIComponent(plan.id)}`}>{plan.selfServe ? 'Chọn gói' : 'Xem gói hợp đồng'}<ArrowRight size={17} /></Link>
+        <ul className="plans-benefits"><li><Check size={17} aria-hidden="true" />{business ? 'Quyền học dành cho thành viên tổ chức' : 'Thêm chủ đề học và luyện tập'}</li><li><Check size={17} aria-hidden="true" />{plan.seatLimit !== null ? `Tối đa ${plan.seatLimit} học viên` : business ? 'Quy mô theo hợp đồng' : 'Sử dụng trên tài khoản cá nhân'}</li><li><Check size={17} aria-hidden="true" />Không tự động gia hạn</li></ul>
+      </article>)}
+    </div>
+    {!loading && !error && !matching.length && <p className="plans-message" role="status">Chưa có gói {business ? 'doanh nghiệp' : 'cá nhân'} theo {yearly ? 'năm' : 'tháng'}. Bạn có thể chọn thời hạn khác.</p>}
+    <footer className="plans-footer"><Link className="plans-link" to="/settings/organization">Quản lý tổ chức</Link><span>Giá và thời hạn được xác nhận trước khi thanh toán.</span></footer>
   </div></AppScreen>
 }

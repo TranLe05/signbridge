@@ -122,3 +122,28 @@ def test_punctuation_only_text_returns_empty_result(client):
 def test_config_reports_new_features(client):
     f = client.get("/api/v1/config").json()["data"]["features"]
     assert f["textToSign"] is True and f["recognitionFeedback"] is True
+
+def test_accented_toi_does_not_borrow_pronoun_motion(client, db):
+    cat = _cat(db)
+    pronoun = _sign(db, cat, "tôi", key="toi")
+    d = _post(client, "tôi tới").json()["data"]
+    assert [t["status"] for t in d["tokens"]] == ["resolved", "unknown_token"]
+    assert d["tokens"][0]["signId"] == str(pronoun.id)
+    assert d["tokens"][1]["signId"] is None
+    assert len(d["sequence"]) == 1
+    assert _post(client, "toi").json()["data"]["tokens"][0]["matchType"] == "loose"
+
+
+def test_arrival_and_pronoun_keep_distinct_motions(client, db):
+    cat = _cat(db)
+    pronoun = _sign(db, cat, "tôi", key="toi")
+    arrival = _sign(db, cat, "tới", key="toi-arrival")
+    tokens = _post(client, "tôi tới").json()["data"]["tokens"]
+    assert [t["signId"] for t in tokens] == [str(pronoun.id), str(arrival.id)]
+    assert tokens[0]["motion"]["id"] != tokens[1]["motion"]["id"]
+    assert _post(client, "toi").json()["data"]["tokens"][0]["status"] == "unknown_token"
+
+
+def test_other_accented_words_do_not_borrow_different_tones(client, db):
+    _sign(db, _cat(db), "má")
+    assert _post(client, "mã").json()["data"]["tokens"][0]["status"] == "unknown_token"

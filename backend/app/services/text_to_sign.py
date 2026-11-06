@@ -79,7 +79,11 @@ def _lookup(index: Index, phrase: str, region: str | None) -> Match | None:
     key = index.aliases.get(phrase)
     if key is not None:
         return Match("alias", index.by_key.get(key))
-    loose = index.loose.get(strip_accents(phrase))
+    # An explicitly accented word is not an accentless query. In particular,
+    # "tới" must never borrow "tôi" merely because both fold to "toi".
+    if phrase != strip_accents(phrase):
+        return None
+    loose = index.loose.get(phrase)
     if loose and len({normalize(r.word) for r in loose}) == 1:  # "ma" khớp cả "má" lẫn "mã" -> bỏ
         return Match("loose", _pick(loose, region))
     return None
