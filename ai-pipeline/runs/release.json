@@ -8,8 +8,10 @@
     "manifest.csv": "43a878a1d554649ebe7972c579b632906f28ac0e582bcb2fe5189080e45b498f",
     "sign_registry.csv": "eac5f386d2a37cbdcdd9c85a7bd3f0a5c699fbeb36d9977bb56c152b9f549b17",
     "metrics.json": "f55d16c64150c44d5c79741edbe1beb7c08ba2a4b6d8c4ae761cdffa9ee92808",
-    "config.py": "03f0833962ede7003dd7a1a54f85163218260bf9a65b3149022234d7187add7b"
+    "config.py": "03f0833962ede7003dd7a1a54f85163218260bf9a65b3149022234d7187add7b",
+    "weights.bin": "8ac5749259a992b011e2b1effbb973b9375eedb7c7bda1f0606f115229e26d1e",
+    "meta.json": "97646198f41668454554f922b5e4399350e6fccd8de86b772de6259a3980443f"
   },
-  "rollback": "giữ bản release trước trong runs/releases/<modelVersion>/; FE/BE pin theo modelVersion",
-  "created": "2026-10-25"
+  "rollback": "bản sao artifact FE ở runs/releases/bl-logreg-1.0.0+ds-bbd24a7a/ (giữ nguyên khi có release mới); FE/BE pin theo modelVersion",
+  "created": "2026-11-06"
 }

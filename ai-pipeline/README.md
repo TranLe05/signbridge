@@ -10,7 +10,7 @@ cd ai-pipeline
 python -m venv .venv && source .venv/Scripts/activate      # Windows Git Bash; Linux/Mac: .venv/bin/activate
 pip install -r requirements.txt
 export SIGN_DATA_DIR=/duong/dan/toi/thu-muc-video          # mặc định: ../Test (không commit vào git)
-python -m signtext all                                     # registry → landmarks → quality → train → release → bench
+python -m signtext all                                     # registry → landmarks → quality → train → export-web → release → bench
 python -m signtext phrase                                  # demo ghép câu controlled (B3/B4/B5)
 python -m pytest tests -v                                  # kiểm tra từng task
 ```
@@ -31,6 +31,7 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 | `signtext/inference.py` | B0/B1: `RecognitionAdapter` (cửa sổ trượt, state, smoothing, dedup, reject rate) |
 | `signtext/bench.py` | B0: đo FPS + latency preprocess/inference/end-to-end |
 | `signtext/export_web.py` | C1: xuất trọng số sang `android-app/public/models/signtext` + fixture kiểm tra khớp Python↔TypeScript |
+| `signtext/eval_independent.py` | C03: đánh giá trên clip độc lập (`python -m signtext eval-independent <thư-mục>`, cần `labels.csv`) |
 | `signtext/segment.py` `phrase_demo.py` | B3: POC tách sign liên tiếp (controlled-domain) |
 | `signtext/normalizer.py` `simplify_map.csv` | B4/B5: tokens → câu chuẩn, chuẩn ↔ dễ hiểu (baseline, cần SME review) |
 | `contract/recognition_result.schema.json` | C0: contract FE/BE (DRAFT, chờ review) |
@@ -44,3 +45,29 @@ Lần đầu `landmarks` tự tải `holistic_landmarker.task` (MediaPipe, ~tens
 - Chưa có test set độc lập (task A4 cần quay thêm) → ngưỡng `CONF_*`, `IDLE_MOTION` trong `config.py` chưa khóa.
 - Đã chạy trên trình duyệt (android-app, nguồn video thử) nhưng chưa kiểm thử webcam thật và thiết bị Android; chưa có C3.
 - `simplify_map.csv` chưa được SME review.
+
+## Release, rollback, regression (C04)
+
+- Model đang pin: `bl-logreg-1.0.0+ds-bbd24a7a`, preprocessing `pp1`, T=32 (xem `runs/release.json`).
+- `release.json` có SHA-256 của joblib, manifest, registry, metrics, config **và của `weights.bin` + `meta.json` mà app tải**. `meta.json` còn có `weightsSha256`; FE (`engine/model.ts`) từ chối model nếu hash lệch, lúc đó màn Camera báo "Chưa tải được mô hình" thay vì chạy sai.
+- Rollback: `runs/releases/<modelVersion>/` giữ `weights.bin`, `meta.json`, `release.json` của từng bản. Quay lại = copy 2 file về `android-app/public/models/signtext/`, build lại. Không xóa thư mục của bản cũ khi ra bản mới.
+- Quyền riêng tư: nhận diện chạy hoàn toàn trên thiết bị; FE không ghi/tải video thô lên (không có `MediaRecorder`/upload trong `android-app/src`).
+
+Regression checklist sau mỗi lần đổi model/preprocess/config:
+
+1. `python -m pytest tests -v` (ai-pipeline) — gồm `test_release_pins_web_artifacts`.
+2. `python -m signtext export-web && python -m signtext release`; kiểm `git diff` chỉ đổi artifact dự kiến.
+3. `cd ../android-app && npm test && npm run lint && npm run build` — gồm test hash `weights.bin` và khớp Python↔TypeScript.
+4. Mở Camera bằng video thử: ra đúng sign mẫu (xem `evidence/C1_browser_run.txt`); bỏ `weights.bin` hoặc sửa 1 byte thì phải báo lỗi tải model.
+5. Bump `modelVersion`/`preprocessingVersion` nếu đổi dữ liệu/feature; ghi vào changelog dưới đây.
+
+### Changelog
+
+- 2026-11-06: `release.json` băm thêm `weights.bin`/`meta.json`; `meta.json` thêm `weightsSha256`; FE kiểm hash khi tải; thêm bản rollback `runs/releases/`; `export-web` nằm trong `all` trước `release`. Model/preprocess không đổi.
+- 2026-10-25: `bl-logreg-1.0.0+ds-bbd24a7a` — baseline LogReg trên 148 video/131 sign, chưa có test độc lập.
+
+## Đánh giá độc lập (C03)
+
+Chưa chạy được vì chưa có clip độc lập (cần người ký + camera): task vẫn BLOCKED. Khi có clip: tạo thư mục có `labels.csv`
+(`filename,sign_name,signer,camera,background`), chạy `python -m signtext eval-independent <thư-mục>`, rồi dùng `runs/independent_eval.json`
+(top-1, top-3, tỉ lệ unknown/low-confidence, theo sign và signer, FPS/latency) để chọn ngưỡng `CONF_*`. Lệnh từ chối clip trùng tên với tập train.
