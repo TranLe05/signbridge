@@ -296,6 +296,8 @@ async function requestLearning<T>(
     }
 
     if (response.status === 403) {
+      const body = await response.json().catch(() => null)
+      if (body?.error?.code === 'PRO_REQUIRED') throw new LearningProRequiredError()
       throw new Error(
         'Tài khoản không có quyền thực hiện thao tác này.',
       )
@@ -364,6 +366,7 @@ async function requestLearning<T>(
 export function fetchLearningDeck(
   limit = 10,
   signal?: AbortSignal,
+  category?: string,
 ): Promise<ApiLearningQuestion[]> {
   if (
     !Number.isInteger(limit) ||
@@ -376,7 +379,7 @@ export function fetchLearningDeck(
   }
 
   return requestLearning(
-    `/learning/deck?limit=${limit}`,
+    `/learning/deck?limit=${limit}${category ? `&category=${encodeURIComponent(category)}` : ''}`,
     (value): value is ApiLearningQuestion[] =>
       Array.isArray(value) &&
       value.every(isQuestion),
@@ -456,4 +459,30 @@ export function fetchLearningProgress(
     isProgress,
     { signal },
   )
+}
+
+export interface LearningTopic { slug: string; name: string; totalCards: number; canPractice: boolean }
+export function fetchLearningTopics(signal?: AbortSignal): Promise<LearningTopic[]> {
+  return requestLearning('/learning/topics', (value): value is LearningTopic[] =>
+    Array.isArray(value) && value.every(item => isRecord(item) && hasString(item.slug)
+      && hasString(item.name) && isNonnegativeNumber(item.totalCards) && typeof item.canPractice === 'boolean'), { signal })
+}
+
+export interface SentenceTopic { domain: string; topic: string; total: number }
+export interface SentenceLesson { text: string; gloss: string | null; kind: string }
+export function fetchSentenceTopics(signal: AbortSignal) {
+  return requestLearning('/learning/sentence-topics', (value): value is SentenceTopic[] =>
+    Array.isArray(value) && value.every(row => isRecord(row) && hasString(row.domain) && hasString(row.topic)
+      && isNonnegativeNumber(row.total)), { signal })
+}
+export function fetchSentenceLessons(topic: SentenceTopic, page: number, signal: AbortSignal) {
+  return requestLearning(`/learning/sentences?domain=${encodeURIComponent(topic.domain)}&topic=${encodeURIComponent(topic.topic)}&page=${page}`,
+    (value): value is { total: number; page: number; pageSize: number; items: SentenceLesson[] } =>
+      isRecord(value) && isNonnegativeNumber(value.total) && isNonnegativeNumber(value.page) && value.pageSize === 10
+      && Array.isArray(value.items) && value.items.every(row => isRecord(row) && hasString(row.text)
+        && hasString(row.kind) && (row.gloss === null || hasString(row.gloss))), { signal })
+}
+
+export class LearningProRequiredError extends Error {
+  constructor() { super('Chủ đề này cần quyền Pro. Bạn có thể chọn chủ đề miễn phí hoặc xem gói sử dụng.'); this.name = 'LearningProRequiredError' }
 }

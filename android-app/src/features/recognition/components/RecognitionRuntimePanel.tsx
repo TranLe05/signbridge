@@ -69,6 +69,7 @@ export function RecognitionRuntimePanel({
   const [snapshot, setSnapshot] =
     useState<RecognitionSnapshot | null>(null)
   const [error, setError] = useState('')
+  const [accepted, setAccepted] = useState<RecognitionSnapshot | null>(null)
 
   const runtimeRef = useRef<ActiveRuntime | null>(null)
 
@@ -88,6 +89,7 @@ export function RecognitionRuntimePanel({
 
     setPhase('idle')
     setSnapshot(null)
+    setAccepted(null)
     setError('')
   }
 
@@ -121,6 +123,7 @@ export function RecognitionRuntimePanel({
     runtimeRef.current = runtime
     setPhase('starting')
     setSnapshot(null)
+    setAccepted(null)
     setError('')
 
     function isCurrent(): boolean {
@@ -162,6 +165,7 @@ export function RecognitionRuntimePanel({
             }
 
             setSnapshot(nextSnapshot)
+            if (nextSnapshot.state === 'recognized') setAccepted(nextSnapshot)
           } catch {
             fail('Không đọc được dữ liệu nhận diện. Vui lòng thử lại.')
           }
@@ -195,10 +199,11 @@ export function RecognitionRuntimePanel({
   }
 
   function viewResult() {
-    if (!snapshot) return
+    const resultToView = accepted ?? snapshot
+    if (!resultToView) return
 
     try {
-      const resultSnapshot = parseRecognitionSnapshot(snapshot)
+      const resultSnapshot = parseRecognitionSnapshot(resultToView)
 
       stopRecognition()
 
@@ -224,10 +229,10 @@ export function RecognitionRuntimePanel({
             : 'Chưa bắt đầu nhận diện.'
 
   const recognizedResult =
-    snapshot?.state === 'recognized' ? snapshot.result : null
+    accepted?.result ?? (snapshot?.state === 'recognized' ? snapshot.result : null)
 
   const canViewResult =
-    snapshot !== null &&
+    accepted !== null || snapshot !== null &&
     (
       snapshot.state === 'recognized' ||
       snapshot.state === 'low_confidence' ||

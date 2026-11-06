@@ -2,6 +2,7 @@ import { loadCatalogVideos, findCatalogVideo } from '../dictionary/catalog-video
 
 import {
   fetchLearningDeck,
+  fetchLearningTopics,
   fetchLearningProgress,
 } from './learning.api'
 
@@ -17,7 +18,7 @@ const DEFAULT_DECK_TITLE = 'Ôn tập tất cả ký hiệu'
 
 export const learningBackendAdapter: LearningAdapter = {
   async getOverview(signal: AbortSignal): Promise<LearningOverview> {
-    const progress = await fetchLearningProgress(100, signal)
+    const [progress, topics] = await Promise.all([fetchLearningProgress(100, signal), fetchLearningTopics(signal)])
 
     const {
       totalSigns,
@@ -34,6 +35,8 @@ export const learningBackendAdapter: LearningAdapter = {
           totalCards: totalSigns,
           canPractice: totalSigns > 0,
         },
+        ...topics.map(topic => ({ id: `topic:${topic.slug}`, title: topic.canPractice ? topic.name : `${topic.name} · Pro`, categoryName: topic.name,
+          totalCards: topic.totalCards, canPractice: topic.canPractice && topic.totalCards > 0 })),
       ],
       progress: {
         learned: studiedSigns,
@@ -52,11 +55,12 @@ export const learningBackendAdapter: LearningAdapter = {
     deckId: string,
     signal: AbortSignal,
   ): Promise<LearningPractice> {
-    if (deckId !== DEFAULT_DECK_ID) {
+    const category = deckId.startsWith('topic:') ? deckId.slice(6) : undefined
+    if (deckId !== DEFAULT_DECK_ID && !category) {
       throw new Error('Bộ thẻ không hợp lệ.')
     }
 
-    const data = await fetchLearningDeck(10, signal)
+    const data = await fetchLearningDeck(10, signal, category)
 
     const videos = data.some(item => item.video) ? await loadCatalogVideos(signal) : []
     for (const item of data) {
@@ -90,8 +94,8 @@ export const learningBackendAdapter: LearningAdapter = {
 
     return {
       id: crypto.randomUUID(),
-      deckId: DEFAULT_DECK_ID,
-      deckTitle: DEFAULT_DECK_TITLE,
+      deckId,
+      deckTitle: category ? 'Học theo chủ đề' : DEFAULT_DECK_TITLE,
       questions,
     }
   },

@@ -251,6 +251,12 @@ export function FlashcardHomePage() {
                   </p>
                 )}
 
+                {canStart && selectedDeck && <Link className="flashcard-primary-action"
+                  to={`/flashcards/study?deckId=${encodeURIComponent(selectedDeck.id)}`}>
+                  <span>Học từ vựng theo chủ đề</span><ChevronRight size={17} />
+                </Link>}
+                <Link className="flashcard-overview-item" to="/flashcards/sentences">Học câu mẫu theo chủ đề<ChevronRight size={17} /></Link>
+
                 {canStart && selectedDeck ? (
                   <Link
                     className="flashcard-primary-action"
@@ -259,7 +265,7 @@ export function FlashcardHomePage() {
                       encodeURIComponent(selectedDeck.id)
                     }
                   >
-                    <span>Bắt đầu ôn tập</span>
+                    <span>Luyện tập nhận biết</span>
                     <ChevronRight size={17} />
                   </Link>
                 ) : (
@@ -285,12 +291,14 @@ export function FlashcardHomePage() {
                         lineHeight: 1.7,
                       }}
                     >
-                      Bộ thẻ này chưa sẵn sàng để luyện tập.
+                      Bộ thẻ này chưa có nội dung phù hợp hoặc cần quyền Pro.
                     </p>
                   </>
                 )}
               </section>
             )}
+
+            <Link className="plans-link" to="/plans">Xem gói và quyền học theo chủ đề</Link>
 
             <section
               className="flashcard-progress-section"

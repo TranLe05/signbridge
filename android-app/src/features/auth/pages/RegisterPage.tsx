@@ -19,6 +19,8 @@ export function RegisterPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [accountType, setAccountType] = useState<'personal' | 'business'>('personal')
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly')
 
   const [errors, setErrors] = useState<RegisterErrors>({})
   const [formError, setFormError] = useState('')
@@ -128,7 +130,7 @@ export function RegisterPage() {
       // Neu da co tai khoan Google, Backend dang nhap.
       await loginWithGoogle(idToken)
 
-      navigate('/home', { replace: true })
+      navigate(`/plans?type=${accountType}&cycle=${billingCycle}`, { replace: true })
     } catch (error) {
       setFormError(
         error instanceof Error
@@ -167,8 +169,9 @@ export function RegisterPage() {
           <Link
             className="primary-button"
             to="/login"
+            state={{ from: `/plans?type=${accountType}&cycle=${billingCycle}` }}
           >
-            Đến trang đăng nhập
+            Đăng nhập để xem gói đã chọn
           </Link>
         </div>
       ) : (
@@ -178,6 +181,20 @@ export function RegisterPage() {
           noValidate
           aria-busy={isSubmitting}
         >
+          <fieldset className="registration-plan" disabled={isSubmitting}>
+            <legend>Chọn gói sử dụng</legend>
+            <label htmlFor="account-type">Loại tài khoản</label>
+            <select id="account-type" value={accountType} onChange={event => setAccountType(event.target.value as 'personal' | 'business')}>
+              <option value="personal">Cá nhân</option><option value="business">Doanh nghiệp</option>
+            </select>
+            <label htmlFor="billing-cycle">Chu kỳ</label>
+            <select id="billing-cycle" value={billingCycle} onChange={event => setBillingCycle(event.target.value as 'monthly' | 'yearly')}>
+              <option value="monthly">Theo tháng</option><option value="yearly">Theo năm</option>
+            </select>
+            {accountType === 'personal' && billingCycle === 'yearly' && <small>Gói cá nhân theo năm chưa có trên hệ thống. Bạn có thể xem các gói hiện có sau đăng nhập.</small>}
+            <small>Lựa chọn này dùng để mở trang gói sau đăng nhập. Đăng ký tài khoản không thu tiền.</small>
+          </fieldset>
+
           {/* Ho va ten */}
           <div className="form-field">
             <label htmlFor="register-name">

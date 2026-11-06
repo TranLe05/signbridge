@@ -69,7 +69,9 @@ def apply_table_rules(source: str) -> str | None:
         gloss = _quantity(text)
         return gloss[:1].upper() + gloss[1:] if gloss != text else None
     subject, verb, obj = found
-    if any(re.search(rf'(?:^| ){re.escape(v)}(?: |$)', obj, re.I) for v in VERBS):
+    # Predicate words inside known compound nouns are not another clause.
+    object_predicates = re.sub(r'(?i)\b(trường học|học sinh|sinh viên|bài học|sách học|phòng khám|nhà ở)\b', 'DANH_TU', obj)
+    if any(re.search(rf'(?:^| ){re.escape(v)}(?: |$)', object_predicates, re.I) for v in VERBS):
         return None
     negative = ''
     neg = re.search(rf'(?:^|\s)({_NEGATIVE})$', subject, re.I)

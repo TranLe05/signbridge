@@ -6,12 +6,13 @@ export interface EntitlementGrant {
 export interface EntitlementSummary {
   // Quyền hiện tại do máy chủ xác định.
   accessLevel: 'free' | 'pro' | null
-  planLabel: 'Free' | 'Reward Pro' | 'Pro'
+  planLabel: 'Free' | 'Reward Pro' | 'Pro' | 'Organization Pro'
   paidProSupported: boolean
 
   // Giữ riêng hai nguồn quyền, không tự tính stacking.
   paidPro: EntitlementGrant | null
   rewardPro: EntitlementGrant | null
+  organizationPro?: EntitlementGrant | null
 
   contributionPoints: number | null
 }
@@ -70,10 +71,11 @@ function isSummary(value: unknown): value is EntitlementSummary {
       value.accessLevel === 'free' ||
       value.accessLevel === 'pro'
     ) &&
-    (value.planLabel === 'Free' || value.planLabel === 'Reward Pro' || value.planLabel === 'Pro') &&
+    (value.planLabel === 'Free' || value.planLabel === 'Reward Pro' || value.planLabel === 'Pro' || value.planLabel === 'Organization Pro') &&
     typeof value.paidProSupported === 'boolean' &&
     (value.paidPro === null || isGrant(value.paidPro)) &&
     (value.rewardPro === null || isGrant(value.rewardPro)) &&
+    (value.organizationPro === undefined || value.organizationPro === null || isGrant(value.organizationPro)) &&
     (
       value.contributionPoints === null ||
       (
@@ -117,6 +119,7 @@ export function parseEntitlementSummary(value: unknown): EntitlementSummary {
     paidProSupported: value.paidProSupported,
     paidPro: value.paidPro ? { ...value.paidPro } : null,
     rewardPro: value.rewardPro ? { ...value.rewardPro } : null,
+    ...(value.organizationPro !== undefined ? { organizationPro: value.organizationPro ? { ...value.organizationPro } : null } : {}),
     contributionPoints: value.contributionPoints,
   }
 }

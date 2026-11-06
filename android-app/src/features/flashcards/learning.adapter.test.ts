@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { learningBackendAdapter } from './learning.adapter'
-import { fetchLearningDeck } from './learning.api'
+import { fetchLearningDeck, fetchLearningProgress, fetchLearningTopics } from './learning.api'
 import { loadCatalogVideos } from '../dictionary/catalog-video.service'
 
-vi.mock('./learning.api', () => ({ fetchLearningDeck: vi.fn(), fetchLearningProgress: vi.fn() }))
+vi.mock('./learning.api', () => ({ fetchLearningDeck: vi.fn(), fetchLearningProgress: vi.fn(), fetchLearningTopics: vi.fn() }))
 vi.mock('../dictionary/catalog-video.service', async importOriginal => ({
   ...await importOriginal<typeof import('../dictionary/catalog-video.service')>(),
   loadCatalogVideos: vi.fn(),
@@ -38,4 +38,23 @@ describe('Dictionary-backed Flashcards', () => {
     vi.mocked(loadCatalogVideos).mockResolvedValue([{ ...video, signId: 'old-id' }])
     await expect(learningBackendAdapter.getPractice!('all', new AbortController().signal)).rejects.toThrow('khớp')
   })
+})
+
+
+it('loads category decks with server-provided playable counts', async () => {
+  vi.mocked(fetchLearningTopics).mockResolvedValue([{ slug: 'school', name: 'Trường học', totalCards: 2, canPractice: true }])
+  vi.mocked(fetchLearningProgress).mockResolvedValue({ summary: { totalSigns: 10, studiedSigns: 3, rememberedSigns: 1, correctAnswers: 3, incorrectAnswers: 2 }, items: [] })
+  const overview = await learningBackendAdapter.getOverview(new AbortController().signal)
+  expect(overview.decks.find(deck => deck.id === 'topic:school')).toMatchObject({ title: 'Trường học', totalCards: 2, canPractice: true })
+  vi.mocked(fetchLearningDeck).mockResolvedValue([])
+  await learningBackendAdapter.getPractice!('topic:school', new AbortController().signal)
+  expect(fetchLearningDeck).toHaveBeenCalledWith(10, expect.any(AbortSignal), 'school')
+})
+
+
+it('keeps upstream Pro categories locked for a free account', async () => {
+  vi.mocked(fetchLearningTopics).mockResolvedValue([{ slug: 'advanced', name: 'Nâng cao', totalCards: 0, canPractice: false }])
+  vi.mocked(fetchLearningProgress).mockResolvedValue({ summary: { totalSigns: 0, studiedSigns: 0, rememberedSigns: 0, correctAnswers: 0, incorrectAnswers: 0 }, items: [] })
+  const overview = await learningBackendAdapter.getOverview(new AbortController().signal)
+  expect(overview.decks.find(deck => deck.id === 'topic:advanced')).toMatchObject({ title: 'Nâng cao · Pro', canPractice: false })
 })
