@@ -23,10 +23,15 @@ describe('current BE payment contract — FE consumer only', () => {
     expect(parseSubscriptionPlans(plans)[2].selfServe).toBe(false)
     expect(() => parseSubscriptionPlans([{ id: 'personal_yearly', accountType: 'personal', available: true }])).toThrow()
   })
-  it('treats only the organization 404 as no membership; surfaces a server failure', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(reply(null, 404)).mockResolvedValueOnce(reply(null, 500))
+  it('treats only explicit no-membership as no organization; surfaces server failure', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'You do not belong to any organization' } }), { status: 404 })).mockResolvedValueOnce(reply(null, 500))
     expect(await getMyOrganization(signal())).toBeNull()
     await expect(getMyOrganization(signal())).rejects.toThrow('500')
+  })
+  it('does not offer organization creation when the old BE lacks the route', async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Not Found' } }), { status: 404 }))
+    await expect(getMyOrganization(signal())).rejects.toThrow('chưa sẵn sàng')
+    await expect(getSubscriptionPlans(signal())).rejects.toThrow('chưa sẵn sàng')
   })
   it('sends organizationId only for the selected organization checkout', async () => {
     vi.mocked(fetch).mockImplementation(async () => reply({ paymentUrl: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html', orderId: 'ORDtest' }))

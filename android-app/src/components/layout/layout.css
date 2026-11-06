@@ -38,6 +38,8 @@
   );
 }
 
+.app-screen--wide { width: min(100%, 1040px); }
+
 .bottom-navigation {
   min-height: calc(
     74px + env(safe-area-inset-bottom, 0px)

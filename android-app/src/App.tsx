@@ -1,3 +1,6 @@
+import { PlanCheckoutPage } from './features/settings/pages/PlanCheckoutPage'
+import { SubscriptionSettingsPage } from './features/settings/pages/SubscriptionSettingsPage'
+import { OrganizationSettingsPage } from './features/settings/pages/OrganizationSettingsPage'
 import { PaymentResultPage } from './features/settings/pages/PaymentResultPage'
 import { TopicStudyPage } from './features/flashcards/pages/TopicStudyPage'
 import { SentenceStudyPage } from './features/flashcards/pages/SentenceStudyPage'
@@ -128,6 +131,10 @@ export default function App() {
             path="/settings/about"
             element={<AboutSettingsPage />}
           />
+
+          <Route path="/plans/checkout" element={<PlanCheckoutPage />} />
+          <Route path="/settings/subscription" element={<SubscriptionSettingsPage />} />
+          <Route path="/settings/organization" element={<OrganizationSettingsPage />} />
 
           <Route path="/payment-result" element={<PaymentResultPage />} />
 

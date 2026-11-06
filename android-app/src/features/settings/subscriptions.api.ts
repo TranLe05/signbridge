@@ -27,7 +27,19 @@ async function request<T>(path: string, method = 'GET', body?: unknown, signal?:
     response = await send()
   }
   if (response.status === 401) throw new AuthExpiredError()
-  if (response.status === 404 && allowNotFound) return null as T
+  if (response.status === 404) {
+    // The BE deliberately uses 404 for no membership. A generic route 404
+    // means the organization API has not been deployed, not an empty account.
+    if (allowNotFound) {
+      const error: unknown = await response.clone().json().catch(() => null)
+      if (error && typeof error === 'object' && 'error' in error) {
+        const detail = error.error
+        if (detail && typeof detail === 'object' && 'message' in detail
+          && detail.message === 'You do not belong to any organization') return null as T
+      }
+    }
+    throw new Error('Dịch vụ gói này chưa sẵn sàng. Vui lòng quay lại sau.')
+  }
   if (response.status === 403) throw new Error('Bạn không có quyền thực hiện thao tác này, hoặc gói được bán qua hợp đồng.')
   if (response.status === 409) throw new Error('Tổ chức đã tồn tại hoặc gói thí điểm đã được sử dụng. Hãy tải lại để kiểm tra.')
   if (response.status === 422) throw new Error('Thông tin gói hoặc tổ chức chưa hợp lệ. Vui lòng kiểm tra lại.')

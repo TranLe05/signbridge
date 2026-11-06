@@ -156,7 +156,18 @@ export function parseTextToSignResponse(
 
   return {
     sourceText: requestedText,
-    sequence: tokens,
+    // Older deployed APIs may resolve accented homographs through a loose
+    // match. Keep the token visible, but never play another word's motion.
+    sequence: tokens.map(token => {
+      if (!token.signName) return token
+      const key = (text: string) => text.normalize('NFC').toLocaleLowerCase('vi-VN').trim()
+      const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+      const source = key(token.token), target = key(token.signName)
+      if (source !== fold(source) && source !== target && fold(source) === fold(target)) {
+        return { ...token, status: 'unknown_token' as const, signId: null, signName: null, motionIds: [] }
+      }
+      return token
+    }),
   }
 }
 
