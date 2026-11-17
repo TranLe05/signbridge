@@ -1,6 +1,8 @@
 # SignBridge
 
-[Mở ứng dụng đã triển khai](https://app.signbridge.id.vn/home) · [English](README.md)
+**Ứng dụng đã triển khai:** <https://app.signbridge.id.vn/home>
+
+[English](README.md)
 
 SignBridge giúp người Điếc và người nghe học, luyện tập ngôn ngữ ký hiệu Việt Nam (VSL). Người học có thể tra một ký hiệu, ôn từ theo chủ đề rồi thực hành ký hiệu được hỗ trợ trước camera điện thoại. Nhóm khai thác dữ liệu ký hiệu từ **CLB Khiếm thính SOL** và phối hợp với CLB để đối chiếu cách gọi, động tác và trải nghiệm sử dụng.
 
