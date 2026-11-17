@@ -1,6 +1,8 @@
 # SignBridge
 
-[Open the deployed app](https://app.signbridge.id.vn/home) · [Tiếng Việt](README.vi.md)
+**Live demo:** <https://app.signbridge.id.vn/home>
+
+[Tiếng Việt](README.vi.md)
 
 SignBridge helps Deaf and hearing people learn and practise Vietnamese Sign Language (VSL). A learner can look up a sign, study vocabulary by topic and try a supported sign in front of a phone camera. The project draws on signing data from **CLB Khiếm thính SOL**, a Deaf community club that contributed language and community expertise.
 
