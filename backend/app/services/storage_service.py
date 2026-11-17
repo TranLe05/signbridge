@@ -18,9 +18,9 @@ def _build(endpoint_url: str):
         aws_access_key_id=settings.S3_ACCESS_KEY or None,
         aws_secret_access_key=settings.S3_SECRET_KEY or None,
         region_name=settings.S3_REGION,
+        # Đã loại bỏ 'addressing_style' để R2 tự động điều chỉnh linh hoạt
         config=Config(
             signature_version="s3v4",
-            s3={"addressing_style": "path"},
             connect_timeout=3,
             read_timeout=10,
             retries={"max_attempts": 2, "mode": "standard"},
@@ -35,20 +35,22 @@ def _internal_client():
 
 @lru_cache
 def _signing_client():
-    return _build(settings.S3_PUBLIC_ENDPOINT_URL or settings.S3_ENDPOINT_URL)
+    # Sử dụng Endpoint cơ bản để tạo chữ ký tránh lỗi tên miền lệch (Mismatched Domain)
+    return _build(settings.S3_ENDPOINT_URL)
 
 
 def _client():
-    return _internal_client()   
+    return _internal_client()
 
 
 def presign_put(key: str, content_type: str, ttl_seconds: int) -> str:
     try:
-        return _signing_client().generate_presigned_url(
+        url = _signing_client().generate_presigned_url(
             "put_object",
             Params={"Bucket": settings.S3_BUCKET, "Key": key, "ContentType": content_type},
             ExpiresIn=ttl_seconds,
         )
+        return url
     except (BotoCoreError, ClientError) as exc:
         logger.error("presign failed: %s", type(exc).__name__)
         raise AppError(503, ErrorCode.SERVICE_UNAVAILABLE, "Storage service is not available") from exc
@@ -101,7 +103,7 @@ def asset_url(key: str | None) -> str | None:
     không làm hỏng cả API danh mục từ vựng."""
     if not key:
         return None
-    if "://" in key:  # mock://... hoặc URL tuyệt đối: giữ nguyên
+    if "://" in key:  
         return key
     if key.startswith('motions/jobs/'):
         # User-derived assets remain private even when legacy curated assets use
@@ -115,9 +117,7 @@ def asset_url(key: str | None) -> str | None:
     if base:
         return f"{base}/{key}"
     try:
-        return presign_get(key, settings.ASSET_URL_TTL_SECONDS)
+        return presign_get(key, getattr(settings, "ASSET_URL_TTL_SECONDS", 600))
     except Exception:
         logger.warning("could not build asset url")
         return None
-
-    

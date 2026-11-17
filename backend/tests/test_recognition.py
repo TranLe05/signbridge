@@ -53,3 +53,38 @@ def test_invalid_payloads_are_422(client, make_user):
 def test_unknown_predicted_sign_is_404(client, make_user):
     _, h = make_user()
     assert client.post(URL, json=_body(predictedSignId=str(uuid.uuid4())), headers=h).status_code == 404
+
+
+
+def test_feedback_auto_resolves_predicted_sign_id_from_label(client, db, make_user):
+    """Kiểm tra khi FE gửi lên label tiếng Việt, backend tự động map sang predicted_sign_id trong DB."""
+    user, h = make_user()
+    
+    # 1. Tạo sẵn một Sign trong DB với word="xin chào" và region="south"
+    from app.models.catalog import Sign, SignCategory
+    cat = SignCategory(slug="test-cat", name="Test Category")
+    db.add(cat)
+    db.commit()
+    
+    sign = Sign(key="xin_chao_test", word="xin chào", gloss="XIN CHÀO", category_id=cat.id, region="south")
+    db.add(sign)
+    db.commit()
+
+    # 2. Gửi request feedback nhưng KHÔNG truyền predictedSignId, chỉ truyền label="xin chào"
+    body = {
+        "predictionId": "pred-auto-1",
+        "label": "xin chào",
+        "confidence": 0.95,
+        "isCorrect": True,
+        "modelVersion": "m1",
+        "preprocessingVersion": "pre1"
+    }
+    r = client.post(URL, json=body, headers=h)
+    assert r.status_code == 201
+    assert r.json()["data"]["created"] is True
+
+    # 3. Kiểm tra trong DB xem predicted_sign_id đã được tự động gán đúng với UUID của sign vừa tạo chưa
+    from app.models.recognition import RecognitionFeedback
+    row = db.scalar(select(RecognitionFeedback).where(RecognitionFeedback.prediction_id == "pred-auto-1"))
+    assert row is not None
+    assert row.predicted_sign_id == sign.id
