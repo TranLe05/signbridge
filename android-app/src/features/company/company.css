@@ -1,0 +1,48 @@
+.company-web { display:grid; grid-template-columns: minmax(200px, 15rem) minmax(0, 1fr); min-height:100dvh; background:var(--canvas); }
+.company-web aside { display:flex; flex-direction:column; gap:24px; padding:28px 18px; border-right:1px solid var(--border); background:var(--surface); }
+.company-brand { font-size:22px; font-weight:750; color:var(--dark); letter-spacing:-.04em; }
+.company-org { display:flex; gap:10px; align-items:center; padding:13px; border:1px solid var(--border); border-radius:12px; overflow-wrap:anywhere; }
+.company-web aside nav { display:grid; gap:4px; }
+.company-web nav a, .company-back { display:flex; align-items:center; gap:10px; padding:12px; border-radius:8px; }
+.company-web nav a.active { background:#e1f7f1; color:var(--primary); font-weight:650; }
+.company-back { margin-top:auto; color:var(--muted); }
+.company-web main { min-width:0; }
+.company-web main > header { padding:20px clamp(20px,4vw,64px); background:var(--surface); border-bottom:1px solid var(--border); color:var(--muted); font-size:14px; }
+.company-web header span { margin:0 8px; }
+.company-content { max-width:1480px; margin:auto; padding:clamp(20px,4vw,64px); }
+.company-title, .company-web dialog footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+.company-title h1 { margin:0; font-size:clamp(28px,3vw,42px); color:var(--dark); letter-spacing:-.035em; }
+.company-title p, .company-note, .company-card small, .company-web dialog p { color:var(--muted); }
+.company-title p { margin:6px 0 20px; }
+.company-note { font-size:14px; }
+.company-web button, .company-state button { min-height:42px; padding:8px 15px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--dark); }
+.company-web button:disabled { opacity:.55; cursor:default; }
+.company-web .company-primary, .company-switch button[aria-pressed=true] { color:white; background:var(--primary); border-color:var(--primary); }
+.company-switch { display:flex; gap:4px; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+.company-switch button { border:0; }
+.company-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.company-card { display:grid; align-content:start; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; }
+.company-card strong { color:var(--dark); font-size:32px; }
+.company-content h2 { margin:32px 0 14px; font-size:21px; }
+.company-table { overflow-x:auto; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.company-web table { width:100%; border-collapse:collapse; font-size:14px; }
+.company-web th, .company-web td { padding:16px; text-align:left; border-bottom:1px solid var(--border); }
+.company-web thead { background:var(--canvas); color:var(--muted); }
+.company-web tbody tr:last-child > * { border:0; }
+.company-web progress { width:clamp(40px,5vw,90px); accent-color:var(--primary); }
+.company-web dialog { width:min(460px,92vw); padding:24px; color:var(--dark); border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+.company-web dialog h2 { margin:0; }
+.company-web dialog::backdrop { background:rgba(10,30,28,.42); }
+.company-web dialog label { display:grid; gap:8px; font-weight:600; }
+.company-web dialog input { width:100%; padding:12px; border:1px solid var(--border); border-radius:8px; }
+.company-web dialog footer { justify-content:flex-end; margin-top:22px; }
+.company-state { max-width:680px; padding:40px; margin:auto; }
+.company-state a { color:var(--primary); }
+@media(max-width:760px) {
+  .company-web { grid-template-columns:minmax(0,1fr); }
+  .company-web aside { padding:12px 16px; flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px; border:0; border-bottom:1px solid var(--border); }
+  .company-web aside nav { display:flex; }
+  .company-back { margin:0; }
+  .company-org { display:none; }
+  .company-metrics { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }
+}
