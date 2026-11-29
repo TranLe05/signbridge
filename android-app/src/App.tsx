@@ -55,6 +55,7 @@ import { TextToSignFlowLayout } from './features/text-to-sign/pages/TextToSignFl
 import { TextToSignResultPage } from './features/text-to-sign/pages/TextToSignResultPage'
 import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInputPage'
 
+import { CompanyPortal } from './features/company/CompanyPortal'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
 const MotionSamplePage = lazy(async () => {
@@ -146,6 +147,8 @@ export default function App() {
           <Route path="/admin/motions" element={<StaffRoute><AdminMotionPage /></StaffRoute>} />
           <Route path="/plans/checkout" element={<PlanCheckoutPage />} />
           <Route path="/settings/subscription" element={<SubscriptionSettingsPage />} />
+          <Route path="/company" element={<CompanyPortal />} />
+          <Route path="/company/members" element={<CompanyPortal members />} />
           <Route path="/settings/organization" element={<OrganizationSettingsPage />} />
 
           <Route path="/payment-result" element={<PaymentResultPage />} />
