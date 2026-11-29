@@ -10,6 +10,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -44,5 +45,7 @@ jobs:
         run: alembic upgrade head
       - name: Models and migrations must match
         run: alembic check
+      - name: Collect only
+        run: python -m pytest --collect-only -q
       - name: Tests
         run: python -m pytest -q
