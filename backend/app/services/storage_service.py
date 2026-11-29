@@ -32,11 +32,10 @@ def _build(endpoint_url: str):
 def _internal_client():
     return _build(settings.S3_ENDPOINT_URL)
 
-
 @lru_cache
 def _signing_client():
-    # Sử dụng Endpoint cơ bản để tạo chữ ký tránh lỗi tên miền lệch (Mismatched Domain)
-    return _build(settings.S3_ENDPOINT_URL)
+    endpoint = settings.S3_PUBLIC_ENDPOINT_URL or settings.S3_ENDPOINT_URL
+    return _build(endpoint)
 
 
 def _client():
