@@ -1,4 +1,4 @@
-import { apiRequest } from '../../lib/api-client'
+import { apiRequest, isRecord } from '../../lib/api-client'
 import { ensureAuthSession, AuthExpiredError, recoverAuthSessionAfter401 } from '../auth/auth.service'
 
 export interface SubscriptionPlan {
@@ -94,15 +94,40 @@ export async function getPaymentStatus(orderId: string, signal: AbortSignal): Pr
   return row
 }
 
-export interface OrganizationMember { userId: string; displayName: string | null; email: string; role: string; joinedAt: string }
+export interface OrganizationMember {
+  memberId: string
+  displayName: string | null
+  email: string
+  role: string
+  status: string | null
+}
 export async function joinOrganization(joinCode: string) {
   return apiRequest<{ organizationId: string }>('/organizations/join', { method: 'POST', body: { joinCode: joinCode.trim() } })
 }
 export async function listOrganizationMembers(organizationId: string, signal: AbortSignal): Promise<OrganizationMember[]> {
-  const rows = await apiRequest<OrganizationMember[]>(`/organizations/${encodeURIComponent(organizationId)}/members`, { signal })
-  if (!Array.isArray(rows) || !rows.every(row => row && typeof row.userId === 'string' && typeof row.email === 'string' && typeof row.role === 'string' && (row.displayName === null || typeof row.displayName === 'string') && Number.isFinite(Date.parse(row.joinedAt)))) throw new Error('Danh sách thành viên không hợp lệ.')
-  return rows
+  const rows = await apiRequest<unknown>(`/organizations/${encodeURIComponent(organizationId)}/members`, { signal })
+  if (!Array.isArray(rows)) throw new Error('Danh sách thành viên không hợp lệ.')
+  return rows.map(row => {
+    if (!isRecord(row)) throw new Error('Thông tin thành viên không hợp lệ.')
+    // The legacy endpoint keys both list entries and removal by userId.
+    const memberId = row.memberId ?? row.userId
+    if (typeof memberId !== 'string' || !memberId || typeof row.email !== 'string' ||
+        typeof row.role !== 'string' || !(row.displayName == null || typeof row.displayName === 'string') ||
+        !(row.status == null || typeof row.status === 'string')) {
+      throw new Error('Thông tin thành viên không hợp lệ.')
+    }
+    return { memberId, email: row.email, role: row.role, displayName: row.displayName ?? null, status: row.status ?? null }
+  })
 }
-export async function removeOrganizationMember(organizationId: string, userId: string) {
-  return apiRequest(`/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(userId)}`, { method: 'DELETE' })
+
+export async function inviteOrganizationTeacher(organizationId: string, email: string) {
+  const result = await apiRequest<unknown>(`/organizations/${encodeURIComponent(organizationId)}/teachers/invitations`, {
+    method: 'POST', body: { email },
+  })
+  if (!isRecord(result) || typeof result.memberId !== 'string' || !result.memberId || result.status !== 'invited') {
+    throw new Error('Chưa xác nhận được lời mời. Hãy tải lại danh sách trước khi thử lại.')
+  }
+}
+export async function removeOrganizationMember(organizationId: string, memberId: string) {
+  return apiRequest(`/organizations/${encodeURIComponent(organizationId)}/members/${encodeURIComponent(memberId)}`, { method: 'DELETE' })
 }
