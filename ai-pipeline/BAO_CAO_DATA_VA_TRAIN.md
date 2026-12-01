@@ -99,3 +99,39 @@ Chỉ 2/27 video test có sign trùng tên với visign (cả hai đều sai ở
 
 ## 8. Tái lập
 Script trong `ai-pipeline/experiments/` (chưa commit): `build_train_visign.py`, `leak_check.py`, `gru_aug.py`, `build_project131.py`, `finetune_project131.py`. Chạy trong Colab theo thứ tự đó, sau khi có dữ liệu ở `signbridge_data/`. Đầu ra trên Drive `signbridge_data/unified/`: `visign_mp_pp1.npz`, `metrics.json`, `leak_check.json`, `gru_aug.json`, `finetune_project131.json`, `finetuned_project131.pt`.
+
+## 9. Cập nhật P0 và ĐÍNH CHÍNH (2026-12-01, sau khi trích lại landmark)
+### 9.1 Đính chính lỗi ở mục 2 và các CSV trước
+- Phép gộp tên trước đây **bỏ dấu**, nên cộng chung các sign khác nghĩa. Kiểm tra trực tiếp thư mục visign: "ho" (35 clip) thực ra là **Ho (5 clip) + Họ (30 clip)**; "đau" (36 clip) thực ra là lớp **Đầu**, visign **không có lớp "Đau"**. "Bàn" (69 clip) chủ yếu là lớp `ban` không dấu của KhangCN, có thể là "Bạn" (chưa xác minh).
+- Làm lại có xét thanh điệu (`experiments/sign_coverage.py`, đã ghi đè hai CSV): trong 131 sign dự án, chỉ **6 sign** có ≥20 clip ngoài đáng tin (mệt mỏi, Trường học, Nghe, Chân, Cứu, Bệnh viện), 74 sign có ≥1 clip, 125/131 nằm trong catalog. **Con số "9 sign trùng" và "ho, đau" ở mục 2 là sai.**
+
+### 9.2 Kết quả P0 (trích lại bằng đúng cấu hình app)
+- Extractor khớp app: cùng file `holistic_landmarker.task` (SHA-256 trùng), `HolisticLandmarker` chế độ VIDEO, `frame_feat` trùng `frameFeat` của app. Môi trường: Python 3.14 + mediapipe 1.2.3; test pipeline qua 19/19.
+- Dữ liệu: visign (cục bộ) + KhangCN (1.332 clip, 3,4 GB, Apache-2.0). `dataset_v1`: **2.221 clip dùng được** (sign 1.232 / lớp âm 894 / kiểm tra 95), tầng A hiện có **18 từ** (Tối chỉ 16 clip visign; 5 từ chỉ có ở KhangCN).
+- Cắt đoạn nghỉ theo hiện diện bàn tay **gần như không có tác dụng** (frame TB 39,7 → 38,4) vì MediaPipe vẫn bắt được tay lúc nghỉ → giả thuyết "cắt đoạn nghỉ giảm lệch miền" **không được ủng hộ**.
+- **Lệch miền giữa các nguồn vẫn còn sau khi dùng cùng extractor** (clip sign, sau cắt): cổ tay y 0,57 (visign) so với 0,88 (KhangCN); tay trái hiện diện 0,71 so với 0,92; frame TB 27 so với 44.
+- **Kiểm tra chéo nguồn trên 5 từ có ở cả hai nguồn** (Cảm ơn, Ăn, Xin lỗi, Đi, Uống; logreg): train visign → test KhangCN top-1 **0,07** (thấp hơn ngẫu nhiên 0,20); train KhangCN → test visign **0,32**. Xem tay video (Ăn): cả hai nguồn đều là động tác đưa tay lên miệng → nhãn khớp, nên đây là **lệch miền/người ký**, không phải sai nhãn.
+- Nhãn `toi`/`buoi_toi` của KhangCN: xem tay vài clip thấy `buoi_toi` là động tác hai tay giơ cạnh đầu (khác "Tối" của visign) và `toi` giống "Tôi"; kiểm tra bằng phân loại không kết luận được. Cả hai **không dùng** cho "Tối".
+
+### 9.3 Phát hiện quan trọng: lối tắt "người ký/phiên quay" làm số liệu cũ bị thổi phồng
+Chỉ dùng **tư thế nghỉ ở 4 frame đầu của clip** (không chứa thông tin ký hiệu), logreg đoán đúng lớp: **KhangCN 92,8% ± 3,4** (10 lớp, ngẫu nhiên 10%), **visign 51,9% ± 0,6** (13 lớp, ngẫu nhiên 7,7%), chia theo phiên (StratifiedGroupKFold). Nghĩa là trong dữ liệu công khai, **lớp gắn chặt với người ký/phiên quay/khung hình** (xem tay: mỗi lớp KhangCN có vẻ do một người/phòng khác nhau quay).
+- Hệ quả: các độ chính xác trong mục 4 (visign GRU 0,75–0,88) **có thể phần lớn là mô hình nhận ra người ký/khung hình chứ không phải ký hiệu**, và chia theo nhóm clip gần giống **không đủ** để loại lối tắt này. Mức thổi phồng cụ thể **chưa đo được**.
+- Kết luận: dữ liệu công khai hiện có **không cho phép đo độ chính xác tách người ký đáng tin**; muốn có số liệu đúng cần dữ liệu mà **mỗi người ký thực hiện đủ các sign** (cân bằng người ký–lớp), và tách test theo người ký.
+
+### 9.4 Thử đặc trưng chống lối tắt (`experiments/antishortcut_v1.py`, logreg, T=32, clip thô chưa cắt)
+Đo trên 5 từ có ở cả hai nguồn (visign 144 clip, KhangCN 406 clip). Mốc: ngẫu nhiên 0,20; **đoán lớp lớn nhất ≈ 0,28–0,29 ở cả hai chiều** (nên mốc thực tế là 0,29, không phải 0,20). Nhận ra nguồn: mốc 0,74.
+
+| Bộ đặc trưng | Chéo vis→khang | Chéo khang→vis | TB | Nhận ra NGUỒN | Trong-nguồn visign5 | Trong-nguồn khang5 | KhangCN 10 lớp |
+|---|---|---|---|---|---|---|---|
+| F0 pp1 gốc | 0,027 | 0,347 | 0,187 | 0,993 | 0,896 | 0,969 | 0,974 |
+| F1 trừ tư thế nghỉ | **0,310** | 0,403 | **0,357** | 0,987 | 0,861 | 0,959 | 0,964 |
+| F2 thân trên xy (bỏ hông/chân, bỏ z pose) | 0,266 | **0,431** | 0,348 | 0,986 | 0,889 | 0,977 | 0,973 |
+| F3 tay cục bộ + vị trí | 0,121 | 0,361 | 0,241 | 0,994 | 0,896 | 0,980 | 0,983 |
+| F4 chỉ động học | 0,094 | 0,396 | 0,245 | 0,961 | 0,868 | 0,969 | 0,974 |
+| F5 vị trí trừ nghỉ | 0,140 | 0,389 | 0,265 | 0,965 | 0,889 | 0,975 | 0,979 |
+
+- **Không bộ đặc trưng nào xóa được dấu vết miền:** nhận ra nguồn vẫn 96–99% (F4/F5 thấp nhất, 0,96).
+- Chéo nguồn cải thiện từ 0,19 (F0, thấp hơn ngẫu nhiên) lên khoảng 0,35 ở **F1 và F2**, nhưng chỉ cao hơn mốc đoán-lớp-lớn-nhất (0,29) khoảng 6–7 điểm: khang→vis F2 0,43 có ý nghĩa (n=144, ≈+14 điểm); vis→khang F1 0,31 (+3 điểm, n=406) **không** có ý nghĩa.
+- Trong-nguồn vẫn 0,86–0,98 với mọi bộ → không phân tách được "ký hiệu dễ phân biệt" với "lối tắt người ký" bằng phép đo này.
+- **F2** (chỉ chọn cột, bỏ hông/chân và z của pose) triển khai được ngay trên app; **F1** cần biết tư thế nghỉ của clip nên chưa dùng được trực tiếp ở luồng thời gian thực.
+- Kết luận: kỹ thuật đặc trưng **không bù được** việc dữ liệu công khai gắn lớp với người ký. Cần dữ liệu quay cân bằng người ký–lớp; có thể mang F2 (và có thể F1 cho đợt quay có đoạn nghỉ rõ) sang đó.

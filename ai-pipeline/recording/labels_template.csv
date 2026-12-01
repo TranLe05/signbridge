@@ -1,0 +1,4 @@
+﻿filename,sign_name,signer,camera,background,kind,neg_type,setting,reviewer_ok,variant_note
+S01/S01_cam-on_A_01.mp4,Cảm ơn,S01,phoneA-front,phong-khach,sign,,A,,
+S01/S01_idle_A_01.mp4,,S01,phoneA-front,phong-khach,negative,idle,A,,
+S01/S01_oov-em_A_01.mp4,,S01,phoneA-front,phong-khach,negative,oov,A,,sign Em (ngoài từ vựng)
