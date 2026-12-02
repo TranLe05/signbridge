@@ -16,7 +16,7 @@ MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/holistic_landmarke
              "holistic_landmarker/float16/1/holistic_landmarker.task")
 
 # --- tiền xử lý / huấn luyện ---
-PREPROCESS_VERSION = "pp1"  # frame_feat (gốc = giữa 2 vai, scale = rộng vai) + resample T
+PREPROCESS_VERSION = "pp2"  # pp1: frame_feat (gốc = giữa 2 vai, scale = rộng vai) + resample T; pp2: pp1 + nội suy tay bị mất (train.fill_hands)
 FEATURE_DIM = 225           # pose 33*3 | tay trái 21*3 | tay phải 21*3
 T = 32                      # độ dài chuỗi sau resample
 MAX_FRAMES = 48             # số frame lấy mẫu tối đa mỗi video khi trích landmark

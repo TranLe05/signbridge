@@ -92,7 +92,7 @@ class RecognitionAdapter:
             self.last_sign = None
             return self._transition("idle", ts)
         try:
-            p = self.model.predict_proba(vec(self.buf)[None])[0]
+            p = self.model.predict_proba(vec(self.buf, self.pp_version)[None])[0]
         except Exception:
             return self._transition("model_error", ts)
         order = np.argsort(-p)[:3]

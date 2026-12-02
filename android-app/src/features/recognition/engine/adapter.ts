@@ -1,4 +1,4 @@
-import { FRAME_DIM, HAND_START, resampleFlat } from './features'
+import { FRAME_DIM, HAND_START, fillHands, resampleFlat } from './features'
 import type { SignModel } from './model'
 import { toSimplified, toStandard } from './normalizer'
 import type { Prediction, RecognitionState, TopKItem } from './types'
@@ -115,7 +115,8 @@ export class RecognitionAdapter {
 
     let p: Float64Array
     try {
-      p = this.model.predictProba(resampleFlat(this.buf, this.model.meta.T))
+      const frames = this.model.meta.preprocessingVersion === 'pp1' ? this.buf : fillHands(this.buf)
+      p = this.model.predictProba(resampleFlat(frames, this.model.meta.T))
     } catch {
       return this.transition('model_error', ts)
     }

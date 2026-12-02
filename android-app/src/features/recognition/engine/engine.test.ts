@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { RecognitionAdapter } from './adapter'
-import { FRAME_DIM, frameFeat, resampleFlat } from './features'
+import { FRAME_DIM, fillHands, frameFeat, resampleFlat } from './features'
 import { createModel, loadModel } from './model'
 import type { SignModel } from './model'
 import { toSimplified, toStandard, toStandardFromSimplified } from './normalizer'
@@ -33,6 +33,20 @@ describe('khớp với Python (ai-pipeline/signtext)', () => {
       expect(best).toBe(s.proba.indexOf(Math.max(...s.proba)))
       s.proba.forEach((v, k) => expect(p[k]).toBeCloseTo(v, 4))
     }
+  })
+
+  it('fillHands nội suy tay bị mất giống train.fill_hands (pp2)', () => {
+    const frames = Array.from({ length: 5 }, () => {
+      const f = new Float32Array(FRAME_DIM).fill(1, 0, 99)
+      f.fill(7, 162)
+      return f
+    })
+    frames[1].fill(2, 99, 162)
+    frames[3].fill(4, 99, 162)
+    const out = fillHands(frames)
+    expect(out.map((f) => f[99])).toEqual([2, 2, 3, 4, 4])
+    expect(out.every((f) => f[200] === 7 && f[0] === 1)).toBe(true)
+    expect(frames[0][99]).toBe(0) // không sửa đầu vào
   })
 })
 

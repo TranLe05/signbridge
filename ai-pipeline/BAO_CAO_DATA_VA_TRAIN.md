@@ -135,3 +135,50 @@ Chỉ dùng **tư thế nghỉ ở 4 frame đầu của clip** (không chứa th
 - Trong-nguồn vẫn 0,86–0,98 với mọi bộ → không phân tách được "ký hiệu dễ phân biệt" với "lối tắt người ký" bằng phép đo này.
 - **F2** (chỉ chọn cột, bỏ hông/chân và z của pose) triển khai được ngay trên app; **F1** cần biết tư thế nghỉ của clip nên chưa dùng được trực tiếp ở luồng thời gian thực.
 - Kết luận: kỹ thuật đặc trưng **không bù được** việc dữ liệu công khai gắn lớp với người ký. Cần dữ liệu quay cân bằng người ký–lớp; có thể mang F2 (và có thể F1 cho đợt quay có đoạn nghỉ rõ) sang đó.
+
+### 9.5 Kiểm kê đã MỞ từng bộ (2026-12-01)
+| Bộ | Kiểm tra trực tiếp | Kết luận |
+|---|---|---|
+| VOYA (56 GB) | Mở `class_0001.npz`: (1.001, 60, 1.605) float32, **1 nhãn/file**, 535 điểm×3, không cột rỗng. Cosine giữa các mẫu TB 0,99918; std giữa mẫu 0,0009 so với std theo thời gian 0,0224; có cặp trùng hệt (RMS 0) | Mỗi lớp = **~1.001 bản tăng cường gần trùng của 1 video**. Chỉ **161 lớp** có dữ liệu (161 nhãn đầu của QIPEDC; `labels.json` liệt kê 4.363 nhãn nhưng phần lớn không có file). Trùng 0/17 từ vựng, **1/131 sign dự án** (nhân viên). Không thêm người ký. (Đính chính: con số "trùng 56/131" trước đó tính trên toàn bộ tên nhãn, sai.) |
+| Multi-VSL skeleton (3 góc, ~87 nghìn file) | Mở 386 file: `all_xy (T,128,2)` float16, `all_score`, `detected` (100%), fps chủ yếu 30, T 33–789 (TB 86). Bố cục **18 điểm thân kiểu OpenPose + 68 mặt + 2 bàn tay×21** (khối 86–106 gắn cổ tay trái số 7, 107–127 gắn cổ tay phải số 4; lệch 0,06 rộng vai); NaN chỉ ở thân (gối/cổ chân) | **Bộ duy nhất cân bằng người ký**: 30 người ký, 1.000 gloss, mỗi gloss 16–30 người ký (gloss 0–2: 24–30 mỗi góc). 2D, nhãn là số (chưa có tên). Ánh xạ được sang đặc trưng kiểu F2 (vai/khuỷu/cổ tay/mũi/mắt + tay, 2D). |
+| signconnect vs video dự án | So 97 cặp cùng tên (67 nhãn): **88/97 cặp có frame gần như trùng hệt** (Hamming ≤20/256, trung vị 2), 75/97 thời lượng lệch <0,15 s | **Video dự án chủ yếu chính là video QIPEDC** (trùng signconnect). Không thể dùng signconnect làm tập test độc lập; ngược lại nó **cùng miền** với dự án (thêm biến thể vùng B/N/T, thêm sign khác). |
+| Multi-VSL demo (1.000 video) | Không mở lại (cùng quy ước tên với skeleton) | Là tập con video gốc của Multi-VSL; dùng để kiểm tra ánh xạ DWPose → MediaPipe khi cần. |
+| visign, KhangCN | Đã dùng ở P0 | Lớp gắn chặt với người ký/phiên (51,9% / 92,8% từ tư thế nghỉ). |
+
+### 9.6 Đánh giá TÁCH NGƯỜI KÝ trên Multi-VSL (`experiments/multivsl_signer_eval.py`, 2026-12-02)
+100 gloss đầu, góc chính diện: 2.953 clip, **28 người ký**, 26–30 clip/gloss. Đặc trưng 2D 104 chiều (10 điểm thân trên + 2 bàn tay từ DWPose, chuẩn hóa theo vai), T=32. BiGRU 192, 40 epoch, CPU.
+
+- **Lối tắt tư thế nghỉ → gloss (tách người ký): 2,8%** (ngẫu nhiên 1%) → khác hẳn visign 51,9% / KhangCN 92,8%; bộ này **không bị lớp gắn với người ký**.
+
+| Mô hình | Chia ngẫu nhiên theo clip (2 fold) | **Tách người ký (5 fold, ~5–6 người ký test/fold, ~590 clip/fold)** |
+|---|---|---|
+| kNN | 0,310 ± 0,001 | 0,373 ± 0,026 |
+| Logreg | 0,390 ± 0,008 (top-5 0,646) | 0,400 ± 0,041 (top-5 0,663) |
+| **BiGRU** | 0,754 ± 0,025 (top-5 0,946) | **0,735 ± 0,051 (top-5 0,914)** |
+
+- GRU theo từng fold tách người ký: 0,727 / 0,827 / 0,671 / 0,737 / 0,713 → **độ chênh giữa nhóm người ký lớn (67–83%)**.
+- Khoảng cách ngẫu nhiên − tách người ký chỉ ~2 điểm → khi dữ liệu cân bằng người ký, số liệu **không bị thổi phồng**. Đây là **con số "người ký mới" đáng tin đầu tiên**: ~73% top-1 / ~91% top-5 trên 100 lớp.
+- Giới hạn: keypoint DWPose 2D (app dùng MediaPipe) → chưa biết mô hình chuyển sang MediaPipe được không; nhãn là số (chưa có tên); mới 100/1.000 gloss, 1 góc quay, 1 seed mỗi fold.
+
+### 9.7 Kiểm tra MediaPipe vs DWPose trên video demo Multi-VSL (`experiments/multivsl_mp_check.py`, `multivsl_mp_fix.py`, Colab, 2026-12-02)
+Chạy extractor của app (HolisticLandmarker VIDEO, đúng file `.task`, sha256 khớp) trên **352 video demo góc chính diện** (297 gloss, 30 người ký), so với keypoint DWPose của **chính các clip đó**.
+
+**Điểm-điểm (sai số trung vị, đơn vị rộng vai):** cổ 0,03 · vai 0,04 · khuỷu 0,06 · cổ tay 0,07 · mũi/mắt 0,07–0,10 · **bàn tay 0,032** (đảo trái/phải: 1,12 → quy ước tay trái/phải 2 bên khớp nhau). `frame_size` khớp kích thước video 352/352. → Khi MediaPipe thấy tay, toạ độ gần như trùng DWPose.
+
+**Khác biệt thật: tỉ lệ có tay.** MediaPipe có tay ở **73% (trái) / 71% (phải)** frame; DWPose (score ≥ 0,3) ~**100%** (luôn đoán tay, kể cả khi tay thả xuống/ra mép khung).
+
+**Chuyển giao** (BiGRU học trên DWPose của người ký nhóm chẵn/lẻ khác, 297 gloss, ~3.600 clip/nhóm ≈ 12 clip/gloss; test trên 352 clip demo; gộp 2 nhóm):
+
+| Train (DWPose) | Test | Top-1 | Top-5 |
+|---|---|---|---|
+| thường | DWPose (trần) | **0,517** | 0,795 |
+| thường | MediaPipe thô (tay mất = 0) | 0,168 | 0,350 |
+| thường | **MediaPipe + nội suy tay mất** | **0,420** | 0,673 |
+| che tay khi score < 0,8 (khớp tỉ lệ 72%) | MediaPipe thô | 0,327 | 0,591 |
+| che tay + nội suy (cả train & test) | MediaPipe + nội suy | 0,375 | 0,690 |
+
+- Nguyên nhân chính của tụt điểm là **frame mất tay** (zero), không phải sai lệch toạ độ.
+- **Sửa rẻ nhất và tốt nhất: nội suy tuyến tính tay bị mất theo thời gian** trước khi chuẩn hoá (app làm được y hệt trên cửa sổ clip) → 16,8% → 42,0%, còn cách trần DWPose ~10 điểm.
+- Che tay theo score DWPose để giả lập MediaPipe **kém hơn** (score DWPose chỉ trùng 76% với frame MediaPipe mất tay) → bỏ.
+- Số tuyệt đối thấp hơn 9.6 (73,5%) vì ở đây 297 lớp và chỉ ~12 clip/lớp để train; so sánh chỉ có ý nghĩa giữa các dòng của bảng này.
+- Việc tiếp: (1) thêm nội suy tay vào `frameFeat`/cửa sổ của app và vào pipeline train; (2) cách đóng nốt 10 điểm: trích MediaPipe trực tiếp từ video Multi-VSL đầy đủ (nếu lấy được video gốc) hoặc fine-tune trên dữ liệu MediaPipe tự quay.
