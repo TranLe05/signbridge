@@ -77,16 +77,16 @@ function Members({ organization, onChanged }: { organization: MyOrganization; on
     if (lock.current || member.role === 'owner') return
     lock.current = true; setRemoving(true); setError('')
     try {
-      await removeOrganizationMember(organization.id, member.userId)
-      if (mounted.current) { setMembers(current => current.filter(row => row.userId !== member.userId)); setConfirm(null); onChanged() }
+      await removeOrganizationMember(organization.id, member.memberId)
+      if (mounted.current) { setMembers(current => current.filter(row => row.memberId !== member.memberId)); setConfirm(null); onChanged() }
     } catch (failure) { if (mounted.current) setError(failure instanceof Error ? failure.message : 'Chưa gỡ được thành viên.') }
     finally { lock.current = false; if (mounted.current) setRemoving(false) }
   }
   return <section className="plans-card"><h2>Thành viên</h2>
     {loading && <p role="status">Đang tải thành viên…</p>}
     {error && <p role="alert">{error}<button className="plans-secondary" disabled={removing} onClick={() => { setError(''); setLoading(true); setAttempt(x => x + 1) }}>Tải lại</button></p>}
-    <ul className="organization-members">{members.map(member => <li key={member.userId}><strong>{member.displayName || member.email}</strong><span>{member.email}</span><small>{member.role === 'owner' ? 'Chủ tổ chức' : 'Thành viên'}</small>
-      {member.role !== 'owner' && (confirm === member.userId ? <div role="group" aria-label={`Xác nhận gỡ ${member.email}`}><p>Gỡ thành viên này khỏi tổ chức và quyền sử dụng gói?</p><button className="plans-secondary" disabled={removing} onClick={() => void remove(member)}>{removing ? 'Đang gỡ…' : 'Xác nhận gỡ'}</button><button className="plans-link" disabled={removing} onClick={() => setConfirm(null)}>Hủy</button></div> : <button className="plans-link" disabled={removing} onClick={() => setConfirm(member.userId)}>Gỡ khỏi tổ chức</button>)}
+    <ul className="organization-members">{members.map(member => <li key={member.memberId}><strong>{member.displayName || member.email}</strong><span>{member.email}</span><small>{member.role === 'owner' ? 'Chủ tổ chức' : 'Thành viên'}</small>
+      {member.role !== 'owner' && (confirm === member.memberId ? <div role="group" aria-label={`Xác nhận gỡ ${member.email}`}><p>Gỡ thành viên này khỏi tổ chức và quyền sử dụng gói?</p><button className="plans-secondary" disabled={removing} onClick={() => void remove(member)}>{removing ? 'Đang gỡ…' : 'Xác nhận gỡ'}</button><button className="plans-link" disabled={removing} onClick={() => setConfirm(null)}>Hủy</button></div> : <button className="plans-link" disabled={removing} onClick={() => setConfirm(member.memberId)}>Gỡ khỏi tổ chức</button>)}
     </li>)}</ul>
   </section>
 }

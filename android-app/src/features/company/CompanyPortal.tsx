@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Building2, ChartColumn, Users } from 'lucide-react'
-import { getMyOrganization, listOrganizationMembers, type MyOrganization, type OrganizationMember } from '../settings/subscriptions.api'
+import { getMyOrganization, inviteOrganizationTeacher, listOrganizationMembers, type MyOrganization, type OrganizationMember } from '../settings/subscriptions.api'
+import { ApiError } from '../../lib/api-client'
 import './company.css'
 
 export function CompanyPortal({ members = false }: { members?: boolean }) {
@@ -78,7 +79,9 @@ function Roster({ org }: { org: MyOrganization }) {
   const [rows, setRows] = useState<OrganizationMember[]>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [drafts, setDrafts] = useState<string[]>([])
+  const [notice, setNotice] = useState('')
+  const [sending, setSending] = useState(false)
+  const inviteLock = useRef(false)
   const [email, setEmail] = useState('')
   const [formError, setFormError] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -92,36 +95,54 @@ function Roster({ org }: { org: MyOrganization }) {
     return () => controller.abort()
   }, [org.id, attempt])
 
-  function preview(event: FormEvent) {
+  async function sendInvite(event: FormEvent) {
     event.preventDefault()
+    if (inviteLock.current) return
+    inviteLock.current = true
+    setSending(true)
+    setFormError('')
     const address = email.trim().toLowerCase()
-    if (!rows || rows.some(member => member.email.toLowerCase() === address) || drafts.includes(address)) {
-      setFormError('Email đã có trong danh sách thành viên hoặc lời mời thử.')
-      return
+    try {
+      await inviteOrganizationTeacher(org.id, address)
+      dialog.current?.close()
+      setNotice(`Đã tạo lời mời cho ${address}.`)
+      setError('')
+      setRows(undefined)
+      setAttempt(n => n + 1)
+    } catch (failure) {
+      const messages: Record<string, string> = {
+        ALREADY_MEMBER: 'Email đã có trong danh sách thành viên hoặc đã được mời.',
+        BELONGS_TO_OTHER_ORG: 'Giáo viên đang thuộc một công ty khác.',
+        SEAT_LIMIT_REACHED: 'Công ty đã dùng hết số suất.',
+        SUBSCRIPTION_INACTIVE: 'Gói của công ty đã hết hiệu lực.',
+      }
+      setFormError((failure instanceof ApiError && messages[failure.code]) ||
+        (failure instanceof Error ? failure.message : 'Chưa xác nhận được lời mời. Hãy tải lại danh sách.'))
+    } finally {
+      inviteLock.current = false
+      setSending(false)
     }
-    setDrafts(current => [...current, address])
-    dialog.current?.close()
   }
 
   return <>
     <div className="company-title"><div><h1>Thành viên</h1><p>Giáo viên và học viên của {org.name}</p></div>
       <button className="company-primary" disabled={!rows} onClick={() => {
-        setEmail(''); setFormError(''); dialog.current?.showModal()
-      }}>Mời giáo viên · thử giao diện</button></div>
+        setEmail(''); setFormError(''); setNotice(''); dialog.current?.showModal()
+      }}>Mời giáo viên</button></div>
     <SeatCount org={org} />
+    {notice && <p role="status">{notice}</p>}
     <h2>Danh sách thành viên</h2>
     {error ? <p role="alert">{error} <button onClick={() => { setError(''); setAttempt(n => n + 1) }}>Tải lại</button></p>
       : !rows ? <p role="status">Đang tải thành viên…</p> : rows.length === 0 ? <p>Tổ chức chưa có thành viên.</p>
-      : <div className="company-table"><table><thead><tr><th>Thành viên</th><th>Email</th><th>Vai trò</th></tr></thead>
-        <tbody>{rows.map(row => <tr key={row.userId}><th scope="row">{row.displayName || row.email}</th><td>{row.email}</td>
-          <td>{{owner:'Quản trị công ty',teacher:'Giáo viên',learner:'Học viên'}[row.role] ?? row.role}</td></tr>)}</tbody></table></div>}
-    {drafts.length > 0 && <section aria-live="polite"><h2>Lời mời thử</h2><ul>{drafts.map(address => <li key={address}>{address} · Chờ chấp nhận (mô phỏng)</li>)}</ul></section>}
-    <dialog ref={dialog} aria-labelledby="company-invite-heading"><form onSubmit={preview}>
+      : <div className="company-table"><table><thead><tr><th>Thành viên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.memberId}><th scope="row">{row.displayName || row.email}</th><td>{row.email}</td>
+          <td>{{owner:'Quản trị công ty',teacher:'Giáo viên',learner:'Học viên'}[row.role] ?? row.role}</td><td>{({invited:'Chờ chấp nhận',active:'Đang hoạt động',inactive:'Ngừng hoạt động'} as Record<string, string>)[row.status ?? ''] ?? row.status ?? '—'}</td></tr>)}</tbody></table></div>}
+    <dialog ref={dialog} onCancel={e => { if (inviteLock.current) e.preventDefault() }} aria-labelledby="company-invite-heading"><form onSubmit={sendInvite}>
       <h2 id="company-invite-heading">Mời giáo viên</h2>
-      <p>Bản thử chỉ hiển thị lời mời trên màn hình này. Hệ thống chưa gửi email hoặc cấp quyền.</p>
-      <label>Email nhân viên<input type="email" required maxLength={254} value={email} onChange={e => { setEmail(e.target.value); setFormError('') }} /></label>
+      <p>Giáo viên nhận lời mời bằng email của mình.</p>
+      <label>Email nhân viên<input type="email" disabled={sending} required maxLength={254} value={email} onChange={e => { setEmail(e.target.value); setFormError('') }} /></label>
       {formError && <p role="alert">{formError}</p>}
-      <footer><button type="button" onClick={() => dialog.current?.close()}>Hủy</button><button className="company-primary">Tạo lời mời thử</button></footer>
+      <footer><button type="button" disabled={sending} onClick={() => dialog.current?.close()}>Hủy</button><button className="company-primary" disabled={sending}>{sending ? 'Đang gửi…' : 'Gửi lời mời'}</button></footer>
     </form></dialog>
   </>
 }
