@@ -11,6 +11,7 @@ from app.core.logging import JsonFormatter, redact
 from app.models.usage import UsageDaily
 from app.services import usage
 from tests.helpers import grant_required
+from jose import jwt as jose_jwt
 
 
 # logging 
@@ -20,7 +21,7 @@ def test_redact_drops_presigned_url_query():
 
 
 def test_redact_masks_bearer_jwt_and_token_params():
-    jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36P"
+    jwt = jose_jwt.encode({"sub": "1234567890"}, "test-only-key", algorithm="HS256")
     assert jwt not in redact(f"auth failed for {jwt}")
     assert "abc" not in redact("Authorization: Bearer abc.def.ghi")
     assert "SECRET" not in redact("reset link http://localhost:5173/reset-password?token=SECRET")
