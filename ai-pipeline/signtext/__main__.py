@@ -1,4 +1,4 @@
-"""python -m signtext <registry|landmarks|quality|train|release|bench|phrase|export-web|eval-independent|all|camera>"""
+"""python -m signtext <registry|landmarks|quality|train|release|bench|phrase|export-web|eval-independent|evals|all|camera>"""
 import json
 import sys
 
@@ -34,6 +34,9 @@ def main(cmd):
     if cmd == "eval-independent":  # C03: python -m signtext eval-independent <thư-mục-clip>
         from . import eval_independent
         log(json.dumps(eval_independent.run(sys.argv[2]), indent=2, ensure_ascii=False))
+    if cmd == "evals":  # python -m signtext evals <thư-mục-clip> : chỉ số + cổng + hồi quy + leaderboard (xem evals.py)
+        from . import evals
+        log(json.dumps(evals.run(sys.argv[2]), indent=2, ensure_ascii=False))
     if cmd == "camera":
         from . import bench
         bench.run_camera()

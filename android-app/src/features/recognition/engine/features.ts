@@ -36,6 +36,40 @@ export function frameFeat(
   return out
 }
 
+const HAND_BLOCKS = [
+  [HAND_START, 162],
+  [162, FRAME_DIM],
+] as const
+
+/**
+ * pp2 (trùng train.fill_hands): frame mất 1 tay (khối toàn 0) -> nội suy tuyến tính theo thời gian từ frame có tay,
+ * 2 đầu giữ giá trị gần nhất. Trả mảng mới, không sửa frames.
+ */
+export function fillHands(frames: ArrayLike<number>[]): Float32Array[] {
+  const out = frames.map((f) => Float32Array.from(f))
+  for (const [s, e] of HAND_BLOCKS) {
+    const ok: number[] = []
+    out.forEach((f, t) => {
+      for (let j = s; j < e; j++)
+        if (f[j] !== 0) {
+          ok.push(t)
+          break
+        }
+    })
+    if (ok.length === 0 || ok.length === out.length) continue
+    let k = 0 // ok[k] = frame có tay gần nhất bên phải hoặc bằng t
+    out.forEach((f, t) => {
+      while (k < ok.length && ok[k] < t) k++
+      if (ok[k] === t) return
+      const r = ok[Math.min(k, ok.length - 1)]
+      const l = ok[Math.max(k - 1, 0)]
+      const w = r === l ? 0 : (t - l) / (r - l)
+      for (let j = s; j < e; j++) f[j] = out[l][j] * (1 - w) + out[r][j] * w
+    })
+  }
+  return out
+}
+
 /** Nội suy tuyến tính chuỗi frame về n bước rồi trải phẳng (n*dim); trùng np.interp trong train.resample. */
 export function resampleFlat(frames: ArrayLike<number>[], n: number, dim = FRAME_DIM): Float32Array {
   const out = new Float32Array(n * dim)

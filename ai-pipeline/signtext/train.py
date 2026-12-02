@@ -21,9 +21,26 @@ def resample(a, n=config.T):
     return np.stack([np.interp(xi, x, a[:, j]) for j in range(a.shape[1])], 1)
 
 
-def vec(seq):
+HAND_BLOCKS = ((99, 162), (162, 225))  # tay trái, tay phải trong vector 225
+
+
+def fill_hands(a):
+    """pp2: frame mất 1 tay (khối toàn 0) -> nội suy tuyến tính theo thời gian từ frame có tay; 2 đầu giữ giá trị gần nhất.
+    MediaPipe mất tay ~28% frame; nội suy đưa top-1 chuyển giao 16,8% -> 42,0% (BAO_CAO 9.7)."""
+    a = np.array(a, np.float32)
+    t = np.arange(len(a))
+    for s, e in HAND_BLOCKS:
+        ok = a[:, s:e].any(1)
+        if 0 < ok.sum() < len(a):
+            for j in range(s, e):
+                a[~ok, j] = np.interp(t[~ok], t[ok], a[ok, j])
+    return a
+
+
+def vec(seq, pp=config.PREPROCESS_VERSION):
     """Chuỗi landmark (N,225) -> vector đặc trưng cố định T*225; dùng chung cho train và realtime."""
-    return resample(np.asarray(seq, np.float32)).ravel()
+    a = np.asarray(seq, np.float32)
+    return resample(a if pp == "pp1" else fill_hands(a)).ravel()
 
 
 def dataset_version(rows):

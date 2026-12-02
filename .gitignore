@@ -1,3 +1,6 @@
 # Java crash diagnostics
 hs_err_pid*.log
 replay_pid*.log
+
+# Local planning notes (không commit)
+ai-pipeline/*PLAN*.md
