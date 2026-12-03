@@ -58,6 +58,30 @@ import { TextToSignInputPage } from './features/text-to-sign/pages/TextToSignInp
 import { CompanyPortal } from './features/company/CompanyPortal'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 
+import { AppProvider } from './features/classroom/classroom.context'
+import { OrganizationRoleRoute } from './routes/OrganizationRoleRoute'
+import { TeacherLayout } from './features/teacher/TeacherLayout'
+import { TeacherClasses } from './features/teacher/classes/TeacherClasses'
+import {
+  ClassWorkspace,
+  DefaultClassTab,
+  LearnersTab,
+} from './features/teacher/classes/ClassWorkspace'
+import {
+  TeacherAssignmentResult,
+  TeacherAssignments,
+} from './features/teacher/assignments/TeacherAssignments'
+import { AssignWizard } from './features/teacher/assignments/AssignWizard'
+import { LearnerB2BLayout } from './features/student-b2b/LearnerB2BLayout'
+import {
+  LearnerAssignmentPage,
+  LearnerClassPage,
+  LearnerHome,
+  LearnerResultPage,
+  LearnerResults,
+} from './features/student-b2b/LearnerPages'
+import { LearnerPlayer } from './features/student-b2b/Player'
+
 const MotionSamplePage = lazy(async () => {
   const module = await import(
     './features/motion/pages/MotionSamplePage'
@@ -68,7 +92,7 @@ const MotionSamplePage = lazy(async () => {
 
 export default function App() {
   return (
-    <>
+    <AppProvider>
       <Routes>
         {/* Public authentication routes */}
         <Route
@@ -240,6 +264,47 @@ export default function App() {
               </Suspense>
             }
           />
+
+          {/* Cổng Giáo viên (Desktop) */}
+          <Route element={<OrganizationRoleRoute allow={['teacher', 'owner']} title="Cổng giáo viên" />}>
+            <Route element={<TeacherLayout />}>
+              <Route path="/teacher" element={<Navigate to="/teacher/classes" replace />} />
+              <Route path="/teacher/classes" element={<TeacherClasses />} />
+              <Route path="/teacher/classes/:classId/assign" element={<AssignWizard />} />
+              <Route path="/teacher/classes/:classId" element={<ClassWorkspace />}>
+                <Route index element={<DefaultClassTab />} />
+                <Route path="learners" element={<LearnersTab />} />
+                <Route path="assignments" element={<TeacherAssignments />} />
+                <Route path="assignments/:assignmentId" element={<TeacherAssignmentResult />} />
+              </Route>
+            </Route>
+          </Route>
+
+          {/* Không gian Học viên B2B (Mobile tách riêng B2C) */}
+          <Route element={<OrganizationRoleRoute allow={['learner', 'teacher', 'owner']} title="Lớp của tôi" />}>
+            <Route
+                path="/learner/assignments/:assignmentId/play"
+                element={
+                  <LearnerB2BLayout fullScreen>
+                    <LearnerPlayer />
+                  </LearnerB2BLayout>
+                }
+            />
+            <Route path="/learner" element={<LearnerB2BLayout />}>
+              <Route index element={<LearnerHome />} />
+              <Route path="classes/:classId" element={<LearnerClassPage />} />
+              <Route path="classes/:classId/assignments/:assignmentId" element={<LearnerAssignmentPage />} />
+              <Route path="assignments/:assignmentId/result" element={<LearnerResultPage />} />
+              <Route path="results" element={<LearnerResults />} />
+              <Route path="dictionary" element={<DictionaryPage />} />
+              <Route path="camera" element={<SignToTextCameraPage />} />
+              <Route path="flashcards" element={<FlashcardHomePage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+            </Route>
+            <Route path="/student" element={<Navigate to="/learner" replace />} />
+            <Route path="/student-b2b" element={<Navigate to="/learner" replace />} />
+          </Route>
         </Route>
 
         <Route
@@ -249,6 +314,6 @@ export default function App() {
       </Routes>
 
       <PwaUpdatePrompt />
-    </>
+    </AppProvider>
   )
 }

@@ -1,10 +1,17 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 
 import { OfflineNotice } from '../feedback/AsyncState'
 import {
   BottomNavigation,
   type NavigationItem,
 } from './BottomNavigation'
+import {
+  isLearnerWorkspaceActive,
+  LearnerBottomNav,
+  setLearnerWorkspaceMode,
+  useIsInsideLearnerLayout,
+} from '../../features/student-b2b/LearnerBottomNav'
 
 import './layout.css'
 
@@ -16,23 +23,47 @@ interface AppScreenProps {
 }
 
 export function AppScreen({
-  children,
-  activeNavigation = 'home',
-  showNavigation = true,
-  wide = false,
-}: AppScreenProps) {
-  return (
-    <main className="app-page">
-      <section className={`app-screen${wide ? ' app-screen--wide' : ''}`}>
-        <div className="app-content">
+                            children,
+                            activeNavigation = 'home',
+                            showNavigation = true,
+                            wide = false,
+                          }: AppScreenProps) {
+  const insideLearnerLayout = useIsInsideLearnerLayout()
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (pathname === '/home' && isLearnerWorkspaceActive()) {
+      setLearnerWorkspaceMode(false)
+    }
+  }, [pathname])
+
+  if (insideLearnerLayout) {
+    return (
+        <>
           <OfflineNotice />
           {children}
-        </div>
+        </>
+    )
+  }
 
-        {showNavigation && (
-          <BottomNavigation activeItem={activeNavigation} />
-        )}
-      </section>
-    </main>
+  const useLearnerNav = pathname !== '/home' && isLearnerWorkspaceActive()
+
+  return (
+      <main className="app-page">
+        <section className={`app-screen${wide ? ' app-screen--wide' : ''}`}>
+          <div className="app-content">
+            <OfflineNotice />
+            {children}
+          </div>
+
+          {showNavigation && (
+              useLearnerNav ? (
+                  <LearnerBottomNav />
+              ) : (
+                  <BottomNavigation activeItem={activeNavigation} />
+              )
+          )}
+        </section>
+      </main>
   )
 }
