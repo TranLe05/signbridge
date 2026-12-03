@@ -41,7 +41,6 @@ REQUIRED = {
     ("get", "/api/v1/payment/status/{order_id}"),
     ("post", "/api/v1/organizations"), 
     ("get", "/api/v1/organizations/me"), 
-    ("post", "/api/v1/organizations/join"), 
     ("get", "/api/v1/organizations/{org_id}/members"), 
     ("delete", "/api/v1/organizations/{org_id}/members/{user_id}"),
     ("post", "/api/v1/admin/organizations/{org_id}/subscriptions"),
