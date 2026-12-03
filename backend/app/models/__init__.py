@@ -15,6 +15,7 @@ from app.models.motion_job import MotionJob
 from app.models.translation import TranslationHistory, TranslationProposal, TranslationVote, ReviewedTranslation
 from app.models.payment import PaymentTransaction
 from app.models.organization import Organization, OrganizationMember, OrgSubscription
+from app.models.classroom import OrganizationInvitation,Classroom,ClassEnrollment,Assignment,AssignmentItem,Submission,SubmissionAnswer
 
 __all__ = [
     "Base",
@@ -26,4 +27,5 @@ __all__ = [
     "LearningProgress", "RecognitionFeedback", "UsageDaily",
     "TranslationHistory", "TranslationProposal", "TranslationVote", "ReviewedTranslation", "MotionJob",
     "PaymentTransaction", "Organization", "OrganizationMember", "OrgSubscription",
+    "OrganizationInvitation", "Classroom", "ClassEnrollment", "Assignment", "AssignmentItem", "Submission", "SubmissionAnswer",
 ]
