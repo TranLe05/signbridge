@@ -1,0 +1,132 @@
+﻿ten,slug,visign,signconnect,khang_khong_dau,quangcaa_khong_dau,chac_co_dau,ascii_mo_ho,trung_slug,tong_tin_cay,clip_du_an,trong_catalog
+mệt mỏi,met_moi,0,1,90,3,1,93,0,94,1,x
+Trường học,truong_hoc,52,0,0,0,52,0,0,52,1,x
+Nghe,nghe,49,1,0,0,50,0,1,50,2,x
+Chân,chan,48,0,0,0,48,0,1,48,1,x
+Cứu,cuu,37,1,0,0,38,0,0,38,1,x
+Bệnh viện,benh_vien,36,0,0,0,36,0,0,36,1,x
+Bàn tay,ban_tay,5,1,0,0,6,0,0,6,1,x
+Ngón tay,ngon_tay,5,1,0,0,6,0,0,6,1,x
+Sốt,sot,5,1,0,0,6,0,0,6,1,x
+Ho,ho,5,0,0,0,5,0,1,5,1,x
+Học sinh,hoc_sinh,5,0,0,0,5,0,0,5,2,x
+nhân viên,nhan_vien,0,1,0,3,1,3,0,4,1,x
+bàn ghế,ban_ghe,0,1,0,3,1,3,0,4,1,x
+bảo hiểm,bao_hiem,0,1,0,3,1,3,0,4,1,x
+bút,but,0,1,0,3,1,3,0,4,1,x
+cặp sách,cap_sach,0,1,0,3,1,3,0,4,1,x
+"anh hai, anh cả",anh_hai_anh_ca,0,3,0,0,3,0,0,3,1,
+hẹn,hen,0,3,0,0,3,0,0,3,1,x
+chị,chi,0,3,0,0,3,0,1,3,1,x
+cô giáo,co_giao,0,3,0,0,3,0,0,3,1,x
+đồng phục,dong_phuc,0,3,0,0,3,0,0,3,1,x
+kiểm tra,kiem_tra,0,3,0,0,3,0,0,3,1,x
+nguy hiểm,nguy_hiem,0,3,0,0,3,0,0,3,1,x
+sân trường,san_truong,0,3,0,0,3,0,0,3,1,x
+thầy giáo,thay_giao,0,3,0,0,3,0,0,3,1,x
+thi cử,thi_cu,0,3,0,0,3,0,0,3,1,x
+tiếng Anh,tieng_anh,0,3,0,0,3,0,0,3,1,x
+Học,hoc,0,0,0,3,0,3,0,3,1,x
+Bác sĩ,bac_si,0,0,0,3,0,3,0,3,3,x
+làm bài tập,lam_bai_tap,0,2,0,0,2,0,0,2,1,x
+quan sát,quan_sat,0,1,0,0,1,0,0,1,1,x
+đau bụng,dau_bung,0,1,0,0,1,0,0,1,1,x
+nhà vệ sinh,nha_ve_sinh,0,1,0,0,1,0,0,1,2,x
+bàn chân,ban_chan,0,1,0,0,1,0,0,1,1,x
+bố,bo,0,1,0,0,1,0,1,1,1,
+bụng,bung,0,1,0,0,1,0,0,1,1,x
+cánh tay,canh_tay,0,1,0,0,1,0,0,1,1,x
+cấp cứu,cap_cuu,0,1,0,0,1,0,0,1,1,x
+con đẻ,con_de,0,1,0,0,1,0,1,1,1,
+con gái,con_gai,0,1,0,0,1,0,0,1,1,x
+cổ,co,0,1,0,0,1,0,1,1,1,x
+cổ chân,co_chan,0,1,0,0,1,0,0,1,1,x
+cổ tay,co_tay,0,1,0,0,1,0,0,1,1,x
+đầu gối,dau_goi,0,1,0,0,1,0,0,1,1,x
+điện thoại,dien_thoai,0,1,0,0,1,0,0,1,1,x
+điều trị,dieu_tri,0,1,0,0,1,0,0,1,1,x
+ghi chép,ghi_chep,0,1,0,0,1,0,0,1,1,x
+giường,giuong,0,1,0,0,1,0,0,1,1,x
+họng,hong,0,1,0,0,1,0,1,1,1,x
+khám bệnh,kham_benh,0,1,0,0,1,0,0,1,2,x
+lây nhiễm,lay_nhiem,0,1,0,0,1,0,0,1,1,x
+lớp trưởng,lop_truong,0,1,0,0,1,0,0,1,1,x
+mặt,mat,0,1,0,0,1,0,1,1,1,x
+mất ngủ,mat_ngu,0,1,0,0,1,0,0,1,1,x
+nghiên cứu,nghien_cuu,0,1,0,0,1,0,0,1,1,x
+ngón chân,ngon_chan,0,1,0,0,1,0,0,1,1,x
+nhà cửa,nha_cua,0,1,0,0,1,0,0,1,1,
+nói chuyện,noi_chuyen,0,1,0,0,1,0,0,1,1,x
+phòng máy tính,phong_may_tinh,0,1,0,0,1,0,0,1,1,x
+phòng thí nghiệm,phong_thi_nghiem,0,1,0,0,1,0,0,1,1,x
+phổi,phoi,0,1,0,0,1,0,0,1,1,x
+phụ huynh,phu_huynh,0,1,0,0,1,0,0,1,1,x
+răng,rang,0,1,0,0,1,0,0,1,1,x
+sách,sach,0,1,0,0,1,0,0,1,2,x
+tai,tai,0,1,0,0,1,0,0,1,1,x
+tai nạn,tai_nan,0,1,0,0,1,0,0,1,1,x
+thuyết trình,thuyet_trinh,0,1,0,0,1,0,0,1,1,x
+thực hành,thuc_hanh,0,1,0,0,1,0,0,1,1,x
+tiêm,tiem,0,1,0,0,1,0,0,1,3,x
+tin học,tin_hoc,0,1,0,0,1,0,0,1,1,x
+trả lời,tra_loi,0,1,0,0,1,0,0,1,2,x
+vai,vai,0,1,0,0,1,0,0,1,1,x
+văn,van,0,1,0,0,1,0,1,1,1,x
+xe cứu thương,xe_cuu_thuong,0,1,0,0,1,0,0,1,1,x
+Câu hỏi,cau_hoi,0,0,0,0,0,0,0,0,1,x
+Thảo luận,thao_luan,0,0,0,0,0,0,0,0,1,x
+Tốt nghiệp,tot_nghiep,0,0,0,0,0,0,0,0,1,x
+Viết,viet,0,0,0,0,0,0,0,0,2,x
+Điểm số,diem_so,0,0,0,0,0,0,0,0,1,x
+Lịch sử,lich_su,0,0,0,0,0,0,0,0,1,x
+Mỹ thuật,my_thuat,0,0,0,0,0,0,0,0,1,x
+Ngôn ngữ ký hiệu,ngon_ngu_ky_hieu,0,0,0,0,0,0,0,0,2,x
+Thể dục,the_duc,0,0,0,0,0,0,0,0,2,x
+Toán,toan,0,0,0,0,0,0,0,0,1,x
+Bảo vệ,bao_ve,0,0,0,0,0,0,0,0,1,x
+Giáo viên,giao_vien,0,0,0,0,0,0,0,0,2,x
+Hiệu trưởng,hieu_truong,0,0,0,0,0,0,0,0,1,x
+Bàn,ban,0,0,63,3,0,66,1,0,1,x
+Ghế,ghe,0,0,0,0,0,0,1,0,1,
+Bảng,bang,0,0,0,0,0,0,1,0,1,x
+Lớp học,lop_hoc,0,0,0,0,0,0,0,0,1,x
+Máy tính,may_tinh,0,0,0,0,0,0,0,0,1,x
+Nhà ăn,nha_an,0,0,0,0,0,0,0,0,1,x
+Thư viện,thu_vien,0,0,0,0,0,0,0,0,1,x
+Thước,thuoc,0,0,0,0,0,0,0,0,3,x
+Vở,vo,0,0,0,0,0,0,1,0,2,x
+Rối loạn kinh nguyệt,roi_loan_kinh_nguyet,0,0,0,0,0,0,0,0,1,x
+Suy dinh dưỡng,suy_dinh_duong,0,0,0,0,0,0,0,0,1,x
+Thuỷ đậu,thuy_dau,0,0,0,0,0,0,0,0,1,x
+Viêm phổi,viem_phoi,0,0,0,0,0,0,0,0,1,x
+covid,covid,0,0,0,0,0,0,0,0,1,x
+cảm cúm,cam_cum,0,0,0,0,0,0,0,0,1,x
+cận thị,can_thi,0,0,0,0,0,0,0,0,1,x
+tiểu đường,tieu_duong,0,0,0,0,0,0,0,0,1,x
+Đau lưng,dau_lung,0,0,0,0,0,0,0,0,1,x
+miệng,mieng,0,0,0,0,0,0,0,0,1,x
+mũi,mui,0,0,0,0,0,0,0,0,1,x
+mắt,mat,0,0,0,0,0,0,1,0,1,x
+tóc,toc,0,0,0,0,0,0,0,0,1,x
+Phòng khám,phong_kham,0,0,0,0,0,0,0,0,1,x
+Thuốc giảm đau,thuoc_giam_dau,0,0,0,0,0,0,0,0,1,x
+Xét nghiệm,xet_nghiem,0,0,0,0,0,0,0,0,1,x
+Y tá,y_ta,0,0,0,0,0,0,0,0,1,x
+bất tỉnh,bat_tinh,0,0,0,0,0,0,0,0,1,x
+chảy máu,chay_mau,0,0,0,0,0,0,0,0,1,x
+dị ứng,di_ung,0,0,0,0,0,0,0,0,1,x
+ghẻ,ghe,0,0,0,0,0,0,1,0,1,x
+hô hấp,ho_hap,0,0,0,0,0,0,0,0,1,x
+khó thở,kho_tho,0,0,0,0,0,0,1,0,1,x
+sưng,sung,0,0,0,0,0,0,1,0,1,x
+sổ mũi,so_mui,0,0,0,0,0,0,0,0,1,x
+tiêu chảy,tieu_chay,0,0,0,0,0,0,0,0,1,x
+táo bón,tao_bon,0,0,0,0,0,0,0,0,1,x
+ói nôn,oi_non,0,0,0,0,0,0,0,0,1,x
+đau răng,dau_rang,0,0,0,0,0,0,0,0,1,x
+đau đầu,dau_dau,0,0,0,0,0,0,0,0,1,x
+đau,dau,0,0,0,0,0,0,1,0,1,x
+lạc đường,lac_duong,0,0,0,0,0,0,0,0,1,x
+gia đình,gia_dinh,0,0,0,0,0,0,0,0,1,x
+má (giống mẹ),ma_giong_me,0,0,0,0,0,0,1,0,1,
+nhà bếp,nha_bep,0,0,0,0,0,0,0,0,1,x
