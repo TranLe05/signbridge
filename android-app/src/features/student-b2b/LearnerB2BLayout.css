@@ -1,0 +1,184 @@
+.learner-b2b-screen {
+    position: relative;
+    height: min(844px, calc(100dvh - 48px));
+}
+
+@media (max-width: 430px) {
+    .learner-b2b-screen {
+        height: 100dvh;
+    }
+}
+
+/* Đồng bộ cỡ chữ tiêu đề với các tab B2C trong index.css */
+.learner-b2b-screen h1 {
+    font-size: var(--sb-text-title);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.learner-b2b-screen h2 {
+    font-size: var(--sb-text-section);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.learner-b2b-screen .page-heading p,
+.learner-b2b-screen .learner-hero p {
+    font-size: var(--sb-text-body);
+}
+
+.learner-b2b-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+}
+
+.learner-b2b-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.learner-b2b-brand img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    display: block;
+}
+
+.learner-b2b-brand__name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0;
+}
+
+.learner-b2b-brand__sign { color: #026848; }
+.learner-b2b-brand__bridge { color: #0fc076; }
+
+.learner-b2b-account {
+    position: relative;
+}
+
+.learner-b2b-account__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+}
+
+.learner-b2b-account__trigger:hover {
+    background: var(--canvas);
+    border-color: var(--border);
+}
+
+.learner-b2b-account__trigger svg {
+    transition: transform 160ms ease;
+}
+
+.learner-b2b-account__trigger svg.is-open {
+    transform: rotate(180deg);
+}
+
+.learner-b2b-account__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 40;
+    min-width: 180px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(6, 56, 53, 0.14);
+}
+
+.learner-b2b-account__name {
+    padding: 6px 10px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.learner-b2b-account__item {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dark);
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+}
+
+.learner-b2b-account__item:hover {
+    background: var(--mint);
+    color: var(--primary);
+}
+
+.learner-b2b-account__logout {
+    width: 100%;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+}
+
+.learner-b2b-account__logout:hover {
+    background: #fef2f2;
+}
+
+.learner-b2b-content {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 20px;
+    overflow-x: hidden;
+}
+
+.learner-b2b-stack {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    align-content: start;
+}
+
+/* Bottom Navigation 6 tab gọn cho khung 390px */
+.bottom-navigation.learner-b2b-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.bottom-navigation.learner-b2b-bottom-nav .bottom-navigation__item {
+    gap: 5px;
+    font-size: var(--sb-text-caption);
+    letter-spacing: 0;
+}

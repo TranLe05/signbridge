@@ -1,0 +1,52 @@
+.stepper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 6px;
+}
+.stepper li {
+  min-width: 0;
+  border-bottom: 2px solid var(--border);
+}
+.stepper li.step-current {
+  border-color: var(--primary);
+}
+.stepper button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 8px 4px 12px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 650;
+  text-align: left;
+}
+.stepper button span {
+  display: inline-grid;
+  place-items: center;
+  background: #edf2f1;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.step-current button {
+  color: var(--primary);
+}
+.step-current button span {
+  background: var(--mint);
+}
+.stepper button:disabled {
+  cursor: default;
+}
+@media (max-width: 540px) {
+  .stepper button {
+    flex-direction: column;
+    text-align: center;
+    width: 100%;
+    font-size: 12px;
+  }
+}
