@@ -1,15 +1,22 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Any
 import uuid
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.schemas.common import CamelModel
 
 
 class CreatePaymentReq(CamelModel):
+    # model_config = ConfigDict(
+    #     json_schema_extra={
+    #         "example": {
+    #             "planId": "pro_1m"
+    #         }
+    #     }
+    # )
     plan_id: str = Field(min_length=1, max_length=30)
-    organization_id: Optional[uuid.UUID] = None
+    organization_id: uuid.UUID | None = Field(default=None)
 
 
 class PaymentCreateOut(CamelModel):
