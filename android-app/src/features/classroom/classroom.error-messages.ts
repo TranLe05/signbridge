@@ -1,0 +1,51 @@
+export const errorMessages = {
+    INVALID_TOKEN: "Liên kết lời mời không hợp lệ.",
+    UNAUTHORIZED: "Bạn cần đăng nhập để tiếp tục.",
+    TOKEN_EXPIRED: "Phiên đăng nhập đã hết hạn",
+    TOKEN_REVOKED: "Phiên đăng nhập đã bị thu hồi.",
+    FORBIDDEN: "Bạn không có quyền truy cập trang này",
+    INVITE_EMAIL_MISMATCH: "Email đăng nhập không khớp với email được mời.",
+    SUBSCRIPTION_INACTIVE: "Gói của công ty đã hết hạn",
+    NOT_FOUND: "Không tìm thấy nội dung này",
+    SEAT_LIMIT_REACHED: "Công ty đã dùng hết số chỗ cho học viên.",
+    ALREADY_MEMBER: "Email này đã là thành viên của công ty.",
+    MEMBER_INACTIVE: "Tài khoản đã ngừng kích hoạt",
+    BELONGS_TO_OTHER_ORG: "Tài khoản này đã hoạt động tại một công ty khác.",
+    ALREADY_ENROLLED: "Đã ở trong lớp",
+    TEACHER_HAS_CLASSES: "Hãy chuyển các lớp sang giáo viên khác trước khi ngừng kích hoạt.",
+    ATTEMPT_LIMIT_REACHED: "Bạn đã hết lượt làm bài này",
+    ASSIGNMENT_CLOSED: "Bài đã quá hạn nộp",
+    CONFLICT: "Bài này đã được nộp",
+    CATEGORY_NOT_ASSIGNABLE:
+        "Chủ đề này chưa đủ ký hiệu có video hoặc động tác để giao bài. Hãy chọn chủ đề khác.",
+    VALIDATION_ERROR: "Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.",
+} as const;
+export type ErrorCode = keyof typeof errorMessages;
+export const errorStatuses: Record<ErrorCode, number> = {
+    INVALID_TOKEN: 400,
+    UNAUTHORIZED: 401,
+    TOKEN_EXPIRED: 401,
+    TOKEN_REVOKED: 401,
+    FORBIDDEN: 403,
+    INVITE_EMAIL_MISMATCH: 403,
+    SUBSCRIPTION_INACTIVE: 403,
+    NOT_FOUND: 404,
+    SEAT_LIMIT_REACHED: 409,
+    ALREADY_MEMBER: 409,
+    MEMBER_INACTIVE: 409,
+    BELONGS_TO_OTHER_ORG: 409,
+    ALREADY_ENROLLED: 409,
+    TEACHER_HAS_CLASSES: 409,
+    ATTEMPT_LIMIT_REACHED: 409,
+    ASSIGNMENT_CLOSED: 409,
+    CONFLICT: 409,
+    CATEGORY_NOT_ASSIGNABLE: 422,
+    VALIDATION_ERROR: 422,
+};
+export const accountMessages = {
+    invited:
+        "Tài khoản giáo viên chưa được kích hoạt. Hãy mở email mời để nhận lời mời hoặc liên hệ quản trị công ty.",
+    inactive: "Tài khoản của bạn đã bị ngừng kích hoạt. Hãy liên hệ quản trị công ty.",
+    classOwner: "Bạn không phụ trách lớp này",
+    enrollment: "Không tìm thấy lớp, hoặc bạn không còn trong lớp này",
+};

@@ -1,0 +1,33 @@
+.member-tags {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+.roster-action {
+  width: 10px;
+  text-align: right;
+}
+.roster-menu {
+  position: relative;
+}
+.roster-menu summary {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--primary);
+  list-style: none;
+}
+.roster-menu summary::-webkit-details-marker {
+  display: none;
+}
+.roster-menu[open] button {
+  white-space: nowrap;
+  margin-top: 4px;
+  color: #a62b2b;
+}
