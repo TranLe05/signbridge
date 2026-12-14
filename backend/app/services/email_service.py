@@ -76,3 +76,17 @@ def send_password_reset_email(to: str, token: str) -> None:
         f"{settings.PASSWORD_RESET_EXPIRE_MINUTES} minutes.\n"
         "If you did not request this, please ignore this email.",
     )
+
+
+
+
+def send_org_invitation_email(to: str, org_name: str, role: str, token: str) -> None:
+    link = f"{settings.FRONTEND_BASE_URL}/accept-invitation?token={token}"
+    role_text = "giáo viên" if role == "teacher" else "học viên"
+    _send(
+        to,
+        "SignBridge - Organization Invitation",
+        f"You have been invited to join {org_name or 'an organization'} with the role of {role_text}.\n"
+        f"Sign in using this exact email address, then open the link below:\n{link}\n"
+        "This link will expire in 7 days. If you were not expecting this email, please ignore it.",
+    )

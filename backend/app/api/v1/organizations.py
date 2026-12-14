@@ -85,71 +85,8 @@ def get_my_organization(
     )
 
 
-@router.get("/organizations/{org_id}/members")
-def list_members(
-    org_id: uuid.UUID,
-    member_status: str = Query(default="active", alias="status", pattern="^(active|inactive)$"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    actor_member = db.scalar(
-        select(OrganizationMember).where(
-            OrganizationMember.organization_id == org_id,
-            OrganizationMember.user_id == current_user.id,
-            OrganizationMember.status == "active",
-        )
-    )
-    if actor_member is None or actor_member.role not in ("owner", "teacher"):
-        raise AppError(403, ErrorCode.FORBIDDEN, "Only organization owner or teacher can view members")
-
-    rows = db.execute(
-        select(OrganizationMember, User)
-        .outerjoin(User, User.id == OrganizationMember.user_id)
-        .where(
-            OrganizationMember.organization_id == org_id,
-            OrganizationMember.status == member_status,
-        )
-        .order_by(OrganizationMember.created_at.asc())
-    ).all()
-
-    return success(
-        [
-            MemberOut(
-                user_id=str(u.id) if u else None,
-                display_name=u.display_name if u else None,
-                email=m.email or (u.email if u else None),
-                role=m.role,
-                status=m.status,
-                joined_at=m.created_at,
-            )
-            for m, u in rows
-        ]
-    )
 
 
-@router.delete("/organizations/{org_id}/members/{user_id}")
-def remove_member(
-    org_id: uuid.UUID,
-    user_id: uuid.UUID,
-    db: Session = Depends(get_db),
-    owner_member: OrganizationMember = Depends(require_org_owner),
-):
-    if user_id == owner_member.user_id:
-        raise ConflictError("You cannot deactivate yourself")
-
-    member = db.scalar(
-        select(OrganizationMember).where(
-            OrganizationMember.organization_id == org_id,
-            OrganizationMember.user_id == user_id,
-            OrganizationMember.status == "active",
-        )
-    )
-    if member is None:
-        raise NotFoundError("Active member not found in this organization")
-
-    member.status = "inactive"
-    db.commit()
-    return success({"message": "Member deactivated successfully"})
 
 
 # --- ADMIN ENDPOINT ---
