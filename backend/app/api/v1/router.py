@@ -1,21 +1,25 @@
 from fastapi import APIRouter
 
-
 from app.api.v1 import (
     auth,
     catalog,
+    classes,
     contributions,
     health,
     learning,
     me,
+    me_classroom,
+    motion_jobs,
+    org_roster,
+    organizations,
     payment,
     policies,
     recognition,
     reviews,
     rewards,
     text_to_sign,
+    translation_review,
     translations,
-    organizations,
 )
 
 api_router = APIRouter()
@@ -33,10 +37,9 @@ api_router.include_router(recognition.router)
 api_router.include_router(translations.router)
 api_router.include_router(payment.router)
 api_router.include_router(policies.router)
-api_router.include_router(organizations.router)
-
-from app.api.v1 import motion_jobs
 api_router.include_router(motion_jobs.router)
-
-from app.api.v1 import translation_review
 api_router.include_router(translation_review.router)
+api_router.include_router(organizations.router)
+api_router.include_router(org_roster.router)
+api_router.include_router(classes.router)
+api_router.include_router(me_classroom.router)

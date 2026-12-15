@@ -42,7 +42,7 @@ REQUIRED = {
     ("post", "/api/v1/organizations"), 
     ("get", "/api/v1/organizations/me"), 
     ("get", "/api/v1/organizations/{org_id}/members"), 
-    ("delete", "/api/v1/organizations/{org_id}/members/{user_id}"),
+    ("delete", "/api/v1/organizations/{org_id}/members/{member_id}"),
     ("post", "/api/v1/admin/organizations/{org_id}/subscriptions"),
     
     # --- NEW: Translations ---
