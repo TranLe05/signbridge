@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     BCRYPT_ROUNDS: int = Field(default=12, ge=4, le=15)
 
     CORS_ORIGINS: str = ""
+    # CORS_ORIGINS="http://localhost:5173","http://localhost:3000"
 
     SKELETON_VERSION: str = "v1"
     MAPPER_VERSION: str = "v1"
