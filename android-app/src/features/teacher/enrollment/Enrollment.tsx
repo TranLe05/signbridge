@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
 import { Mail, MoreHorizontal, Trash2, UserPlus, UsersRound } from "lucide-react";
 import { errorCode, errorText } from "../../classroom/classroom.api";
-import { useApp, useResource } from "../../classroom/classroom.context";
+import { useApp } from "../../classroom/classroom.app-context";
+import { useResource } from "../../classroom/classroom.resource";
 import { ADMIN_CONTACT_LINK } from "../../../config";
 import { Button } from "../../../components/b2b-ui/Button";
 import { SearchInput } from "../../../components/b2b-ui/Form";
 import { ConfirmDialog, SidePanel } from "../../../components/b2b-ui/Modal";
 import { Badge, EmptyState, ResourceView, StatusBanner, Table } from "../../../components/b2b-ui/Surface";
-import { useCompany } from "../TeacherLayout";
+import { useCompany } from "../teacher.context";
 import { initials } from "../../../lib/format";
 import type { Enrollment as EnrollmentRow } from "../../classroom/classroom.types";
 import { enrollmentError, enrollSequentially, filterMembers, memberStatusLabel } from "./utils";

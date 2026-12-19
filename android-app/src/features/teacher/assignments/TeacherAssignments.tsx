@@ -10,11 +10,12 @@ import {
 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { ApiError } from "../../classroom/classroom.api";
-import { useDemoNavigation, useResource } from "../../classroom/classroom.context";
+import { useDemoNavigation } from "../../classroom/classroom.navigation";
+import { useResource } from "../../classroom/classroom.resource";
 import { ActionLink, Button, RouteLink, Segmented } from "../../../components/b2b-ui/Button";
 import { Badge, Card, EmptyState, IconBox, ResourceView, StatusBanner, Table } from "../../../components/b2b-ui/Surface";
-import { useClass } from "../classes/ClassWorkspace";
-import { useCompany } from "../TeacherLayout";
+import { useClass } from "../classes/class-context";
+import { useCompany } from "../teacher.context";
 import { formatDeadline } from "../../../lib/format";
 import type { AssignmentStatus, ClassResult } from "../../classroom/classroom.types";
 import { getDeadlineStatus, summarizeResults } from "./utils";

@@ -3,13 +3,16 @@ import { ArrowLeft, ArrowRight, LayoutGrid, LogOut, Send } from "lucide-react";
 import { useLocation, useParams } from "react-router-dom";
 import { ApiError, errorCode, errorText } from "../classroom/classroom.api";
 import { errorMessages } from "../classroom/classroom.error-messages";
-import { useApp, useDemoNavigation, useResource } from "../classroom/classroom.context";
+import { useApp } from "../classroom/classroom.app-context";
+import { useDemoNavigation } from "../classroom/classroom.navigation";
+import { useResource } from "../classroom/classroom.resource";
 import { LEARNER_PLAN_SHEET } from "../../config";
 import { ActionLink, Button, Segmented } from "../../components/b2b-ui/Button";
 import { BottomSheet } from "../../components/b2b-ui/Modal";
 import { Card, EmptyState, ResourceView, StatusBanner } from "../../components/b2b-ui/Surface";
 import type { AssignmentDetail, Question } from "../classroom/classroom.types";
-import { PlanSheet, resultUrl, StickyActionBar } from "./LearnerPages";
+import { PlanSheet, StickyActionBar } from "./LearnerPages";
+import { resultUrl } from "./learner-pages.routes";
 import { answeredItems, countUnanswered, type Answers } from "./utils";
 import "./Player.css";
 

@@ -21,10 +21,11 @@ export function OrganizationRoleRoute({
 
     useEffect(() => {
         const controller = new AbortController()
+        const fallbackRole = (allowKey.split(',')[0] || 'teacher') as MyOrganization['role']
         const fallbackOrg: MyOrganization = {
             id: 'org-demo',
             name: 'CLB Ngôn Ngữ Ký Hiệu SOL',
-            role: allow[0] ?? 'teacher',
+            role: fallbackRole,
             seatsUsed: 12,
             seatLimit: 50,
             joinCode: 'SOL2026',

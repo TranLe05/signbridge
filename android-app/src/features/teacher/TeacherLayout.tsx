@@ -1,31 +1,15 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useOutletContext } from "react-router-dom";
 import { ChevronDown, Layers3, LogOut } from "lucide-react";
 import { DesktopPortalLayout } from "../../components/layout/DesktopPortalLayout";
 import { ResourceView, StatusBanner, Toast } from "../../components/b2b-ui/Surface";
 import { TEACHER_PLAN_MESSAGE } from "../../config";
 import { initials } from "../../lib/format";
-import { ApiError, type R04Client } from "../classroom/classroom.api";
-import { useApp, useResource } from "../classroom/classroom.context";
-import type { Organization } from "../classroom/classroom.types";
+import { useApp } from "../classroom/classroom.app-context";
+import { useResource } from "../classroom/classroom.resource";
+import { CompanyContext } from "./teacher.context";
 import type { OrganizationOutletContext } from "../../routes/OrganizationRoleRoute";
 import "./TeacherLayout.css";
-
-const CompanyContext = createContext<Organization | null>(null);
-
-export function useCompany() {
-    const company = useContext(CompanyContext);
-    if (!company) throw new Error("Thiếu thông tin công ty");
-    return company;
-}
-
-export async function getTeacherClass(api: R04Client, organizationId: string, classId: string) {
-    const classes = await api.listClasses(organizationId);
-    const item = classes.find((c) => c.classId === classId);
-    if (item) return item;
-    await api.listEnrollments(organizationId, classId);
-    throw new ApiError("NOT_FOUND");
-}
 
 const teacherNav = [{ to: "/teacher/classes", label: "Lớp học", icon: Layers3 }];
 

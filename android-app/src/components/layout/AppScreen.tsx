@@ -8,10 +8,10 @@ import {
 } from './BottomNavigation'
 import {
   isLearnerWorkspaceActive,
-  LearnerBottomNav,
   setLearnerWorkspaceMode,
   useIsInsideLearnerLayout,
-} from '../../features/student-b2b/LearnerBottomNav'
+} from '../../features/student-b2b/learner-layout'
+import { LearnerBottomNav } from '../../features/student-b2b/LearnerBottomNav'
 
 import './layout.css'
 
