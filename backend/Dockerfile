@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM python:3.12-slim AS runtime
+LABEL org.opencontainers.image.source=https://github.com/thuttat/signbridge
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,20 +9,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Cài tối thiểu thư viện hệ thống cần thiết cho psycopg2/build (nếu có) và curl cho healthcheck
+# CĂ i tá»‘i thiá»ƒu thÆ° viá»‡n há»‡ thá»‘ng cáº§n thiáº¿t cho psycopg2/build (náº¿u cĂ³) vĂ  curl cho healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Cài dependencies trước để tận dụng Docker layer cache
+# CĂ i dependencies trÆ°á»›c Ä‘á»ƒ táº­n dá»¥ng Docker layer cache
 COPY requirements.txt ./
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Tạo non-root user
+# Táº¡o non-root user
 RUN useradd -m -u 10001 appuser
 
-# Copy mã nguồn
+# Copy mĂ£ nguá»“n
 COPY --chown=appuser:appuser . .
 
 USER appuser
