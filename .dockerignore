@@ -1,0 +1,4 @@
+*.log
+.git
+node_modules
+android-app/dist

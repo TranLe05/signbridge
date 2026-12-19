@@ -10,3 +10,6 @@ replay_pid*
 backend/logs/
 backend/*_test_*.db
 .env
+
+hs_err_pid*.log
+replay_pid*.log

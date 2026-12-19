@@ -3,6 +3,10 @@ name: build-and-push-backend
 on:
   push:
     branches: [main]
+    paths:
+      - 'backend/**'
+      - 'android-app/public/models/**'
+      - '.github/workflows/build-and-push-backend.yml'
   workflow_dispatch:
 
 permissions:
@@ -21,9 +25,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build & push
+      - name: Build & push API (context = backend)
         run: |
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/signbridge-backend
-          docker build -f Dockerfile -t $IMAGE:${GITHUB_SHA::7} -t $IMAGE:latest .
+          docker build -f backend/Dockerfile -t $IMAGE:${GITHUB_SHA::7} -t $IMAGE:latest backend
+          docker push $IMAGE:${GITHUB_SHA::7}
+          docker push $IMAGE:latest
+
+      - name: Build & push motion worker (context = repo root)
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/signbridge-motion-worker
+          docker build -f backend/ops/Dockerfile.motion-worker -t $IMAGE:${GITHUB_SHA::7} -t $IMAGE:latest .
           docker push $IMAGE:${GITHUB_SHA::7}
           docker push $IMAGE:latest
