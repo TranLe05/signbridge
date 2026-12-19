@@ -11,12 +11,14 @@ import {
   UsersRound,
 } from "lucide-react";
 import { errorCode, errorText } from "../../classroom/classroom.api";
-import { useApp, useDemoNavigation, useResource } from "../../classroom/classroom.context";
+import { useApp } from "../../classroom/classroom.app-context";
+import { useDemoNavigation } from "../../classroom/classroom.navigation";
+import { useResource } from "../../classroom/classroom.resource";
 import { Button, RouteLink } from "../../../components/b2b-ui/Button";
 import { Field, SearchInput } from "../../../components/b2b-ui/Form";
 import { Modal } from "../../../components/b2b-ui/Modal";
 import { Card, EmptyState, IconBox, ResourceView, StatusBanner } from "../../../components/b2b-ui/Surface";
-import { useCompany } from "../TeacherLayout";
+import { useCompany } from "../teacher.context";
 import type { ClassSummary } from "../../classroom/classroom.types";
 import { normalize, validateClassForm } from "./utils";
 import "./TeacherClasses.css";

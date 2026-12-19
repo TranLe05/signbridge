@@ -1,6 +1,6 @@
 import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useDemoNavigation } from "../../features/classroom/classroom.context";
+import { useDemoNavigation } from "../../features/classroom/classroom.navigation";
 import "./b2b-ui.css";
 
 type Variant = "primary" | "secondary" | "quiet" | "danger";

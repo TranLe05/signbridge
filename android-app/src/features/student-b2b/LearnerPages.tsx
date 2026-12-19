@@ -15,7 +15,10 @@ import {
 import { useLocation, useParams } from "react-router-dom";
 import { ApiError, errorCode, errorText } from "../classroom/classroom.api";
 import { accountMessages } from "../classroom/classroom.error-messages";
-import { useApp, useDemoNavigation, useResource } from "../classroom/classroom.context";
+import { useApp } from "../classroom/classroom.app-context";
+import { useDemoNavigation } from "../classroom/classroom.navigation";
+import { useResource } from "../classroom/classroom.resource";
+import { playUrl, resultUrl } from "./learner-pages.routes";
 import { LEARNER_PLAN_SHEET } from "../../config";
 import { ActionLink, Button, RouteLink, Segmented } from "../../components/b2b-ui/Button";
 import { BottomSheet } from "../../components/b2b-ui/Modal";
@@ -34,8 +37,6 @@ import "./LearnerPages.css";
 const classUrl = (id: string) => `/learner/classes/${id}`;
 const assignmentUrl = (item: LearnerAssignment) =>
     `${classUrl(item.classId)}/assignments/${item.assignmentId}`;
-export const playUrl = (id: string) => `/learner/assignments/${id}/play`;
-export const resultUrl = (id: string) => `/learner/assignments/${id}/result`;
 const statusLabels: Record<AssignmentStatus, string> = {
     todo: "Cần làm",
     completed: "Đã xong",

@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -9,42 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { createApi, errorCode, isSessionError, type R04Client } from "./classroom.api";
+import { createApi, errorCode, isSessionError } from "./classroom.api";
 import { demoUsers } from "./classroom.seed";
-import type { DemoRole, Role, Scenario, User } from "./classroom.types";
-
-export const roles: Partial<Record<DemoRole, string>> = {
-  teacher: "Giáo viên",
-  "teacher-invited": "Giáo viên đã mời",
-  "teacher-inactive": "Giáo viên ngừng kích hoạt",
-  learner: "Học viên",
-  "learner-unassigned": "Học viên chưa có lớp",
-};
-
-export const scenarios: Record<Scenario, string> = {
-  normal: "Bình thường",
-  empty: "Không có dữ liệu",
-  slow: "Tải chậm",
-  error: "Lỗi máy chủ",
-  "plan-inactive": "Gói đã hết hạn",
-  "session-expired": "Phiên đăng nhập hết hạn",
-};
-
-const AppContext = createContext<{
-  user: User | null;
-  role: DemoRole | null;
-  scenario: Scenario;
-  api: R04Client;
-  expired: boolean;
-  planInactive: boolean;
-  loginAs: (user: User) => void;
-  logout: () => void;
-  toast: (message: string) => void;
-  message: string;
-  report: (e: unknown) => void;
-  setDemo: (role: DemoRole | null, scenario: Scenario, mutationFault?: boolean) => void;
-  mutationFault: boolean;
-} | null>(null);
+import type { DemoRole, Scenario, User } from "./classroom.types";
+import { homeFor } from "./classroom.navigation";
+import { AppContext } from "./classroom.app-context";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -136,77 +103,4 @@ export function AppProvider({ children }: { children: ReactNode }) {
         {children}
       </AppContext.Provider>
   );
-}
-
-export function useApp() {
-  const value = useContext(AppContext);
-  if (!value) throw new Error("Thiếu ngữ cảnh ứng dụng");
-  return value;
-}
-
-export function homeFor(role?: Role) {
-  return role === "teacher"
-      ? "/teacher/classes"
-      : role === "owner"
-          ? "/company"
-          : role === "learner"
-              ? "/learner"
-              : "/login";
-}
-
-export function useDemoNavigation() {
-  const { search, pathname } = useLocation();
-  const navigate = useNavigate();
-
-  return {
-    href: (to: string) => to,
-    go: (to: string, replace = false, state?: unknown) => navigate(to, { replace, state }),
-    next: pathname + search,
-  };
-}
-
-export type Resource<T> = { data?: T; error?: unknown; loading: boolean; retry: () => void };
-
-export function useResource<T>(
-    load: (api: R04Client) => Promise<T>,
-    key = "",
-    stableApi?: R04Client,
-): Resource<T> {
-  const { api } = useApp();
-  const client = stableApi ?? api;
-  const latest = useRef(load);
-  latest.current = load;
-  const [version, setVersion] = useState(0);
-  const [result, setResult] = useState<{
-    key: string;
-    version: number;
-    api: R04Client;
-    data?: T;
-    error?: unknown;
-  }>();
-
-  useEffect(() => {
-    let active = true;
-    const source = { key, version, api: client };
-    void latest.current(client).then(
-        (data) => {
-          if (active) setResult({ ...source, data });
-        },
-        (error) => {
-          if (active) setResult({ ...source, error });
-        },
-    );
-    return () => {
-      active = false;
-    };
-  }, [client, key, version]);
-
-  const current =
-      result?.api === client && result.key === key && result.version === version ? result : undefined;
-  return {
-    data: current?.data,
-    error: current?.error,
-    loading: !current,
-    retry: () => setVersion((v) => v + 1),
-  };
 }

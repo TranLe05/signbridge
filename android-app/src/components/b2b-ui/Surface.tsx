@@ -14,7 +14,9 @@ import { Link, useLocation } from "react-router-dom";
 import { ADMIN_CONTACT_LINK } from "../../config";
 import { ApiError, errorText, isSessionError } from "../../features/classroom/classroom.api";
 import { accountMessages, errorMessages } from "../../features/classroom/classroom.error-messages";
-import { homeFor, useApp, type Resource } from "../../features/classroom/classroom.context";
+import { useApp } from "../../features/classroom/classroom.app-context";
+import { homeFor } from "../../features/classroom/classroom.navigation";
+import type { Resource } from "../../features/classroom/classroom.resource";
 import { ActionLink, Button } from "./Button";
 import "./b2b-ui.css";
 

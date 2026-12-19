@@ -8,12 +8,9 @@ import {RouteLink} from "../../components/b2b-ui/Button";
 import {StatusBanner, Toast} from "../../components/b2b-ui/Surface";
 import {LEARNER_PLAN_MESSAGE} from "../../config";
 import {initials} from "../../lib/format";
-import {useApp} from "../classroom/classroom.context";
-import {
-    LearnerBottomNav,
-    LearnerLayoutContext,
-    setLearnerWorkspaceMode,
-} from "./LearnerBottomNav";
+import {useApp} from "../classroom/classroom.app-context";
+import { LearnerBottomNav } from "./LearnerBottomNav";
+import { LearnerLayoutContext, setLearnerWorkspaceMode } from "./learner-layout";
 import "./LearnerB2BLayout.css";
 
 export function LearnerB2BLayout({

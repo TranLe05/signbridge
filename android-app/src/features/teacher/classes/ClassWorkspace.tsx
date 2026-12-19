@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { ArrowLeft, BookOpen, UsersRound } from "lucide-react";
-import { Navigate, NavLink, Outlet, useOutletContext, useParams } from "react-router-dom";
-import { useApp, useDemoNavigation, useResource } from "../../classroom/classroom.context";
+import { Navigate, NavLink, Outlet, useParams } from "react-router-dom";
+import { useApp } from "../../classroom/classroom.app-context";
+import { useDemoNavigation } from "../../classroom/classroom.navigation";
+import { useResource } from "../../classroom/classroom.resource";
 import { TEACHER_PLAN_MESSAGE } from "../../../config";
 import { RouteLink } from "../../../components/b2b-ui/Button";
 import { Card, IconBox, ResourceView } from "../../../components/b2b-ui/Surface";
 import { Enrollment } from "../enrollment/Enrollment";
-import { getTeacherClass, useCompany } from "../TeacherLayout";
+import { getTeacherClass, useCompany } from "../teacher.context";
+import { type ClassContext, useClass } from "./class-context";
 import type { ClassSummary } from "../../classroom/classroom.types";
 import "./ClassWorkspace.css";
 
@@ -68,13 +71,6 @@ function Content({ info }: { info: ClassSummary }) {
       </div>
   );
 }
-interface ClassContext {
-  info: ClassSummary;
-  learnerCount: number;
-  reason?: string;
-  onChange: (n: number) => void;
-}
-export const useClass = () => useOutletContext<ClassContext>();
 export function DefaultClassTab() {
   const { info } = useClass(),
       { href } = useDemoNavigation();
