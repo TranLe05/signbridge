@@ -7,6 +7,7 @@ import {
 
 import signBridgeLogo from '../../../assets/branding/signbridge-logo.png'
 import { login, loginWithGoogle } from '../auth.service'
+import { getLandingPath } from '../landing'
 import { AuthLayout } from '../components/AuthLayout'
 import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { PasswordField } from '../components/PasswordField'
@@ -23,6 +24,9 @@ const PROTECTED_PATHS = [
   '/settings',
   '/plans',
   '/payment-result',
+  '/teacher',
+  '/company',
+  '/learner',
   '/profile',
   '/learning/progress',
   '/flashcards',
@@ -141,13 +145,14 @@ export function LoginPage() {
     setLoginMethod('password')
 
     try {
-      await login({
+      const session = await login({
         email: normalizedEmail,
         password,
       })
 
+      const returnPath = getSafeReturnPath(location.state)
       navigate(
-        getSafeReturnPath(location.state),
+        returnPath === '/home' ? await getLandingPath(session.user.role) : returnPath,
         { replace: true },
       )
     } catch (error) {
@@ -173,10 +178,11 @@ export function LoginPage() {
     setErrors({})
 
     try {
-      await loginWithGoogle(idToken)
+      const session = await loginWithGoogle(idToken)
 
+      const returnPath = getSafeReturnPath(location.state)
       navigate(
-        getSafeReturnPath(location.state),
+        returnPath === '/home' ? await getLandingPath(session.user.role) : returnPath,
         { replace: true },
       )
     } catch (error) {
