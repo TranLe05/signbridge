@@ -7,7 +7,8 @@ import {
   type ReactNode,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { createApi, errorCode, isSessionError } from "./classroom.api";
+import { createApi, createR04Client, errorCode, isSessionError } from "./classroom.api";
+import { httpTransport } from "./classroom.http";
 import { demoUsers } from "./classroom.seed";
 import type { DemoRole, Scenario, User } from "./classroom.types";
 import { homeFor } from "./classroom.navigation";
@@ -34,7 +35,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const user = inferredRole ? demoUsers[inferredRole] : (loggedIn ?? null);
   const api = useMemo(
-      () => createApi(user, scenario, mutationFault),
+      () => import.meta.env.MODE === "test"
+          ? createApi(user, scenario, mutationFault)
+          : createR04Client(httpTransport),
       [user, scenario, mutationFault],
   );
 
