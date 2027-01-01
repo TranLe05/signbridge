@@ -36,7 +36,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown, signal?:
       if (error && typeof error === 'object' && 'error' in error) {
         const detail = error.error
         if (detail && typeof detail === 'object' && 'message' in detail
-          && detail.message === 'You do not belong to any organization') return null as T
+          && detail.message === 'You do not belong to any active organization') return null as T
       }
     }
     throw new Error('Dịch vụ gói này chưa sẵn sàng. Vui lòng quay lại sau.')

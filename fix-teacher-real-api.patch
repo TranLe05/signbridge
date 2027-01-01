@@ -1,0 +1,102 @@
+diff --git a/android-app/src/features/classroom/classroom.context.tsx b/android-app/src/features/classroom/classroom.context.tsx
+index 9a84f7d..1d71d98 100644
+--- a/android-app/src/features/classroom/classroom.context.tsx
++++ b/android-app/src/features/classroom/classroom.context.tsx
+@@ -7,7 +7,8 @@ import {
+   type ReactNode,
+ } from "react";
+ import { useLocation, useNavigate } from "react-router-dom";
+-import { createApi, errorCode, isSessionError } from "./classroom.api";
++import { createApi, createR04Client, errorCode, isSessionError } from "./classroom.api";
++import { httpTransport } from "./classroom.http";
+ import { demoUsers } from "./classroom.seed";
+ import type { DemoRole, Scenario, User } from "./classroom.types";
+ import { homeFor } from "./classroom.navigation";
+@@ -34,7 +35,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
+ 
+   const user = inferredRole ? demoUsers[inferredRole] : (loggedIn ?? null);
+   const api = useMemo(
+-      () => createApi(user, scenario, mutationFault),
++      () => import.meta.env.MODE === "test"
++          ? createApi(user, scenario, mutationFault)
++          : createR04Client(httpTransport),
+       [user, scenario, mutationFault],
+   );
+ 
+diff --git a/android-app/src/features/classroom/classroom.http.ts b/android-app/src/features/classroom/classroom.http.ts
+new file mode 100644
+index 0000000..1362546
+--- /dev/null
++++ b/android-app/src/features/classroom/classroom.http.ts
+@@ -0,0 +1,45 @@
++import { apiEnvelope, ApiError as HttpError, isRecord } from "../../lib/api-client";
++import { AuthExpiredError } from "../auth/auth.service";
++import { API_BASE, ApiError, TransportError, type Transport } from "./classroom.client";
++import { errorMessages, type ErrorCode } from "./classroom.error-messages";
++
++type Row = Record<string, unknown>;
++
++/** Gọi API thật và đổi dữ liệu về đúng kiểu mà màn hình giáo viên/học viên đang dùng. */
++export const httpTransport: Transport = async <T>(method: string, path: string, body?: unknown) => {
++    const route = path.slice(API_BASE.length); // VITE_API_BASE_URL đã có /api/v1
++    const send = async (url: string, verb = "GET", payload?: unknown) => {
++        try {
++            return await apiEnvelope(url, { method: verb, body: payload });
++        } catch (error) {
++            if (error instanceof AuthExpiredError) throw new ApiError("UNAUTHORIZED");
++            if (error instanceof HttpError) {
++                if (error.code in errorMessages) throw new ApiError(error.code as ErrorCode);
++                throw new TransportError(error.status);
++            }
++            throw new TransportError("network");
++        }
++    };
++    const envelope = await send(route === "/sign-categories" ? "/categories" : route, method, body);
++    let data: unknown = envelope.data;
++
++    if (route === "/organizations/me") {
++        const org = data as Row;
++        data = {
++            organizationId: org.id,
++            name: org.name,
++            seatLimit: org.seatLimit ?? 0,
++            seatsUsed: org.seatsUsed,
++            subscriptionActive: org.planId != null,
++        };
++    } else if (route === "/sign-categories") {
++        data = await Promise.all((data as Row[]).map(async (category) => {
++            const signs = await send(`/signs?category=${encodeURIComponent(String(category.slug))}&pageSize=1`);
++            const meta = isRecord(signs) && isRecord(signs.meta) ? signs.meta : {};
++            return { categoryId: category.id, name: category.name, signCount: Number(meta.totalItems ?? 0) };
++        }));
++    } else if (method === "GET" && /\/classes\/[^/]+\/results$/.test(route)) {
++        data = (data as Row).assignments;
++    }
++    return { ...envelope, data: data as T } as unknown as { data: T; meta: { requestId: string; timestamp: string } };
++};
+diff --git a/android-app/src/features/settings/subscriptions.api.test.ts b/android-app/src/features/settings/subscriptions.api.test.ts
+index b19060d..e4463be 100644
+--- a/android-app/src/features/settings/subscriptions.api.test.ts
++++ b/android-app/src/features/settings/subscriptions.api.test.ts
+@@ -24,7 +24,7 @@ describe('current BE payment contract — FE consumer only', () => {
+     expect(() => parseSubscriptionPlans([{ id: 'personal_yearly', accountType: 'personal', available: true }])).toThrow()
+   })
+   it('treats only explicit no-membership as no organization; surfaces server failure', async () => {
+-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'You do not belong to any organization' } }), { status: 404 })).mockResolvedValueOnce(reply(null, 500))
++    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'You do not belong to any active organization' } }), { status: 404 })).mockResolvedValueOnce(reply(null, 500))
+     expect(await getMyOrganization(signal())).toBeNull()
+     await expect(getMyOrganization(signal())).rejects.toThrow('500')
+   })
+diff --git a/android-app/src/features/settings/subscriptions.api.ts b/android-app/src/features/settings/subscriptions.api.ts
+index 862c18d..c0658f4 100644
+--- a/android-app/src/features/settings/subscriptions.api.ts
++++ b/android-app/src/features/settings/subscriptions.api.ts
+@@ -36,7 +36,7 @@ async function request<T>(path: string, method = 'GET', body?: unknown, signal?:
+       if (error && typeof error === 'object' && 'error' in error) {
+         const detail = error.error
+         if (detail && typeof detail === 'object' && 'message' in detail
+-          && detail.message === 'You do not belong to any organization') return null as T
++          && detail.message === 'You do not belong to any active organization') return null as T
+       }
+     }
+     throw new Error('Dịch vụ gói này chưa sẵn sàng. Vui lòng quay lại sau.')

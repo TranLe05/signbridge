@@ -24,7 +24,7 @@ describe('current BE payment contract — FE consumer only', () => {
     expect(() => parseSubscriptionPlans([{ id: 'personal_yearly', accountType: 'personal', available: true }])).toThrow()
   })
   it('treats only explicit no-membership as no organization; surfaces server failure', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'You do not belong to any organization' } }), { status: 404 })).mockResolvedValueOnce(reply(null, 500))
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'NOT_FOUND', message: 'You do not belong to any active organization' } }), { status: 404 })).mockResolvedValueOnce(reply(null, 500))
     expect(await getMyOrganization(signal())).toBeNull()
     await expect(getMyOrganization(signal())).rejects.toThrow('500')
   })
